@@ -1,5 +1,5 @@
 /**
- * App Spese — widget sempre aggiornati  (script v162)
+ * App Spese — widget sempre aggiornati  (script v163)
  * a cura del prof. Danilo Cerrato
  *
  * Ogni 15 minuti legge i tuoi dati da Firestore, ricalcola widget.json
@@ -42,8 +42,8 @@ function aggiornaWidget() {
   const props = PropertiesService.getScriptProperties();
   try {
     const dati = leggiDati_();
-    const p = calcolaWidget_(dati);
-    if (!p || !p.giorno) throw new Error('calcolo vuoto');
+    const p = calcola_(dati);
+    if (!valido_(p)) throw new Error('calcolo vuoto');
     p.src = 'script';
     const firma = hash_(JSON.stringify(Object.assign({}, p, { ts: 0 })));
     const quando = +(props.getProperty('ultimo') || 0);
@@ -64,6 +64,32 @@ function aggiornaWidget() {
   } finally {
     lock.releaseLock();
   }
+}
+
+// Le regole di calcolo si scaricano dal sito dell'app (calcolo-widget.js), così quando cambiano
+// non serve ricopiare lo script. Se il sito non risponde o il file non è valido, si usa la copia qui sotto.
+function calcola_(dati) {
+  const sito = (CONFIG.sito || 'https://phenomenal-swan-d90940.netlify.app').replace(/\/$/, '');
+  if (/^https:\/\/[a-z0-9-]+\.netlify\.app$/.test(sito)) {
+    try {
+      const r = UrlFetchApp.fetch(sito + '/calcolo-widget.js?v=' + Date.now(), { muteHttpExceptions: true, followRedirects: false });
+      const t = r.getResponseCode() === 200 ? r.getContentText() : '';
+      if (t.indexOf('/*SPESE-CALCOLO-WIDGET*/') === 0) {
+        const f = new Function(t + '\nreturn calcolaWidget_;')();
+        const copia = JSON.parse(JSON.stringify(dati));
+        const p = f(copia);
+        if (valido_(p)) { console.log('Regole di calcolo dal sito (' + (t.match(/versione (v\d+)/) || [, '?'])[1] + ')'); return p; }
+      }
+      console.warn('Regole dal sito non valide: uso la copia nello script.');
+    } catch (e) {
+      console.warn('Regole dal sito non disponibili (' + (e && e.message || e) + '): uso la copia nello script.');
+    }
+  }
+  return calcolaWidget_(dati);
+}
+
+function valido_(p) {
+  return !!(p && typeof p.giorno === 'string' && typeof p.oggi === 'number' && typeof p.resto === 'number' && p.sett && Array.isArray(p.libere));
 }
 
 function hash_(s) {
@@ -151,7 +177,7 @@ function caricaDropbox_(testo) {
   if (r.getResponseCode() !== 200) throw new Error('Dropbox: caricamento non riuscito (' + r.getResponseCode() + ') ' + r.getContentText().slice(0, 200));
 }
 
-// ---------- Calcolo: copiato tale e quale dall'app (non modificare) ----------
+// ---------- Calcolo di riserva: copiato tale e quale dall'app (non modificare) ----------
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}

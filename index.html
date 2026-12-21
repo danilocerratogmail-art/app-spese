@@ -5206,7 +5206,7 @@
     // (v162) script Google che ogni 15 minuti ricalcola widget.json da Firestore e lo scrive su Dropbox: widget aggiornati anche senza aprire l'app
     $("wdgScriptBtn").onclick=()=>{
       if(!dbxConnected()||!user){alert("Prima accedi con Google e collega Dropbox.");return;}
-      const cfg={projectId:(firebaseConfig&&firebaseConfig.projectId)||"spese-f8732",apiKey:(firebaseConfig&&firebaseConfig.apiKey)||"",uid:user.uid,fbRefresh:user.refreshToken||"",dbxAppKey:dbxKey(),dbxRefresh:dbxRefresh(),folder:DBX_FOLDER};
+      const cfg={projectId:(firebaseConfig&&firebaseConfig.projectId)||"spese-f8732",apiKey:(firebaseConfig&&firebaseConfig.apiKey)||"",uid:user.uid,fbRefresh:user.refreshToken||"",dbxAppKey:dbxKey(),dbxRefresh:dbxRefresh(),folder:DBX_FOLDER,sito:location.origin};
       const p=fetch("script-widget.txt?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("file non trovato ("+r.status+")");return r.text();})
         .then(t=>{const k="const CONFIG = {/*CONFIG*/};";if(!t.includes(k))throw new Error("file dello script non valido");return t.replace(k,"const CONFIG = "+JSON.stringify(cfg,null,2)+";");});
       const ok=()=>alert("Script copiato ✓\n\n1. Su un computer apri script.google.com → Nuovo progetto.\n2. Cancella tutto e incolla.\n3. In alto scegli «installa» e premi ▶ Esegui, poi autorizza.\n\nDa lì i widget si aggiornano da soli ogni 15 minuti.\nAttenzione: lo script contiene le chiavi del tuo Dropbox, non condividerlo.");

@@ -1,0 +1,241 @@
+/*SPESE-CALCOLO-WIDGET*/
+// App Spese — regole di calcolo dei widget, versione v163. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+function calcolaWidget_(DATA) {
+  var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}
+  function processRecurrences(){
+      if(!recurrences.length)return false;
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;const today=parseYMD(todayStr());
+      recurrences.forEach(r=>{
+        if(!r.active)return;
+        const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
+        let occ=new Date(start),guard=0,newLast=r.generatedUntil||null;
+        while(guard<1500){
+          const eff=recEff(r,occ);if(eff>today)break;
+          guard++;const key=ymd(eff);
+          if(!r.generatedUntil || key>r.generatedUntil){
+            const mk=key.slice(0,7);const exists=expenses.some(e=>e.recurrenceId===r.id && (e.date===key||String(e.date).slice(0,7)===mk));
+            if(!exists){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id});changed=true;}
+            newLast=key;
+          }
+          occ=addMonthsClamped(occ,step,anchorDay);
+        }
+        if(newLast && newLast!==r.generatedUntil){r.generatedUntil=newLast;changed=true;}
+      });
+      return changed;
+    }
+  function dEnsureGiacHistory(){
+      if(!dGiacAnchor())return false;
+      try{processRecurrences();}catch(e){} // materializza stipendio e ricorrenti scaduti PRIMA di fotografare la giacenza
+      let changed=false;const t=todayStr();
+      if(giacHistory.fineperiodo!==1){Object.keys(giacHistory).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k))delete giacHistory[k];});giacHistory.fineperiodo=1;changed=true;}
+      // (v160) sempre, non solo una volta: una foto con un giorno diverso dal 22 (es. del 23, scritta da un dispositivo con una versione vecchia dell'app) si toglie
+      Object.keys(giacHistory).forEach(k=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&+k.slice(8,10)!==cycleStart-1){delete giacHistory[k];changed=true;}});
+      let first=null;expenses.forEach(e=>{if(e.date&&(!first||e.date<first))first=e.date;});if(!first)first=DSTART;
+      const fd=parseYMD(first);let d=new Date(fd.getFullYear(),fd.getMonth(),cycleStart-1);if(d<fd)d=new Date(fd.getFullYear(),fd.getMonth()+1,cycleStart-1);
+      let guard=0;
+      while(ymd(d)<t&&guard<80){guard++;const ds=ymd(d);if(!(ds in giacHistory)){const v=dGiacAt(ds);if(v!=null){giacHistory[ds]=v;changed=true;}}d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}
+      if(changed){try{cacheLocal();}catch(e){}persist();}
+      return changed;
+    }
+  function recMigrateDec(){
+      const st=recurrences.find(r=>r.active&&r.type==="in"&&r.sub==="stipendio");if(!st||("decDay" in st))return false;
+      st.decDay=15;
+      if(!recurrences.some(r=>r.id==="r-tredicesima"||(r.type==="in"&&/tredicesima/i.test(r.note||""))))
+        recurrences.push({id:"r-tredicesima",amount:1330,sub:"entrate_extra",type:"in",freq:"yearly",startDate:"2026-12-15",note:"Tredicesima",merchant:"",active:true,generatedUntil:null});
+      return true;
+    }
+  function recMigrateMoto(){let ch=false;
+      recurrences.forEach(r=>{if(r.active&&r.type!=="in"&&r.sub==="assic_moto"&&!r.next2028&&String(r.startDate)<"2028-03-31"){
+        r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
+  function parseYMD(s){return new Date(s+"T00:00:00");}
+  function todayStr(){return ymd(new Date());}
+  function ymd(d){const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+  var STEP={monthly:1,bimonthly:2,quarterly:3,yearly:12};
+  function recEff(r,d){if(r&&r.decDay&&d.getMonth()===11)return new Date(d.getFullYear(),11,Math.min(+r.decDay,31));return d;}
+  function addMonthsClamped(date,n,anchorDay){const d=new Date(date.getFullYear(),date.getMonth()+n,1);const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(anchorDay,dim));return d;}
+  function freeCalc(){const c=currentCycle(),b=cycleBoundsYM(c.y,c.m),s0=ymd(b.start),last=new Date(b.endExcl.getTime()-86400000),e0=ymd(last);
+      let fx=0,ac=0,vb=0;BUD_GROUPS.forEach(g=>{if(g.fixed)fx+=bVal(g);else if(g.acc)ac+=bVal(g);else vb+=bVal(g);});
+      const per={};let sp=0,spT=0,spB=0;const td=todayStr();const add=(sub,a,dt)=>{const g=bGrpOf(sub);per[g.id]=(per[g.id]||0)+a;if(!g.fixed&&!g.acc){sp+=a;if(dt===td)spT+=a;else if(dt&&dt<td)spB+=a;}};
+      expenses.forEach(x=>{if(isIn(x)||!x.date||x.date<s0||x.date>e0)return;add(x.sub,x.amount,x.date);});
+      try{plannedItemsFor(c.y,c.m).forEach(x=>{if(x.type!=="in")add(x.sub,x.amount);});}catch(e){}
+      let inc=0;try{inc=(dSimulate()||{}).incM||0;}catch(e){}if(!inc)inc=1750;
+      const can=inc-t13InInc()+t13Monthly()-fx-ac;
+      let stip=null;try{stip=dNextStipendioDate(td);}catch(e){}
+      const days=Math.max(1,Math.round((new Date(last.getFullYear(),last.getMonth(),last.getDate())-parseYMD(td))/86400000)+1);
+      // (v158) il limite delle voci libere è la somma dei loro budget (come Budget e widget); «can» resta quello che lo stipendio permette
+      const lim=vb>0?vb:can;
+      // (v158) budget di oggi come nei widget: matura giorno per giorno (limite × giorni passati ÷ giorni del periodo) − speso prima di oggi
+      const N=Math.round((new Date(last.getFullYear(),last.getMonth(),last.getDate())-b.start)/86400000)+1,g=N-days+1;
+      const bOggi=Math.max(0,lim*g/N-spB);
+      return {can,lim,vb,sp,per,last,spT,spB,days,bOggi,e0,stip,payEnd:!stip||stip===ymd(b.endExcl)};}
+  function currentCycle(){return cycleOfDate(new Date());}
+  function cycleOfDate(d){const day=d.getDate();if(day>=cycleStart)return {y:d.getFullYear(),m:d.getMonth()};const p=new Date(d.getFullYear(),d.getMonth()-1,1);return {y:p.getFullYear(),m:p.getMonth()};}
+  function cycleBoundsYM(y,m){return {start:new Date(y,m,cycleStart,0,0,0,0),endExcl:new Date(y,m+1,cycleStart,0,0,0,0)};}
+  var BUD_GROUPS=[
+      {id:"affitto",col:"#7AA7F5",label:"Affitto",icon:"🏠",subs:["affitto"],def:600,fixed:true},
+      {id:"paghetta",col:"#E58AC9",label:"Paghetta Giulia",icon:"💳",subs:["postepay"],def:100,fixed:true},
+      {id:"abbonamenti",col:"#D9873F",label:"Abbonamenti mensili e Claude",icon:"🔁",subs:["netflix","icloud","google","claude","netlify"],def:60,fixed:true},
+      {id:"luce",col:"#F2C14E",label:"Luce",icon:"💡",subs:["luce"],def:52,fixed:true},
+      {id:"telefoni",col:"#8FB8FF",label:"Telefoni",icon:"📱",subs:["tel_danilo","tel_giulia","tel_cisterna","tel_massa5g"],def:69,fixed:true},
+      {id:"coro",col:"#A9C7A0",label:"Coro",icon:"🎶",subs:["coro"],def:20,fixed:true},
+      {id:"utenze",col:"#F29A5E",label:"Acqua, gas e TARI",icon:"🚿",subs:["acqua","gas","tari"],def:88,acc:true,per:"a bolletta"},
+      {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:6,acc:true,per:"addebito una volta l'anno"},
+      {id:"assic",col:"#B48CF2",label:"Assicurazioni auto e moto",icon:"🛡️",subs:["assic_auto","assic_moto"],def:100,acc:true,per:"auto ogni anno, moto il 31/03/2028"},
+      {id:"garage",col:"#5FD3D3",label:"Garage",icon:"🅿️",subs:["garage"],def:85,acc:true,per:"addebito ogni 3 mesi"},
+      {id:"manut",col:"#C7A27A",label:"Manutenzione auto e moto",icon:"🔧",subs:["manut_auto","manut_moto"],def:50,acc:true,per:"tagliandi, gomme, revisioni"},
+      {id:"bolli",col:"#C9D66B",label:"Bolli e ZTL",icon:"🧾",subs:["bollo_auto","bollo_moto","ztl"],def:33,acc:true,per:"scadenze annuali"},
+      {id:"telepass",col:"#6FD0FF",label:"Telepass",icon:"🛣️",subs:["telepass"],def:15,acc:true,per:"addebito ogni 3 mesi"},
+      {id:"alimentari",col:"#4BE6A0",label:"Alimentari",icon:"🥦",subs:["alimentari"],def:190},
+      {id:"sigarette",col:"#D06F6F",label:"Sigarette",icon:"🚬",subs:["sigarette"],def:90},
+      {id:"carburante",col:"#F0C85E",label:"Carburante auto e moto",icon:"⛽",subs:["carb_auto","carb_moto"],def:75},
+      {id:"pranzi",col:"#E59A5B",label:"Pranzi, cene e bar",icon:"🍽️",subs:["pranzi_cene","bar"],def:40},
+      {id:"giulia",col:"#C2508F",label:"Giulia extra",icon:"🎓",subs:["liceo_giulia","universita_giulia","inglese_giulia","varie_giulia"],def:40},
+      {id:"casa",col:"#9DE0C4",label:"Casa e detersivi",icon:"🧼",subs:["detersivi","pulizie","lavanderia"],def:20},
+      {id:"salute",col:"#FF9A8F",label:"Salute",icon:"💊",subs:["farmacia","spese_mediche"],def:25},
+      {id:"barbiere",col:"#9BB0C9",label:"Barbiere e cura",icon:"💈",subs:["barbiere","cura"],def:20},
+      {id:"vacanze",col:"#6EC6B8",label:"Vacanze",icon:"🏖️",subs:["vacanze"],def:0},
+      {id:"resto",col:"#FFD3CE",label:"Tutto il resto",icon:"✨",subs:null,def:40}
+    ];
+  function bVal(g){const v=budgetPlan&&budgetPlan[g.id];return typeof v==="number"?v:g.def;}
+  function isIn(e){return e.type==="in";}
+  function bGrpOf(k){return BUD_GROUPS.find(g=>g.subs&&g.subs.includes(k))||BUD_GROUPS.find(g=>!g.subs);}
+  function t13InInc(){const r=t13Rec();return r&&r.freq==="yearly"?r.amount/12:0;}
+  function t13Rec(){return recurrences.find(r=>r.active&&r.type==="in"&&/tredicesima/i.test(r.note||""));}
+  function t13Monthly(){const r=t13Rec();return r?r.amount/12:TREDICESIMA/12;}
+  function sigPayload(f){try{const g=BUD_GROUPS.find(x=>x.id==="sigarette");if(!g)return {};const td=todayStr();let t=0;expenses.forEach(x=>{if(!isIn(x)&&x.date===td&&bGrpOf(x.sub).id==="sigarette")t+=x.amount;});return {sigSpeso:Math.round(((f.per||{}).sigarette||0)*100)/100,sigOggi:Math.round(t*100)/100,sigBudget:Math.round(bVal(g))};}catch(e){return {};}}
+  function weekPayload(f){try{const td=parseYMD(todayStr()),mon=new Date(td.getFullYear(),td.getMonth(),td.getDate()-((td.getDay()+6)%7));
+      const dk=k=>ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k)),lo=dk(-28),hi=dk(6);const out={inizio:dk(0)};
+      ["alimentari","carburante","pranzi"].forEach(id=>{const g=BUD_GROUPS.find(x=>x.id===id);if(!g)return;const giorni=[0,0,0,0,0,0,0],prev=[0,0,0,0];
+        expenses.forEach(x=>{if(isIn(x)||!x.date||x.date<lo||x.date>hi||bGrpOf(x.sub).id!==id)return;const n=Math.round((parseYMD(x.date)-mon)/86400000);
+          if(n>=0&&n<7)giorni[n]+=x.amount;else if(n<0)prev[Math.floor((-n-1)/7)]+=x.amount;});
+        const r2=v=>Math.round(v*100)/100;out[id]={mese:Math.round(bVal(g)),giorni:giorni.map(r2),prev:prev.map(r2),periodo:r2((f&&f.per&&f.per[id])||0),fine:f?f.e0:null};});
+      return out;}catch(e){return null;}}
+  function liberePayload(f){try{
+      // (v156) per il widget «Oggi per voce»: p = speso registrato nel periodo prima di oggi, t = speso oggi
+      const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),td=todayStr(),P={},T={};
+      expenses.forEach(x=>{if(isIn(x)||!x.date||x.date<s0||x.date>td)return;const g=bGrpOf(x.sub);if(x.date===td)T[g.id]=(T[g.id]||0)+x.amount;else P[g.id]=(P[g.id]||0)+x.amount;});
+      const r2=v=>Math.round((v||0)*100)/100;
+      return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id])}));}catch(e){return null;}}
+  function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0;const items=[];
+      const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
+      for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
+      expenses.forEach(e=>{if(e.date>t&&e.date<=e0){if(isIn(e))inc+=e.amount;else{out+=e.amount;items.push({d:e.date,n:e.merchant||((SUBS.find(x=>x.key===e.sub)||{}).label)||e.sub,a:Math.round(e.amount*100)/100});}}});
+      items.sort((x,y)=>x.d<y.d?-1:1);
+      const foto=Object.keys(giacHistory||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<t).sort().slice(-5).map(k=>({d:k,v:Math.round(giacHistory[k])}));
+      const r2=v=>Math.round(v*100)/100;return {oggi:r2(gt),fine:r2(fp.v),data:e0,uscite:r2(out),entrate:r2(inc),voci:items.slice(0,8),foto};}catch(e){return null;}}
+  function dNextStipendioDate(fromStr){
+      let best=null;const base=new Date();base.setDate(1);
+      for(let k=0;k<=13;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
+        recurrences.filter(r=>r.active&&r.type==="in").forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>fromStr&&(!best||o.date<best))best=o.date;});});}
+      return best;
+    }
+  function occurrencesInMonth(r,y,m){
+      const res=[];const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
+      const b=cycleBoundsYM(y,m);let occ=new Date(start),guard=0;
+      while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start)res.push({date:ymd(ef),amount:r.amount,sub:r.sub,type:r.type||"out"});occ=addMonthsClamped(occ,step,anchorDay);}
+      return res;
+    }
+  function dGiacToday(){
+      const a=dGiacAnchor();if(!a)return null;
+      const t=todayStr();let bal=a.amount;
+      expenses.forEach(e=>{if(!e.date||e.date>t)return;
+        const ets=dMovTs(e);const after=(a.ts&&ets)?(ets>a.ts):(e.date>a.date);
+        if(after)bal+=isIn(e)?e.amount:-e.amount;});
+      // ricorrenti maturate dopo l'ancora e non già registrate: stipendio alza (+), spese fisse abbassano (−)
+      const ad=parseYMD(a.date),base=new Date(ad.getFullYear(),ad.getMonth()-1,1);
+      for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
+        recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{
+          if(o.date>a.date&&o.date<=t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){bal+=(o.type==="in"?o.amount:-o.amount);}
+        });});}
+      return Math.round(bal*100)/100;
+    }
+  function dGiacAnchor(){
+      if(giacAnchor&&typeof giacAnchor.amount==="number"&&giacAnchor.date){
+        if(!giacAnchor.ts){giacAnchor.ts=Date.now();if(!_anchorStampPersisted){_anchorStampPersisted=true;try{cacheLocal();}catch(e){}try{persist();}catch(e){}}}
+        return giacAnchor;
+      }
+      return null;
+    }
+  function dMovTs(e){if(e&&typeof e.ts==="number")return e.ts;const p=parseInt((e&&e.id||"").split("-")[0],10);return isFinite(p)?p:null;}
+  function dFutureGiacPoints(n){
+      const t=todayStr(),gt=dGiacToday();if(gt==null)return [];
+      const ev={};const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
+      for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
+        recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))ev[o.date]=(ev[o.date]||0)+(o.type==="in"?o.amount:-o.amount);});});}
+      expenses.forEach(e=>{if(e.date>t)ev[e.date]=(ev[e.date]||0)+(isIn(e)?e.amount:-e.amount);});
+      const cur=currentCycle();let d=new Date(cycleBoundsYM(cur.y,cur.m).start);d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
+      const out=[];for(let i=0;i<n;i++){const target=ymd(d);let b=gt;Object.keys(ev).forEach(ds=>{if(ds>t&&ds<=target)b+=ev[ds];});out.push({d:target,v:Math.round(b*100)/100,proj:true});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}
+      return out;
+    }
+  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date)return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});return Math.round(bal*100)/100;}
+  function persist(){}
+  var SUBS=[
+      {key:"affitto",label:"Affitto",icon:"🏠",macro:"affitto"},
+      {key:"garage",label:"Garage",icon:"🅿️",macro:"garage"},
+      {key:"pulizie",label:"Pulizie",icon:"🧽",macro:"casa"},
+      {key:"gas",label:"Gas",icon:"🔥",macro:"utenze"},
+      {key:"luce",label:"Luce",icon:"💡",macro:"luce"},
+      {key:"acqua",label:"Acqua",icon:"💧",macro:"utenze"},
+      {key:"tari",label:"Tari",icon:"🗑️",macro:"utenze"},
+      {key:"tel_giulia",label:"Telefonia Giulia",icon:"📱",macro:"telefoni"},
+      {key:"tel_cisterna",label:"Telefonia Cisterna",icon:"📱",macro:"telefoni"},
+      {key:"tel_danilo",label:"Telefonia Danilo",icon:"📱",macro:"telefoni"},
+      {key:"tel_massa5g",label:"Telefonia Massa 5G",icon:"📶",macro:"telefoni"},
+      {key:"ztl",label:"ZTL",icon:"🚦",macro:"bolli"},
+      {key:"alimentari",label:"Alimentari",icon:"🥦",macro:"alimentari"},
+      {key:"detersivi",label:"Detersivi",icon:"🧼",macro:"casa"},
+      {key:"telepass",label:"Telepass",icon:"🛣️",macro:"telepass"},
+      {key:"carb_auto",label:"Carburante Auto",icon:"⛽",macro:"carburante"},
+      {key:"carb_moto",label:"Carburante Moto",icon:"🏍️",macro:"carburante"},
+      {key:"manut_auto",label:"Manutenzione Auto",icon:"🔧",macro:"manut"},
+      {key:"manut_moto",label:"Manutenzione Moto",icon:"🔩",macro:"manut"},
+      {key:"assic_auto",label:"Assicurazione Auto",icon:"🛡️",macro:"assic"},
+      {key:"assic_moto",label:"Assicurazione Moto",icon:"🪖",macro:"assic"},
+      {key:"bollo_auto",label:"Bollo Auto",icon:"🧾",macro:"bolli"},
+      {key:"bollo_moto",label:"Bollo Moto",icon:"🧾",macro:"bolli"},
+      {key:"parcheggi",label:"Parcheggi",icon:"🅿️",macro:"resto"},
+      {key:"treni",label:"Treni",icon:"🚆",macro:"resto"},
+      {key:"aerei",label:"Aerei",icon:"✈️",macro:"resto"},
+      {key:"netflix",label:"Netflix",icon:"🎬",macro:"abbonamenti"},
+      {key:"dropbox",label:"Dropbox",icon:"🗄️",macro:"abbannuali"},
+      {key:"ms_office",label:"MS Office",icon:"📊",macro:"abbannuali"},
+      {key:"icloud",label:"Apple iCloud",icon:"☁️",macro:"abbonamenti"},
+      {key:"apple_music",label:"Apple Music",icon:"🎵",macro:"abbannuali"},
+      {key:"google",label:"Google",icon:"🔍",macro:"abbonamenti"},
+      {key:"amazon_prime",label:"Amazon Prime",icon:"🛒",macro:"abbannuali"},
+      {key:"claude",label:"Claude",icon:"🤖",macro:"abbonamenti"},
+      {key:"netlify",label:"Netlify",icon:"🚀",macro:"abbonamenti"},
+      {key:"cura",label:"Cura della persona",icon:"🧴",macro:"barbiere"},
+      {key:"barbiere",label:"Barbiere",icon:"💈",macro:"barbiere"},
+      {key:"abbigliamento",label:"Abbigliamento",icon:"👕",macro:"resto"},
+      {key:"lavanderia",label:"Lavanderia",icon:"🧺",macro:"casa"},
+      {key:"pranzi_cene",label:"Pranzi & Cene",icon:"🍽️",macro:"pranzi"},
+      {key:"svago",label:"Svago",icon:"🎉",macro:"resto"},
+      {key:"cinema",label:"Cinema",icon:"🎬",macro:"resto"},
+      {key:"teatro",label:"Teatro",icon:"🎭",macro:"resto"},
+      {key:"mostre",label:"Mostre",icon:"🖼️",macro:"resto"},
+      {key:"concerti",label:"Concerti",icon:"🎤",macro:"resto"},
+      {key:"sigarette",label:"Sigarette",icon:"🚬",macro:"sigarette"},
+      {key:"bar",label:"Bar",icon:"☕",macro:"pranzi"},
+      {key:"spese_mediche",label:"Spese mediche",icon:"🩺",macro:"salute"},
+      {key:"palestra",label:"Palestra",icon:"🏋️",macro:"resto"},
+      {key:"farmacia",label:"Farmacia",icon:"💊",macro:"salute"},
+      {key:"vacanze",label:"Vacanze",icon:"🏖️",macro:"vacanze"},
+      {key:"amazon",label:"Amazon",icon:"📦",macro:"resto"},
+      {key:"aliexpress",label:"Aliexpress",icon:"🛒",macro:"resto"},
+      {key:"mastercard_gold",label:"Mastercard Gold",icon:"💳",macro:"resto"},
+      {key:"postepay",label:"Paghetta",icon:"💶",macro:"paghetta"},
+      {key:"liceo_giulia",label:"Liceo Giulia",icon:"🏫",macro:"giulia"},
+      {key:"universita_giulia",label:"Università Giulia",icon:"🎓",macro:"giulia"},
+      {key:"inglese_giulia",label:"Inglese Giulia",icon:"🇬🇧",macro:"giulia"},
+      {key:"varie_giulia",label:"Varie Giulia",icon:"📦",macro:"giulia"},
+      {key:"coro",label:"Coro",icon:"🎵",macro:"coro"},
+      {key:"varie",label:"Varie",icon:"📦",macro:"resto"},
+    ];
+  expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
+  cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; giacHistory = DATA.giacHistory || {};
+  processRecurrences();
+  try { dEnsureGiacHistory(); } catch (e) {}
+  return widgetPayload();
+}
