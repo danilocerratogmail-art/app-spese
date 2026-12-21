@@ -1815,6 +1815,10 @@
     <div class="field"><label for="fDate">Data</label><input id="fDate" type="date"></div>
     <div class="field"><label for="fMerchant">Esercente (facolt.)</label><input id="fMerchant" type="text" placeholder="es. Esselunga" autocomplete="off" aria-describedby="fMerchSugT"><small id="fMerchHint" class="merch-hint hidden"></small></div>
     <div id="fMerchSug" class="msug" role="group" aria-label="Esercenti suggeriti" style="grid-column:1/-1;margin-top:-4px"></div>
+    <div class="field hidden" id="fLocWrap" style="grid-column:1/-1"><label for="fLoc">Luogo (facolt.)</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="fLoc" type="text" placeholder="es. Via Roma 10, Massa" autocomplete="off" style="flex:1 1 200px;min-width:0">
+      <button type="button" class="tool-btn" id="fLocFind">🔎 Cerca</button><button type="button" class="tool-btn" id="fLocHere">📍 Qui</button><button type="button" class="tool-btn" id="fLocDel" aria-label="Togli il luogo">✕</button></div>
+      <small id="fLocInfo" class="merch-hint" style="color:var(--ink-faint)"></small><div id="fLocAll"></div></div>
     <div class="field"><label for="fNote">Nota (facolt.)</label><input id="fNote" type="text" placeholder="es. spesa settimanale" autocomplete="off"></div>
   </div>
   <div class="field" id="recurWrap">
@@ -4367,6 +4371,7 @@
     $("fDate").value=exp?exp.date:todayStr();
     $("fNote").value=exp?(exp.note||""):"";
     $("fMerchant").value=exp?(exp.merchant||""):"";setTimeout(renderMerchSug,0);
+    locPanel(exp);
     const exRec=(exp&&exp.recurrenceId)?recurrences.find(x=>x.id===exp.recurrenceId):null;
     $("fRecur").value=exRec?exRec.freq:"once";
     $("recurHint").style.display=$("fRecur").value==="once"?"none":"block";
@@ -4427,6 +4432,29 @@
     return "";
   }
 
+  // v183: luogo di una spesa già registrata: cerca un indirizzo, usa la posizione attuale o toglilo; si salva subito
+  function locPanel(exp){const w=$("fLocWrap");if(!w)return;if(!exp||isIn(exp)){w.classList.add("hidden");return;}w.classList.remove("hidden");
+    $("fLoc").value=exp.loc&&exp.loc.label?exp.loc.label:"";$("fLocAll").innerHTML="";
+    $("fLocInfo").textContent=exp.loc&&typeof exp.loc.lat==="number"?("Salvato"+(exp.loc.label?": "+exp.loc.label:"")+" ("+exp.loc.lat.toFixed(4)+", "+exp.loc.lng.toFixed(4)+")"):"Nessun luogo salvato per questa spesa.";}
+  function setExpLoc(id,loc,msg){const i=expenses.findIndex(e=>e.id===id);if(i<0)return;const e=expenses[i];
+    if(loc){expenses[i]={...e,loc:{...(e.loc&&e.loc.time?{time:e.loc.time}:{}),...loc}};}else{const c={...e};delete c.loc;expenses[i]=c;}
+    persist();$("fLocInfo").textContent=msg;offerLocAll(expenses[i]);}
+  function offerLocAll(e){const box=$("fLocAll");box.innerHTML="";if(!e||!e.loc||!e.merchant)return;const k=normM(e.merchant);
+    const others=expenses.filter(x=>x.id!==e.id&&!isIn(x)&&normM(x.merchant)===k&&(!x.loc||x.loc.label!==e.loc.label||x.loc.lat!==e.loc.lat));
+    if(!others.length)return;box.innerHTML='<button type="button" class="tool-btn" id="fLocAllBtn" style="margin-top:6px">Applica anche alle altre '+others.length+(others.length===1?" spesa":" spese")+' di «'+esc(e.merchant)+'»</button>';
+    $("fLocAllBtn").onclick=()=>{const L={lat:e.loc.lat,lng:e.loc.lng,label:e.loc.label};others.forEach(x=>{const j=expenses.findIndex(y=>y.id===x.id);if(j>=0)expenses[j]={...expenses[j],loc:{...(expenses[j].loc&&expenses[j].loc.time?{time:expenses[j].loc.time}:{}),...L}};});
+      persist();box.innerHTML='<small class="merch-hint">✓ Luogo applicato a '+others.length+(others.length===1?" spesa":" spese")+'.</small>';};}
+  async function locFind(){const id=editingId,q=$("fLoc").value.trim();if(!id)return;if(q.length<3){$("fLocInfo").textContent="Scrivi un indirizzo (via, numero, città).";return;}
+    $("fLocInfo").textContent="Cerco l'indirizzo…";
+    try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&accept-language=it&q="+encodeURIComponent(q));const d=r.ok?await r.json():[];
+      if(!d||!d[0]){$("fLocInfo").textContent="Indirizzo non trovato: prova a scriverlo in modo più semplice (es. «Via Roma 10, Massa»).";return;}
+      const lat=Math.round(+d[0].lat*1e5)/1e5,lng=Math.round(+d[0].lon*1e5)/1e5;setExpLoc(id,{lat,lng,label:q},"✓ Luogo salvato: "+q+" (trovato: "+String(d[0].display_name||"").split(",").slice(0,3).join(",")+")");}
+    catch(e){$("fLocInfo").textContent="Ricerca non riuscita: serve la connessione a internet.";}}
+  function locHere(){const id=editingId;if(!id)return;if(!navigator.geolocation){$("fLocInfo").textContent="Questo telefono non dà la posizione al browser.";return;}
+    $("fLocInfo").textContent="Leggo la posizione…";
+    navigator.geolocation.getCurrentPosition(async pos=>{const lat=Math.round(pos.coords.latitude*1e5)/1e5,lng=Math.round(pos.coords.longitude*1e5)/1e5;let label="";try{label=await reverseGeocode(lat,lng);}catch(_){}
+      $("fLoc").value=label;setExpLoc(id,{lat,lng,label},"✓ Luogo salvato: posizione attuale"+(label?" ("+label+")":""));},
+      ()=>{$("fLocInfo").textContent="Posizione non disponibile: controlla il permesso di localizzazione.";},{enableHighAccuracy:true,timeout:15000});}
   async function geoTest(){
     if(!navigator.geolocation){alert("Questo browser non supporta la geolocalizzazione.");return;}
     navigator.geolocation.getCurrentPosition(async pos=>{
@@ -5329,7 +5357,9 @@
        else if(k==="more"){const t=document.querySelector('#tabBar [data-tab="str"]');if(t)t.click();const tb=$("tabBar");if(tb)tb.scrollIntoView({behavior:"smooth",block:"start"});}});
      $("freeHero").onclick=()=>nxOpen("bu");
      $("fAmount").addEventListener("input",updBudHint);
-     {let tm=null;$("fMerchant").addEventListener("input",()=>{renderMerchSug();clearTimeout(tm);tm=setTimeout(applyMerchantGuess,250);});$("fMerchant").addEventListener("change",applyMerchantGuess);$("fMerchant").addEventListener("focus",renderMerchSug);}}
+     {let tm=null;$("fMerchant").addEventListener("input",()=>{renderMerchSug();clearTimeout(tm);tm=setTimeout(applyMerchantGuess,250);});$("fMerchant").addEventListener("change",applyMerchantGuess);$("fMerchant").addEventListener("focus",renderMerchSug);}
+     $("fLocFind").onclick=locFind;$("fLocHere").onclick=locHere;$("fLocDel").onclick=()=>{if(editingId){$("fLoc").value="";setExpLoc(editingId,null,"Luogo tolto da questa spesa.");}};
+     $("fLoc").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();locFind();}});}
     $("budgetSave").onclick=()=>{const v=parseAmount($("budgetInput").value);const k=monthKey(cursor.getFullYear(),cursor.getMonth());if(isFinite(v)&&v>0){budgetOverrides[k]=Math.round(v*100)/100;}else{delete budgetOverrides[k];}$("budgetEditor").classList.add("hidden");persist();};
     $("budgetReset").onclick=()=>{const k=monthKey(cursor.getFullYear(),cursor.getMonth());delete budgetOverrides[k];$("budgetEditor").classList.add("hidden");persist();};
     $("budgetInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("budgetSave").click();});
