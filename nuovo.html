@@ -534,6 +534,14 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <h2 id="ddT2"></h2><div class="sub" id="ddS2"></div>
       <div class="tm" id="ddM2" style="margin-top:14px"></div>
     </section>
+    <section class="card c6 sec rv" id="s-dd4" data-name="Esercenti">
+      <h2 id="ddT4"></h2><div class="sub" id="ddS4"></div>
+      <div class="tm" id="ddM4" data-empty="Nessun esercente registrato in questa scelta." style="margin-top:14px"></div>
+    </section>
+    <section class="card c6 sec rv" id="s-dd5" data-name="Note">
+      <h2 id="ddT5"></h2><div class="sub" id="ddS5"></div>
+      <div class="tm" id="ddM5" data-empty="Nessuna nota registrata in questa scelta." style="margin-top:14px"></div>
+    </section>
     <section class="card c12 sec rv" id="s-dd3" data-name="Parametri">
       <div class="k" id="ddK" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)"></div>
       <h2 id="ddN" style="margin-top:2px"></h2>
@@ -901,18 +909,22 @@ $("#gIn").onkeydown=e=>{if(e.key==="Enter")$("#gSave").click()};
 const ddTipo=g=>g.fixed?"fisse":(g.acc?"accantonare":"libere"),DDTN={fisse:"Spese fisse",accantonare:"Da accantonare",libere:"Voci libere"};
 const DDP=[];for(let i=FIRST_P;i<=CUR;i++)DDP.push(i);
 const ddYear=i=>cb(i).s.getFullYear();
-let DDY=ddYear(CUR),DDPer=null,DDT="libere",DDV=null,DDS=null,DDL="v";
+let DDY=ddYear(CUR),DDPer=null,DDT="libere",DDV=null,DDS=null,DDL="v",DDB="v",DDM=null,DDN=null;
+const ddKey=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+function ddGroup(fn,kf){const M=new Map();EX.forEach(e=>{if(isIn(e)||e.date>TODAY||!fn(e))return;const i=DDP.indexOf(cyc(e.date));if(i<0)return;const raw=kf(e),k=ddKey(raw);if(!k)return;let o=M.get(k);if(!o){o={id:k,n:String(raw).trim(),S:new Array(DDP.length).fill(0),c:new Array(DDP.length).fill(0),g:{}};M.set(k,o)}o.S[i]+=e.amount;o.c[i]++;const gi=grpOf(e.sub).id;o.g[gi]=(o.g[gi]||0)+e.amount});
+  return[...M.values()].map(o=>{const gi=Object.keys(o.g).sort((a,b)=>o.g[b]-o.g[a])[0],g=BG.find(x=>x.id===gi);o.bg=g?g.col:"#8C8170";o.gn=g?g.label:"";return o})}
 function ddSeries(fn){const S=new Array(DDP.length).fill(0);EX.forEach(e=>{if(isIn(e)||e.date>TODAY)return;const i=DDP.indexOf(cyc(e.date));if(i>=0&&fn(e))S[i]+=e.amount});return S}
 const ddAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function ddTrend(S){const c=DDP.map((p,i)=>p<CUR?S[i]:null).filter(x=>x!==null),n=c.length,h=Math.floor(n/2);if(h<1)return null;const a=ddAvg(c.slice(0,h)),b=ddAvg(c.slice(n-h));return a>0?(b-a)/a:(b>0?1:0)}
+function ddInk(h){const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.25?"#14130F":"#fff"}
 function ddCol(r){if(!isFinite(r))return["#8E2A1A","#fff"];if(r<=.8)return["#1F7A4D","#fff"];if(r<=.95)return["#9CC3A9","#14130F"];if(r<=1.05)return["#D9D2C3","#14130F"];if(r<=1.5)return["#EBA897","#14130F"];if(r<=3)return["#D0634B","#14130F"];return["#8E2A1A","#fff"]}
 function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.val,0)||1,k=W*H/tot,L=items.map(i=>Object.assign({},i,{a:i.val*k})),out=[];let x=0,y=0,w=W,h=H,row=[];
   const worst=(r,sd)=>{const s=r.reduce((t,i)=>t+i.a,0);let mx=0;r.forEach(i=>{const q=Math.max(sd*sd*i.a/(s*s),s*s/(sd*sd*i.a));if(q>mx)mx=q});return mx};
   const lay=r=>{const s=r.reduce((t,i)=>t+i.a,0);if(w>=h){const cw=s/h;let yy=y;r.forEach(i=>{const ih=i.a/cw;out.push(Object.assign(i,{x,y:yy,w:cw,h:ih}));yy+=ih});x+=cw;w-=cw}else{const rh=s/w;let xx=x;r.forEach(i=>{const iw=i.a/rh;out.push(Object.assign(i,{x:xx,y,w:iw,h:rh}));xx+=iw});y+=rh;h-=rh}};
   L.forEach(it=>{const sd=Math.min(w,h);if(!row.length||worst(row.concat([it]),sd)<=worst(row,sd))row.push(it);else{lay(row);row=[it]}});if(row.length)lay(row);return out}
 function ddMap(el,items,H,sel,pick,keep){el.style.height=H+"px";const W=el.clientWidth||340;const L=ddSquarify(items.filter(i=>i.val>0).sort((a,b)=>keep?0:b.val-a.val),W,H);
-  if(!L.length){el.innerHTML='<p class="sub" style="padding:18px">Nessuna spesa in questa scelta.</p>';return}
-  el.innerHTML=L.map(t=>{const[bg,fg]=ddCol(t.r),nm=t.w>=48&&t.h>=22,vl=t.w>=48&&t.h>=40;
+  if(!L.length){el.style.height="auto";el.innerHTML='<p class="sub" style="padding:18px">'+(el.dataset.empty||"Nessuna spesa in questa scelta.")+'</p>';return}
+  el.innerHTML=L.map(t=>{const[bg,fg]=t.bg?[t.bg,ddInk(t.bg)]:ddCol(t.r),nm=t.w>=48&&t.h>=22,vl=t.w>=48&&t.h>=40;
     return '<button data-k="'+esc(t.id)+'" class="'+(String(t.id)===String(sel)?"sel":"")+'" style="left:'+t.x.toFixed(1)+'px;top:'+t.y.toFixed(1)+'px;width:'+t.w.toFixed(1)+'px;height:'+t.h.toFixed(1)+'px;background:'+bg+';color:'+fg+'" title="'+esc(t.n)+' · '+E(t.val)+'" aria-label="'+esc(t.n)+', '+E(t.val)+'">'+(nm?'<b>'+esc(t.n)+'</b>':'')+(vl?'<span>'+E(t.val)+'</span>':'')+'</button>'}).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>pick(b.dataset.k))}
 function ddScroll(id){const p=$(id);if(p&&p.getBoundingClientRect().top>innerHeight*.75)p.scrollIntoView({behavior:"smooth",block:"start"})}
@@ -948,11 +960,28 @@ function renderDD(){
   if(DDS&&!SV.find(x=>x.id===DDS))DDS=null;if(DDL==="s"&&!DDS)DDL="v";
   const W2=$("#ddM2").clientWidth||340;ddMap($("#ddM2"),SV,Math.round(Math.min(320,Math.max(200,W2*.4))),DDS,k=>{DDS=k;DDL="s";renderDD();ddScroll("#s-dd3")});
   // selezione corrente → serie, budget, filtro
+  if(DDL!=="m"&&DDL!=="n")DDB=DDL;const LV=DDB;
   let sel;
-  if(DDL==="y"||DDL==="p")sel={kind:DDL==="y"?"Anno "+DDY:"Periodo",name:DDL==="y"?"Tutte le spese del "+DDY:"Tutte le spese",S:ALL,b:PS,fn:()=>true,bl:"somma di tutte le voci"};
-  else if(DDL==="t"){const T=TA.find(x=>x.id===DDT);sel={kind:"Gruppo",name:T.n,S:T.S,b:T.b,fn:e=>ddTipo(grpOf(e.sub))===DDT,bl:"somma di "+V.length+" voci"}}
-  else if(DDL==="v")sel={kind:"Voce · "+(v.g.fixed?"fissa":(v.g.acc?"da accantonare":"libera")),name:v.n,S:v.S,b:v.b,fn:e=>grpOf(e.sub).id===DDV,bl:v.g.acc?"quota da accantonare":"dal piano"};
-  else{const x=SV.find(y=>y.id===DDS);sel={kind:"Sottovoce di "+v.n,name:x.n,S:x.S,b:0,ref:x.m,fn:e=>e.sub===DDS,sub:x,bl:""}}
+  if(LV==="y"||LV==="p")sel={kind:DDL==="y"?"Anno "+DDY:"Periodo",name:DDL==="y"?"Tutte le spese del "+DDY:"Tutte le spese",S:ALL,b:PS,fn:()=>true,bl:"somma di tutte le voci"};
+  else if(LV==="t"){const T=TA.find(x=>x.id===DDT);sel={kind:"Gruppo",name:T.n,S:T.S,b:T.b,fn:e=>ddTipo(grpOf(e.sub))===DDT,bl:"somma di "+V.length+" voci"}}
+  else if(LV==="v")sel={kind:"Voce · "+(v.g.fixed?"fissa":(v.g.acc?"da accantonare":"libera")),name:v.n,S:v.S,b:v.b,fn:e=>grpOf(e.sub).id===DDV,bl:v.g.acc?"quota da accantonare":"dal piano"};
+  else{const x=SV.find(y=>y.id===DDS);sel={kind:"Sottovoce di "+v.n,name:x.n,S:x.S,b:0,ref:x.m,fn:e=>e.sub===DDS,sub:x,bl:"",pv:v.val,pn:v.n,lastK:["Budget della voce",E(v.b),"le sottovoci non hanno budget","var(--mute)"]}}
+  // esercenti e note dentro la selezione base
+  const base=sel,scopeN=base.name;
+  const cnt=o=>PIDX0>=0?o.c[PIDX0]:Math.round(ddAvg(SCC.map(i=>o.c[DDP.indexOf(i)]))*10)/10;
+  const PIDX0=DDPer!==null?DDP.indexOf(DDPer):-1;
+  const mkItems=L=>{L.forEach(o=>{const cl=DDP.map((p,i)=>p<CUR?o.S[i]:null).filter(x=>x!==null);o.m=ddAvg(cl);o.val=val(o.S);o.last=cl.length?cl[cl.length-1]:0;o.r=DDPer!==null?(o.m>0?o.val/(o.m*bF):(o.val>0?Infinity:1)):(o.m>0?o.last/o.m:1)});L.sort((a,b)=>b.val-a.val);
+    const top=L.filter(o=>o.val>0).slice(0,30),rest=L.filter(o=>o.val>0).slice(30);if(rest.length){const S=DDP.map((_,i)=>rest.reduce((a,o)=>a+o.S[i],0)),v2=val(S);top.push({id:"__altri",n:"Altri "+rest.length,S,val:v2,r:1,m:0,c:DDP.map(()=>0),bg:"#D9D2C3"})}return top};
+  const MER=mkItems(ddGroup(base.fn,e=>e.merchant)),NOT=mkItems(ddGroup(base.fn,e=>e.note));
+  const totB=val(base.S),covM=MER.reduce((a,o)=>a+o.val,0),covN=NOT.reduce((a,o)=>a+o.val,0);
+  $("#ddT4").textContent="4 · Esercenti · "+scopeN;$("#ddT5").textContent="5 · Note · "+scopeN;
+  const sNote=(c)=>"Grandezza = "+(DDPer!==null?"speso nel periodo":"media per periodo")+". Colore = la voce del budget a cui appartiene."+(totB>0&&c<totB*.98?" Il "+Math.round((1-c/totB)*100)+"% della spesa non ha questo dato.":"");
+  $("#ddS4").textContent=sNote(covM);$("#ddS5").textContent=sNote(covN);
+  if(DDM&&!MER.find(o=>o.id===DDM))DDM=null;if(DDN&&!NOT.find(o=>o.id===DDN))DDN=null;if(DDL==="m"&&!DDM)DDL=DDB;if(DDL==="n"&&!DDN)DDL=DDB;
+  const W4=$("#ddM4").clientWidth||340;ddMap($("#ddM4"),MER,Math.round(Math.min(360,Math.max(220,W4*.55))),DDL==="m"?DDM:null,k=>{if(k==="__altri"){toast("Esercenti minori raggruppati: sono troppo piccoli per un riquadro");return}DDM=k;DDL="m";renderDD();ddScroll("#s-dd3")});
+  const W5=$("#ddM5").clientWidth||340;ddMap($("#ddM5"),NOT,Math.round(Math.min(360,Math.max(220,W5*.55))),DDL==="n"?DDN:null,k=>{if(k==="__altri"){toast("Note minori raggruppate: sono troppo piccole per un riquadro");return}DDN=k;DDL="n";renderDD();ddScroll("#s-dd3")});
+  if(DDL==="m"||DDL==="n"){const o=(DDL==="m"?MER:NOT).find(x=>x.id===(DDL==="m"?DDM:DDN)),key=o.id,isM=DDL==="m";
+    sel={kind:(isM?"Esercente":"Nota")+" · dentro "+scopeN+(o.gn?" · soprattutto "+o.gn:""),name:o.n,S:o.S,b:0,ref:o.m,fn:e=>base.fn(e)&&ddKey(isM?e.merchant:e.note)===key,sub:o,bl:"",pv:totB,pn:scopeN,lastK:["Numero di spese",String(cnt(o)).replace(".",","),DDPer!==null?"nel periodo":"in media per periodo"]}}
   $("#ddK").textContent=sel.kind;$("#ddN").textContent=sel.name;
   const sv=val(sel.S),ci=DDP.length-1,cl=DDP.map((p,i)=>p<CUR?sel.S[i]:null).filter(x=>x!==null),lastV=cl.length?cl[cl.length-1]:0,tr=ddTrend(sel.S);
   const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",trT=t=>t===null?"—":(Math.abs(t)<.1?"→ stabile":(t>0?"↑ in salita":"↓ in discesa")),trC=t=>t===null||Math.abs(t)<.1?"":(t>0?"var(--bad)":"var(--ok)");
@@ -962,9 +991,9 @@ function renderDD(){
   if(!sel.sub){const bb=sel.b*bF,sc=sv-bb;
     K=[[vLab,E(sv),vSub],["Periodo in corso",E(sel.S[ci]),fd(cb(CUR).s)+" – "+fd(TODAY),sel.S[ci]>sel.b*TFRAC&&sel.b>0?"var(--bad)":""],["Budget mensile",E(sel.b),sel.bl],
        ["Scostamento",sgn(sc),sel.b>0?pct(sc/bb)+(partial?" sul budget maturato":" sul budget"):"nessun budget",sc>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(tr),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,trC(tr)],["Ultimo periodo chiuso",E(lastV),cl.length?perLab(DDP[cl.length-1]):"—"]]}
-  else{const q=v.val>0?sv/v.val:0,dv=(DDPer!==null?sv:lastV)-sel.ref;
-    K=[[vLab,E(sv),vSub],["Periodo in corso",E(sel.S[ci]),fd(cb(CUR).s)+" – "+fd(TODAY)],["Quota sulla voce",Math.round(q*100)+"%","di "+v.n],
-       ["Scostamento",sgn(dv),(DDPer!==null?"periodo":"ultimo periodo")+" vs media "+E(sel.ref),dv>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(tr),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,trC(tr)],["Budget della voce",E(v.b),"le sottovoci non hanno budget","var(--mute)"]]}
+  else{const q=sel.pv>0?sv/sel.pv:0,dv=(DDPer!==null?sv:lastV)-sel.ref;
+    K=[[vLab,E(sv),vSub],["Periodo in corso",E(sel.S[ci]),fd(cb(CUR).s)+" – "+fd(TODAY)],["Quota",Math.round(q*100)+"%","di "+sel.pn],
+       ["Scostamento",sgn(dv),(DDPer!==null?"periodo":"ultimo periodo")+" vs media "+E(sel.ref),dv>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(tr),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,trC(tr)],sel.lastK]}
   $("#ddKp").innerHTML=K.map(k=>'<div><small>'+k[0]+'</small><b class="n"'+(k[3]?' style="color:'+k[3]+'"':'')+'>'+k[1]+'</b><em>'+k[2]+'</em></div>').join("");
   ddCharts(sel,SCC)}
 function ddCharts(sel,SCC){
