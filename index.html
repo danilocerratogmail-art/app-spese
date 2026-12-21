@@ -3205,10 +3205,13 @@
   }
   // (v159) Assicurazione moto sospesa: prossimo addebito il 31/03/2028 (conferma di Danilo 21/12/2026). Una volta sola; l'addebito del 12/10/2026 resta.
   // v173: ripara i testi con lettere accentate rovinate (es. «CaffÃ¨» → «Caffè») in esercente e nota di movimenti e ricorrenti
-  function fixTxt(s){if(typeof s!=="string"||!/[ÃÂâ][ \u0080-\u00BF\u2018-\u203A€™]/.test(s))return s;
-    try{const t=decodeURIComponent(escape(s));if(t&&t!==s&&!/\uFFFD/.test(t))return t;}catch(e){}
+  function fixTxt(s){if(typeof s!=="string")return s;if(!/[ÃÂâ][ \u0080-\u00BF\u2018-\u203A€™]/.test(s)){const z=s.replace(/([àèéìòùÀÈÉÌÒÙ])[’‘]+(?=[\s.,;:!?)]|$)/g,"$1");return z;}
+    const tail=x=>x.replace(/([àèéìòùÀÈÉÌÒÙ])(?:[âÂ][\u0080-\u00BF]*|[’‘])+(?=[\s.,;:!?)]|$)/g,"$1");
+    try{const t=decodeURIComponent(escape(s));if(t&&t!==s&&!/\uFFFD/.test(t))return tail(t);}catch(e){}
     const M={"Ã ":"à","Ã¨":"è","Ã©":"é","Ã¬":"ì","Ã²":"ò","Ã³":"ó","Ã¹":"ù","Ãˆ":"È","Ã‰":"É","Ã€":"À","â€™":"’","â€˜":"‘","â€œ":"“","â€":"”","â€“":"–","â€”":"—","â‚¬":"€","Â°":"°","Â ":" "};
-    let t=s;Object.keys(M).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(M[k]);});return t;}
+    let t=s;Object.keys(M).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(M[k]);});
+    // resti di caratteri spezzati dopo una vocale accentata (es. «Sofàâ» → «Sofà»)
+    return tail(t);}
   // v176: luoghi fissi per certi esercenti (richieste di Danilo). Con lat/lng = coordinate note; con q = indirizzo da cercare una volta (poi in memoria)
   const PLACE_RULES=[
     {re:/cancogni/i,sub:"affitto",label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
