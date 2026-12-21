@@ -344,6 +344,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddsel button small{font-weight:600;opacity:.7;margin-right:2px}
 .ddreset{flex:none;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
 .ddreset:disabled{opacity:.4;cursor:default}
+#dd .sec{scroll-margin-top:170px}
 .tm button.off{border-color:var(--card)}.tm button.off:hover{filter:none}
 .ddk4{grid-template-columns:repeat(4,minmax(0,1fr))}.ddk4 div{background:var(--card);border:1px solid var(--line)}.ddk4 b{font-size:26px}
 @media(max-width:760px){.ddk4{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk4 b{font-size:21px}.ddk{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk b{font-size:19px}}
@@ -535,6 +536,11 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     <section class="card c12 sec rv" id="s-dd2" data-name="Sottovoci"><h2>Sottovoci</h2><div class="sub">Colore = voce del budget.</div><div class="tm" id="ddM2" style="margin-top:14px"></div></section>
     <section class="card c6 sec rv" id="s-dd4" data-name="Esercenti"><h2>Esercenti</h2><div class="sub" id="ddS4"></div><div class="tm" id="ddM4" data-empty="Nessun esercente registrato." style="margin-top:14px"></div></section>
     <section class="card c6 sec rv" id="s-dd5" data-name="Note"><h2>Note</h2><div class="sub" id="ddS5"></div><div class="tm" id="ddM5" data-empty="Nessuna nota registrata." style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-ddmap" data-name="Mappa">
+      <h2 id="ddMapT">Dove hai speso</h2><div class="sub" id="ddMapS"></div>
+      <div id="ddMapBox" style="height:380px;margin-top:14px;border-radius:14px;overflow:hidden;background:var(--soft2);position:relative;z-index:0"></div>
+      <div id="ddMapL" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+    </section>
     <section class="card c6 sec rv" id="s-ddc1" data-name="Budget e spesa">
       <h2>Budget del periodo e spesa effettiva</h2><div class="sub" id="ddC1s"></div>
       <div class="ddleg" style="margin-top:12px"><span><i style="background:var(--soft2);border:1px solid var(--mute)"></i><span id="ddC1r">budget</span></span><span><i style="background:var(--ink)"></i>spesa dentro</span><span><i style="background:#D0634B"></i>spesa oltre</span></div>
@@ -587,7 +593,7 @@ function tx(p,x,y,s,o){const t=mk("text",Object.assign({x,y,"font-size":12,fill:
 const STEP={monthly:1,bimonthly:2,quarterly:3,yearly:12};
 const MAC=Object.fromEntries(MACROS.map(m=>[m.key,m])),CAT=Object.fromEntries([...SUBS,...INCOMES].map(c=>[c.key,c]));
 const PAL={canoni:"#3560C4",utenze:"#D2862A",supermarket:"#2F8F5B",trasporti:"#2B8FA8",servizi:"#7457C8",personali:"#C2508F",ecommerce:"#B8862A",carta_credito:"#5E548E",paghetta_giulia:"#A0466F",varie:"#8C8170"};
-const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7]}));
+const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null}));
 const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0}));
 const isIn=e=>e.type==="in";
 const lab=s=>(CAT[s]||{label:s}).label,ico=s=>(CAT[s]||{icon:"•"}).icon,macOf=s=>(CAT[s]||{macro:"varie"}).macro;
@@ -980,6 +986,7 @@ function renderDD(){
   ddDimMap($("#ddM4"),"m",{name:r=>r.mn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddDimMap($("#ddM5"),"n",{name:r=>r.nn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddCharts(S,bud);
+  try{ddDrawMap(F)}catch(e){console.error(e)}
   ddBarTop()}
 // budget per periodo da usare nei colori di anni e periodi (null se la scelta non ha budget)
 function ddBudFor(){return ddBud()}
@@ -1032,6 +1039,29 @@ function ddCharts(S,bud){
   const am4=Math.max(...RK.map(x=>Math.abs(x.d)),1);
   $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v===x.g.id?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
   $$("#ddC4 button").forEach(b=>b.onclick=()=>{if(DDF.v===b.dataset.v)delete DDF.v;else DDF.v=b.dataset.v;renderDD()})}
+
+// ---- mappa dei luoghi di spesa (v174): pochi luoghi = segnaposti; 3 o più = anche l'area che li racchiude ----
+let ddLeaf=null,ddLay=null,ddLeafState=0,ddLastF=null;
+function ddLoadLeaflet(cb){if(window.L&&window.L.map){cb();return}if(ddLeafState===1){setTimeout(()=>ddLoadLeaflet(cb),200);return}if(ddLeafState===2)return;ddLeafState=1;
+  const l=document.createElement("link");l.rel="stylesheet";l.href="lib/leaflet.css";document.head.appendChild(l);
+  const sc=document.createElement("script");sc.src="lib/leaflet.js";sc.onload=()=>{ddLeafState=0;cb()};sc.onerror=()=>{ddLeafState=2;$("#ddMapBox").innerHTML='<p class="sub" style="padding:18px">La mappa non si carica: serve la connessione a internet.</p>'};document.head.appendChild(sc)}
+function ddHull(P){const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);if(p.length<3)return p;const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const q of p){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop();lo.push(q)}for(let i=p.length-1;i>=0;i--){const q=p[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop();up.push(q)}up.pop();lo.pop();return lo.concat(up)}
+function ddDrawMap(F){ddLastF=F;const withLoc=F.filter(r=>r.e.loc),tot=F.reduce((a,r)=>a+r.a,0),tl=withLoc.reduce((a,r)=>a+r.a,0);
+  const pl=new Map();withLoc.forEach(r=>{const k=r.e.loc.label?ddKey(r.e.loc.label):(r.e.loc.lat.toFixed(3)+","+r.e.loc.lng.toFixed(3));let o=pl.get(k);if(!o){o={lat:r.e.loc.lat,lng:r.e.loc.lng,label:r.e.loc.label||"",a:0,n:0,v:{},m:{}};pl.set(k,o)}o.a+=r.a;o.n++;o.v[r.v]=(o.v[r.v]||0)+r.a;const mm=r.mn||r.nn;if(mm)o.m[mm]=(o.m[mm]||0)+r.a;if(!o.label&&r.e.loc.label)o.label=r.e.loc.label});
+  const P=[...pl.values()].sort((a,b)=>b.a-a.a),area=P.length>=3;
+  $("#ddMapT").textContent=area?"Dove hai speso: l'area della scelta":"Dove hai speso";
+  $("#ddMapS").textContent=P.length?(P.length+(P.length===1?" luogo":" luoghi")+" · "+E(tl)+" con posizione"+(tot>0&&tl<tot*.98?" ("+Math.round(tl/tot*100)+"% della spesa scelta: le altre spese non hanno una posizione salvata)":"")+". Cerchi più grandi = più spesa; colore = voce del budget."+(area?" L'area ombreggiata racchiude tutti i luoghi.":"")):"Nessuna spesa con una posizione salvata in questa scelta.";
+  const col=o=>{const gi=Object.keys(o.v).sort((a,b)=>o.v[b]-o.v[a])[0],g=BG.find(x=>x.id===gi);return g?g.col:"#8C8170"};
+  $("#ddMapL").innerHTML=P.slice(0,5).map(o=>'<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px solid var(--line);padding:4px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+col(o)+';margin-right:6px"></i>'+esc(o.label||"Posizione senza indirizzo")+' <span style="color:var(--mute)">· '+o.n+(o.n===1?" spesa":" spese")+'</span></span><b class="n">'+E(o.a)+'</b></div>').join("");
+  const box=$("#ddMapBox");box.style.display=P.length?"":"none";if(!P.length)return;
+  ddLoadLeaflet(()=>{const L=window.L;if(ddLastF!==F)return;
+    if(!ddLeaf){box.innerHTML="";ddLeaf=L.map(box,{scrollWheelZoom:false,attributionControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(ddLeaf);ddLay=L.layerGroup().addTo(ddLeaf)}
+    ddLay.clearLayers();const mx=P[0].a||1;
+    if(area){const h=ddHull(P.map(o=>[o.lat,o.lng]));if(h.length>=3)L.polygon(h,{color:"#C2412D",weight:2,dashArray:"6 5",fillColor:"#C2412D",fillOpacity:.08}).addTo(ddLay)}
+    P.forEach(o=>{const top=Object.keys(o.m).sort((a,b)=>o.m[b]-o.m[a]).slice(0,3);
+      L.circleMarker([o.lat,o.lng],{radius:6+Math.sqrt(o.a/mx)*16,color:"#14130F",weight:1.5,fillColor:col(o),fillOpacity:.85}).bindPopup('<b>'+esc(o.label||"Posizione")+'</b><br>'+E2(o.a)+' · '+o.n+(o.n===1?" spesa":" spese")+(top.length?'<br><small>'+top.map(esc).join(", ")+'</small>':'')).addTo(ddLay)});
+    setTimeout(()=>{ddLeaf.invalidateSize();if(P.length===1)ddLeaf.setView([P[0].lat,P[0].lng],15);else ddLeaf.fitBounds(P.map(o=>[o.lat,o.lng]),{padding:[30,30],maxZoom:16})},60)})}
 $("#ddReset").onclick=()=>{DDF={};renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";

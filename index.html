@@ -3210,7 +3210,7 @@
     const M={"Ã ":"à","Ã¨":"è","Ã©":"é","Ã¬":"ì","Ã²":"ò","Ã³":"ó","Ã¹":"ù","Ãˆ":"È","Ã‰":"É","Ã€":"À","â€™":"’","â€˜":"‘","â€œ":"“","â€":"”","â€“":"–","â€”":"—","â‚¬":"€","Â°":"°","Â ":" "};
     let t=s;Object.keys(M).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(M[k]);});return t;}
   function fixMojibake(){let ch=false;const fx=o=>{["merchant","note"].forEach(k=>{if(o&&typeof o[k]==="string"){const v=fixTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true;}}});};
-    expenses.forEach(fx);recurrences.forEach(fx);return ch;}
+    expenses.forEach(e=>{fx(e);if(e&&e.loc&&typeof e.loc.label==="string"){const v=fixTxt(e.loc.label);if(v!==e.loc.label){e.loc={...e.loc,label:v};ch=true;}}});recurrences.forEach(fx);return ch;}
   function recMigrateMoto(){let ch=false;
     recurrences.forEach(r=>{if(r.active&&r.type!=="in"&&r.sub==="assic_moto"&&!r.next2028&&String(r.startDate)<"2028-03-31"){
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
@@ -5324,7 +5324,7 @@
     function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
-        ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||""]),
+        ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0]),
         rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0]),
         giacHist:Object.assign({},giacHistory||{}),giac:(g!=null?g:0),today:todayStr(),cycleStart:cycleStart,income:((sim&&sim.incM)||1750)-t13InInc(),t13:t13Monthly(),stip:(()=>{try{return dNextStipendioDate(todayStr());}catch(e){return null;}})(),
         target:(()=>{const c=currentCycle();return budgetFor(c.y,c.m)||1750;})(),budgetPlan:Object.assign({},budgetPlan||{}),since:bvSince()};};
