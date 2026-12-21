@@ -512,8 +512,12 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <main class="view" id="dd">
   <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p id="ddP"></p></div></div>
   <div class="grid">
+    <section class="card c12 sec rv" id="s-dd0" data-name="Tipi">
+      <h2>1 · Spese fisse, da accantonare e voci libere</h2><div class="sub">Grandezza = media per periodo. Colore = media rispetto al budget. Tocca un gruppo per vederne le voci.</div>
+      <div class="tm" id="ddM0" style="margin-top:14px"></div>
+    </section>
     <section class="card c12 sec rv" id="s-dd1" data-name="Voci">
-      <h2>1 · Voci del budget</h2><div class="sub">Grandezza = media per periodo. Colore = media rispetto al budget. Tocca una voce.</div>
+      <h2 id="ddT1"></h2><div class="sub">Grandezza = media per periodo. Colore = media rispetto al budget. Tocca una voce.</div>
       <div class="tm" id="ddM1" style="margin-top:14px"></div>
       <div class="ddleg"><span><i style="background:#1F7A4D"></i>sotto</span><span><i style="background:#9CC3A9"></i>poco sotto</span><span><i style="background:#D9D2C3"></i>in linea</span><span><i style="background:#EBA897"></i>oltre</span><span><i style="background:#D0634B"></i>molto oltre</span><span><i style="background:#8E2A1A"></i>×3 e più o senza budget</span></div>
     </section>
@@ -871,7 +875,8 @@ $("#gIn").onkeydown=e=>{if(e.key==="Enter")$("#gSave").click()};
 /* ================= NAVIGAZIONE ================= */
 // ===================== DATA DISCOVERY (v164) =====================
 // mappe ad albero: voci del budget e sottovoci della voce scelta; parametri dell'ultimo riquadro toccato
-let DDV=null,DDS=null;
+let DDT="libere",DDV=null,DDS=null,DDL="v";
+const ddTipo=g=>g.fixed?"fisse":(g.acc?"accantonare":"libere"),DDTN={fisse:"Spese fisse",accantonare:"Da accantonare",libere:"Voci libere"};
 const ddCL=()=>PERIODS.filter(i=>i<CUR);
 function ddSeries(fn){const S=new Array(PERIODS.length).fill(0);EX.forEach(e=>{if(isIn(e)||e.date>TODAY)return;const i=PERIODS.indexOf(cyc(e.date));if(i>=0&&fn(e))S[i]+=e.amount});return S}
 function ddStats(S){const n=ddCL().length,c=S.slice(0,n),m=n?c.reduce((a,x)=>a+x,0)/n:0,h=Math.floor(n/2);
@@ -889,18 +894,27 @@ function ddMap(el,items,H,sel,pick){el.style.height=H+"px";const W=el.clientWidt
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>pick(b.dataset.k))}
 function renderDD(){const CL=ddCL(),n=CL.length;
   $("#ddP").textContent=n?("Medie su "+n+(n===1?" periodo chiuso":" periodi chiusi")+" ("+cb(CL[0]).s.getDate()+" "+MM[cb(CL[0]).s.getMonth()]+" – "+fd(cb(CL[n-1]).last)+"), più il periodo in corso fino a oggi. Le cifre seguono ogni spesa registrata."):"Serve almeno un periodo chiuso per le medie.";
-  const V=BG.map(g=>{const S=ddSeries(e=>grpOf(e.sub).id===g.id),st=ddStats(S);return{g,S,st,id:g.id,n:g.label,val:st.m,r:B(g)>0?st.m/B(g):(st.m>0?Infinity:1)}});
-  if(!DDV||!V.some(v=>v.id===DDV&&v.val>0)){const top=V.filter(v=>v.val>0).sort((a,b)=>b.val-a.val)[0];DDV=top?top.id:BG[0].id;DDS=null}
-  const W1=$("#ddM1").clientWidth||340,H1=Math.round(Math.min(460,Math.max(300,W1*.62)));
-  ddMap($("#ddM1"),V,H1,DDS?null:DDV,k=>{DDV=k;DDS=null;renderDD()});
-  const v=V.find(x=>x.id===DDV);const subs=[...new Set(EX.filter(e=>!isIn(e)&&grpOf(e.sub).id===DDV).map(e=>e.sub))];
+  const VA=BG.map(g=>{const S=ddSeries(e=>grpOf(e.sub).id===g.id),st=ddStats(S);return{g,S,st,t:ddTipo(g),id:g.id,n:g.label,val:st.m,r:B(g)>0?st.m/B(g):(st.m>0?Infinity:1)}});
+  const TA=["fisse","accantonare","libere"].map(t=>{const L=VA.filter(v=>v.t===t),S=PERIODS.map((_,i)=>L.reduce((a,v)=>a+v.S[i],0)),st=ddStats(S),b=L.reduce((a,v)=>a+B(v.g),0);return{id:t,n:DDTN[t],S,st,b,val:st.m,r:b>0?st.m/b:(st.m>0?Infinity:1)}});
+  const W0=$("#ddM0").clientWidth||340;ddMap($("#ddM0"),TA,Math.round(Math.min(220,Math.max(140,W0*.22))),DDT,k=>{DDT=k;DDV=null;DDS=null;DDL="t";renderDD()});
+  const V=VA.filter(v=>v.t===DDT);
+  if(!DDV||!V.some(v=>v.id===DDV&&v.val>0)){const top=V.filter(v=>v.val>0).sort((a,b)=>b.val-a.val)[0];DDV=top?top.id:(V[0]||VA[0]).id;DDS=null}
+  $("#ddT1").textContent="2 · Voci: "+DDTN[DDT].toLowerCase();
+  const W1=$("#ddM1").clientWidth||340,H1=Math.round(Math.min(420,Math.max(260,W1*.55)));
+  ddMap($("#ddM1"),V,H1,DDV,k=>{DDV=k;DDS=null;DDL="v";renderDD()});
+  const v=VA.find(x=>x.id===DDV);const subs=[...new Set(EX.filter(e=>!isIn(e)&&grpOf(e.sub).id===DDV).map(e=>e.sub))];
   const SV=subs.map(k=>{const S=ddSeries(e=>e.sub===k),st=ddStats(S);return{k,S,st,id:k,n:(ico(k)?ico(k)+" ":"")+lab(k),val:st.m,r:st.m>0?st.last/st.m:1}});
-  $("#ddT2").textContent="2 · Sottovoci di "+v.n;
-  const W2=$("#ddM2").clientWidth||340;ddMap($("#ddM2"),SV,Math.round(Math.min(320,Math.max(200,W2*.4))),DDS,k=>{DDS=k;renderDD();const p=$("#s-dd3");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})});
+  $("#ddT2").textContent="3 · Sottovoci di "+v.n;
+  const W2=$("#ddM2").clientWidth||340;ddMap($("#ddM2"),SV,Math.round(Math.min(320,Math.max(200,W2*.4))),DDL==="s"?DDS:null,k=>{DDS=k;DDL="s";renderDD();const p=$("#s-dd3");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})});
   const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",trT=t=>t===null?"—":(Math.abs(t)<.1?"→ stabile":(t>0?"↑ in salita":"↓ in discesa")),trC=t=>t===null||Math.abs(t)<.1?"var(--ink)":(t>0?"var(--bad)":"var(--ok)");
   const sgn=x=>(x>0?"+":"")+E(x),lastL=n?perLab(CL[n-1]):"—",curL=fd(cb(CUR).s)+" – "+fd(TODAY),half=Math.floor(n/2);
   let K,S,ref,note;const b=B(v.g),st=v.st;
-  if(!DDS||!SV.find(x=>x.id===DDS)){DDS=null;const sc=st.m-b;$("#ddK").textContent="Voce · "+(v.g.fixed?"fissa":(v.g.acc?"da accantonare":"libera"));$("#ddN").textContent=v.n;S=v.S;ref=b;
+  if(DDL==="s"&&!SV.find(x=>x.id===DDS))DDL="v";
+  if(DDL==="t"){const T=TA.find(x=>x.id===DDT),ts=T.st,sc=ts.m-T.b,nv=VA.filter(x=>x.t===DDT).length;$("#ddK").textContent="Gruppo";$("#ddN").textContent=T.n;S=T.S;ref=T.b;
+    note="Linea tratteggiata: somma dei budget delle "+nv+" voci del gruppo. Ultima barra (chiara): periodo in corso fino a oggi.";
+    K=[["Media per periodo",E(ts.m),"ultimi "+n+" periodi chiusi"],["Periodo in corso",E(ts.cur),curL,ts.cur>T.b&&T.b>0?"var(--bad)":""],["Budget mensile",E(T.b),"somma di "+nv+" voci"],
+       ["Scostamento",sgn(sc),T.b>0?pct(sc/T.b)+" sul budget":"nessun budget",sc>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(ts.tr),ts.tr===null?"servono 2 periodi":pct(ts.tr)+" ultimi "+half+" vs primi "+half,trC(ts.tr)],["Ultimo periodo chiuso",E(ts.last),lastL]]}
+  else if(DDL==="v"){DDS=null;const sc=st.m-b;$("#ddK").textContent="Voce · "+(v.g.fixed?"fissa":(v.g.acc?"da accantonare":"libera"));$("#ddN").textContent=v.n;S=v.S;ref=b;
     note="Linea tratteggiata: budget mensile. Ultima barra (chiara): periodo in corso fino a oggi.";
     K=[["Media per periodo",E(st.m),"ultimi "+n+" periodi chiusi"],["Periodo in corso",E(st.cur),curL,st.cur>b&&b>0?"var(--bad)":""],["Budget mensile",E(b),v.g.acc?"quota da accantonare":"dal piano"],
        ["Scostamento",sgn(sc),b>0?pct(sc/b)+" sul budget":"nessun budget",sc>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(st.tr),st.tr===null?"servono 2 periodi":pct(st.tr)+" ultimi "+half+" vs primi "+half,trC(st.tr)],["Ultimo periodo chiuso",E(st.last),lastL]]}
