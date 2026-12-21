@@ -3204,12 +3204,19 @@
     return true;
   }
   // (v159) Assicurazione moto sospesa: prossimo addebito il 31/03/2028 (conferma di Danilo 21/12/2026). Una volta sola; l'addebito del 12/10/2026 resta.
+  // v173: ripara i testi con lettere accentate rovinate (es. «CaffÃ¨» → «Caffè») in esercente e nota di movimenti e ricorrenti
+  function fixTxt(s){if(typeof s!=="string"||!/[ÃÂâ][ \u0080-\u00BF\u2018-\u203A€™]/.test(s))return s;
+    try{const t=decodeURIComponent(escape(s));if(t&&t!==s&&!/\uFFFD/.test(t))return t;}catch(e){}
+    const M={"Ã ":"à","Ã¨":"è","Ã©":"é","Ã¬":"ì","Ã²":"ò","Ã³":"ó","Ã¹":"ù","Ãˆ":"È","Ã‰":"É","Ã€":"À","â€™":"’","â€˜":"‘","â€œ":"“","â€":"”","â€“":"–","â€”":"—","â‚¬":"€","Â°":"°","Â ":" "};
+    let t=s;Object.keys(M).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(M[k]);});return t;}
+  function fixMojibake(){let ch=false;const fx=o=>{["merchant","note"].forEach(k=>{if(o&&typeof o[k]==="string"){const v=fixTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true;}}});};
+    expenses.forEach(fx);recurrences.forEach(fx);return ch;}
   function recMigrateMoto(){let ch=false;
     recurrences.forEach(r=>{if(r.active&&r.type!=="in"&&r.sub==="assic_moto"&&!r.next2028&&String(r.startDate)<"2028-03-31"){
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
