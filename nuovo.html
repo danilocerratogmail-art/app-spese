@@ -338,12 +338,16 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddb div i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:2px}
 .ddb .ref{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);height:0}
 .ddl{display:flex;gap:6px;font-size:11px;color:var(--mute);margin-top:4px}.ddl span{flex:1;text-align:center}
-.ddbar{position:sticky;z-index:25;display:flex;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.ddbar{position:sticky;z-index:25;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
 .ddsel{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center;font-size:13px;color:var(--mute);min-width:0}
 .ddsel::-webkit-scrollbar{display:none}.ddsel button{flex:none;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ddsel button small{font-weight:600;opacity:.7;margin-right:2px}
 .ddreset{flex:none;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
 .ddreset:disabled{opacity:.4;cursor:default}
+.ddbar .ddsel{flex:1 1 0;min-width:0}.ddbar .ddsel>span{white-space:nowrap}
+.ddq{flex:1 1 100%;position:relative;display:flex;align-items:center}.ddq input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:8px 14px 8px 38px;font:inherit;font-size:15px}
+.ddq::before{content:"🔎";position:absolute;left:13px;font-size:14px;opacity:.7;pointer-events:none}.ddq input:focus{outline:2px solid var(--ink);outline-offset:1px}
+#ddQn{position:absolute;right:40px;font-size:12px;font-weight:700;color:var(--mute);pointer-events:none}
 #dd [data-dim] h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--dc);margin-right:9px;vertical-align:2px}
 .ddsel button{background:var(--dc,var(--ink));color:#fff}
 .tm button{transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),background-color .45s,opacity .35s,filter .15s}
@@ -533,7 +537,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <!-- ===================================== DATA DISCOVERY (v169) ===================================== -->
 <main class="view" id="dd">
   <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p id="ddIntro">Tocca un riquadro qualsiasi: tutte le tabelle, la cifra complessiva e i grafici si riferiscono a quella scelta, e quello che non c'entra sparisce. Tocca di nuovo per togliere la scelta, oppure Reset.</p></div></div>
-  <div class="ddbar" id="ddBar"><div class="ddsel" id="ddSel"></div><button class="ddreset" id="ddReset">↺ Reset</button></div>
+  <div class="ddbar" id="ddBar"><div class="ddsel" id="ddSel"></div><button class="ddreset" id="ddReset">↺ Reset</button><div class="ddq"><input id="ddQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca esercente, nota, voce o importo…" aria-label="Cerca nelle spese"><span id="ddQn"></span></div></div>
   <div class="grid">
     <section class="card c12 sec rv" id="s-ddt" data-name="Totale">
       <div class="k" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Cifra complessiva della selezione</div>
@@ -934,8 +938,10 @@ const ddIn=(d,x)=>DDF[d]===undefined||DDF[d].includes(String(x));
 function ddToggle(d,k,add){k=String(k);const a=DDF[d]||[];if(a.includes(k)){const b=a.filter(x=>x!==k);if(b.length)DDF[d]=b;else delete DDF[d]}else DDF[d]=add?a.concat([k]):[k]}
 let ddAdd={},ddLsO="d",ddLsN=12;
 // righe: una per spesa in uscita fino a oggi, nei periodi dal primo stipendio
-const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim()}});
-const ddPass=(r,skip)=>{for(const d in DDF){if(d===skip)continue;if(!DDF[d].includes(String(r[d])))return false}return true};
+// v190: ricerca libera (tutte le parole, senza accenti né maiuscole) su esercente, nota, sottovoce, voce e importo
+const ddNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");let ddQt=[];
+const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim(),txt:ddNorm([e.merchant,e.note,lab(e.sub),g.label,String(e.amount.toFixed(2)).replace(".",","),String(e.amount)].join(" "))}});
+const ddPass=(r,skip)=>{if(ddQt.length&&!ddQt.every(w=>r.txt.includes(w)))return false;for(const d in DDF){if(d===skip)continue;if(!DDF[d].includes(String(r[d])))return false}return true};
 const ddAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function ddInk(h){const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.25?"#14130F":"#fff"}
 function ddCol(r){if(!isFinite(r))return["#8E2A1A","#fff"];if(r<=.8)return["#1F7A4D","#fff"];if(r<=.95)return["#9CC3A9","#14130F"];if(r<=1.05)return["#D9D2C3","#14130F"];if(r<=1.5)return["#EBA897","#14130F"];if(r<=3)return["#D0634B","#14130F"];return["#8E2A1A","#fff"]}
@@ -946,7 +952,7 @@ function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.size,0)||1,k=W*
 // periodi ammessi dai filtri di tempo (il periodo in corso conta per la parte già passata)
 function ddNP(){return DDP.filter(i=>ddIn("y",ddYear(i))&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
 // budget mensile della selezione (null se la scelta scende sotto la voce)
-function ddBud(){if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;
+function ddBud(){if(ddQt.length||DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;
   if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddIn("t",ddTipo(g)));return G.length?G.reduce((a,g)=>a+B(g),0):null}
   if(DDF.t!==undefined)return BG.filter(g=>ddIn("t",ddTipo(g))).reduce((a,g)=>a+B(g),0);return planSum()}
 // una mappa per una dimensione
@@ -989,11 +995,12 @@ function renderDD(){
   const ks=Object.keys(DDF);
   try{$("#ddIntro").style.display=localStorage.getItem("nx-dd-intro")?"none":""}catch(e){}
   $$("#dd [data-dim]").forEach(x=>x.style.setProperty("--dc",DDC[x.dataset.dim]));
-  $("#ddSel").innerHTML=ks.length?ks.map(d=>DDF[d].map(k=>'<button data-d="'+d+'" data-k="'+esc(k)+'" style="--dc:'+DDC[d]+'" aria-label="Togli '+esc(lab2(d,k))+'"><small>'+DDDIM[d]+'</small> '+esc(lab2(d,k))+' ✕</button>').join("")).join(""):'<span>Nessuna scelta: stai guardando tutte le spese dal '+fd(cb(DDP[0]).s)+'.</span>';
-  $$("#ddSel button").forEach(b=>b.onclick=()=>{ddToggle(b.dataset.d,b.dataset.k);if(!DDF[b.dataset.d])ddAdd[b.dataset.d]=false;renderDD()});$("#ddReset").disabled=!ks.length;
+  $("#ddSel").innerHTML=ks.length?ks.map(d=>DDF[d].map(k=>'<button data-d="'+d+'" data-k="'+esc(k)+'" style="--dc:'+DDC[d]+'" aria-label="Togli '+esc(lab2(d,k))+'"><small>'+DDDIM[d]+'</small> '+esc(lab2(d,k))+' ✕</button>').join("")).join(""):'<span>'+(ddQt.length?"Filtro: solo la ricerca":"Nessuna scelta: stai guardando tutte le spese dal "+fd(cb(DDP[0]).s)+".")+'</span>';
+  $$("#ddSel button").forEach(b=>b.onclick=()=>{ddToggle(b.dataset.d,b.dataset.k);if(!DDF[b.dataset.d])ddAdd[b.dataset.d]=false;renderDD()});$("#ddReset").disabled=!ks.length&&!ddQt.length;
+  {const nq=ddQt.length?DDR.filter(r=>ddPass(r)).length:0;$("#ddQn").textContent=ddQt.length?(nq+(nq===1?" spesa":" spese")):""}
   // filtro completo
   const F=DDR.filter(r=>ddPass(r,null)),tot=F.reduce((a,r)=>a+r.a,0),nP=ddNP(),bud=ddBud();
-  const FT=DDR.filter(r=>{for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
+  const FT=DDR.filter(r=>{if(ddQt.length&&!ddQt.every(w=>r.txt.includes(w)))return false;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
   const S=DDP.map(i=>FT.filter(r=>r.p===i).reduce((a,r)=>a+r.a,0));
   const cl=DDP.map((p,i)=>p<CUR?S[i]:null).filter(x=>x!==null),h=Math.floor(cl.length/2);
   const tr=h<1?null:(()=>{const a=ddAvg(cl.slice(0,h)),b=ddAvg(cl.slice(cl.length-h));return a>0?(b-a)/a:(b>0?1:0)})();
@@ -1184,7 +1191,9 @@ function ddExport(){if(!ddLastL||!ddLastL.F.length){toast("Nessuna spesa da espo
     const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download=name;doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     toast("Excel pronto: "+F.length+(F.length===1?" spesa":" spese"))}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
 $("#ddXls").onclick=ddExport;
-$("#ddReset").onclick=()=>{DDF={};ddAdd={};renderDD();toast("Tutte le scelte tolte")};
+{let qT=null;$("#ddQ").addEventListener("input",ev=>{clearTimeout(qT);qT=setTimeout(()=>{ddQt=ddNorm(ev.target.value).split(/\s+/).filter(Boolean);ddSeen();renderDD()},250)});
+  $("#ddQ").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();ev.target.blur()}})}
+$("#ddReset").onclick=()=>{DDF={};ddAdd={};ddQt=[];$("#ddQ").value="";renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
 function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else{drawHero(true)}reveal()}
