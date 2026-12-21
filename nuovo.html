@@ -339,11 +339,23 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddb .ref{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);height:0}
 .ddl{display:flex;gap:6px;font-size:11px;color:var(--mute);margin-top:4px}.ddl span{flex:1;text-align:center}
 .ddbar{position:sticky;z-index:25;display:flex;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
-.ddsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);min-width:0}
-.ddsel button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddsel{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;align-items:center;font-size:13px;color:var(--mute);min-width:0}
+.ddsel::-webkit-scrollbar{display:none}.ddsel button{flex:none;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ddsel button small{font-weight:600;opacity:.7;margin-right:2px}
 .ddreset{flex:none;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
 .ddreset:disabled{opacity:.4;cursor:default}
+#dd [data-dim] h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--dc);margin-right:9px;vertical-align:2px}
+.ddsel button{background:var(--dc,var(--ink));color:#fff}
+.tm button{transition:left .45s cubic-bezier(.2,.8,.2,1),top .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),height .45s cubic-bezier(.2,.8,.2,1),background-color .45s,opacity .35s,filter .15s}
+.tm button.nw{opacity:0}.tm button.gone{opacity:0;pointer-events:none}
+.tm b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm button.alt{opacity:.5;background-image:repeating-linear-gradient(135deg,transparent 0 7px,rgba(255,255,255,.18) 7px 9px)}.tm button.alt:hover{opacity:.75}
+.ddadd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--ink2)}
+.ddadd button{border:1px solid var(--dc);color:var(--ink);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
+.ddadd button.on{background:var(--dc);color:#fff}
+.ddsort{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.ddsort button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}.ddsort button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ddLs .er .s{color:var(--mute);font-size:12px;flex:none}
+.ddmore{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;min-height:36px}
 #dd .sec{scroll-margin-top:170px}
 .tm button.off{border-color:var(--card)}.tm button.off:hover{filter:none}
 .ddk4{grid-template-columns:repeat(4,minmax(0,1fr))}.ddk4 div{background:var(--card);border:1px solid var(--line)}.ddk4 b{font-size:26px}
@@ -519,7 +531,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 </main>
 <!-- ===================================== DATA DISCOVERY (v169) ===================================== -->
 <main class="view" id="dd">
-  <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p>Tocca un riquadro qualsiasi: tutte le tabelle, la cifra complessiva e i grafici si riferiscono a quella scelta, e quello che non c'entra sparisce. Tocca di nuovo per togliere la scelta, oppure Reset.</p></div></div>
+  <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p id="ddIntro">Tocca un riquadro qualsiasi: tutte le tabelle, la cifra complessiva e i grafici si riferiscono a quella scelta, e quello che non c'entra sparisce. Tocca di nuovo per togliere la scelta, oppure Reset.</p></div></div>
   <div class="ddbar" id="ddBar"><div class="ddsel" id="ddSel"></div><button class="ddreset" id="ddReset">↺ Reset</button></div>
   <div class="grid">
     <section class="card c12 sec rv" id="s-ddt" data-name="Totale">
@@ -528,14 +540,19 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div class="ddk ddk4" id="ddIO"></div><div class="sub" id="ddION" style="margin-top:6px"></div>
       <div class="ddk" id="ddKp"></div>
     </section>
-    <section class="card c4 sec rv" id="s-ddy" data-name="Anni"><h2>Anni</h2><div class="tm" id="ddMY" style="margin-top:14px"></div></section>
-    <section class="card c8 sec rv" id="s-ddp" data-name="Periodi"><h2>Periodi</h2><div class="tm" id="ddMP" style="margin-top:14px"></div></section>
-    <section class="card c12 sec rv" id="s-dd0" data-name="Gruppi"><h2>Spese fisse, da accantonare e voci libere</h2><div class="tm" id="ddM0" style="margin-top:14px"></div>
+    <section class="card c4 sec rv" id="s-ddy" data-dim="y" data-name="Anni"><h2>Anni</h2><div class="tm" id="ddMY" style="margin-top:14px"></div></section>
+    <section class="card c8 sec rv" id="s-ddp" data-dim="p" data-name="Periodi"><h2>Periodi</h2><div class="tm" id="ddMP" style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-dd0" data-dim="t" data-name="Gruppi"><h2>Spese fisse, da accantonare e voci libere</h2><div class="tm" id="ddM0" style="margin-top:14px"></div>
       <div class="ddleg"><span><i style="background:#1F7A4D"></i>sotto il budget</span><span><i style="background:#9CC3A9"></i>poco sotto</span><span><i style="background:#D9D2C3"></i>in linea</span><span><i style="background:#EBA897"></i>oltre</span><span><i style="background:#D0634B"></i>molto oltre</span><span><i style="background:#8E2A1A"></i>×3 e più</span></div></section>
-    <section class="card c12 sec rv" id="s-dd1" data-name="Voci"><h2>Voci del budget</h2><div class="tm" id="ddM1" style="margin-top:14px"></div></section>
-    <section class="card c12 sec rv" id="s-dd2" data-name="Sottovoci"><h2>Sottovoci</h2><div class="sub">Colore = voce del budget.</div><div class="tm" id="ddM2" style="margin-top:14px"></div></section>
-    <section class="card c6 sec rv" id="s-dd4" data-name="Esercenti"><h2>Esercenti</h2><div class="sub" id="ddS4"></div><div class="tm" id="ddM4" data-empty="Nessun esercente registrato." style="margin-top:14px"></div></section>
-    <section class="card c6 sec rv" id="s-dd5" data-name="Note"><h2>Note</h2><div class="sub" id="ddS5"></div><div class="tm" id="ddM5" data-empty="Nessuna nota registrata." style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-dd1" data-dim="v" data-name="Voci"><h2>Voci del budget</h2><div class="tm" id="ddM1" style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-dd2" data-dim="s" data-name="Sottovoci"><h2>Sottovoci</h2><div class="sub">Colore = voce del budget.</div><div class="tm" id="ddM2" style="margin-top:14px"></div></section>
+    <section class="card c6 sec rv" id="s-dd4" data-dim="m" data-name="Esercenti"><h2>Esercenti</h2><div class="sub" id="ddS4"></div><div class="tm" id="ddM4" data-empty="Nessun esercente registrato." style="margin-top:14px"></div></section>
+    <section class="card c6 sec rv" id="s-dd5" data-dim="n" data-name="Note"><h2>Note</h2><div class="sub" id="ddS5"></div><div class="tm" id="ddM5" data-empty="Nessuna nota registrata." style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-ddls" data-name="Spese">
+      <h2 id="ddLsT">Le spese della selezione</h2><div class="sub" id="ddLsS"></div>
+      <div class="ddsort" id="ddLsO" role="group" aria-label="Ordina"><button data-o="d" class="on">Più recenti</button><button data-o="a">Più alte</button><button data-o="b">Più basse</button></div>
+      <div id="ddLs" style="margin-top:8px"></div>
+    </section>
     <section class="card c12 sec rv" id="s-ddmap" data-name="Mappa">
       <h2 id="ddMapT">Dove hai speso</h2><div class="sub" id="ddMapS"></div>
       <div id="ddMapBox" style="height:380px;margin-top:14px;border-radius:14px;overflow:hidden;background:var(--soft2);position:relative;z-index:0"></div>
@@ -906,10 +923,14 @@ const DDP=[];for(let i=FIRST_P;i<=CUR;i++)DDP.push(i);
 const ddYear=i=>cb(i).s.getFullYear();
 const ddKey=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
 const DDDIM={y:"Anno",p:"Periodo",t:"Gruppo",v:"Voce",s:"Sottovoce",m:"Esercente",n:"Nota"};
-let DDF={};
+let DDF={};// v184: per ogni dimensione un elenco di valori scelti (più scelte nella stessa tabella)
+const DDC={y:"#3B2A8C",p:"#1E3F94",t:"#5B2A7A",v:"#0E5E66",s:"#1F5A2E",m:"#7A1E3C",n:"#8A4B00"};
+const ddIn=(d,x)=>DDF[d]===undefined||DDF[d].includes(String(x));
+function ddToggle(d,k,add){k=String(k);const a=DDF[d]||[];if(a.includes(k)){const b=a.filter(x=>x!==k);if(b.length)DDF[d]=b;else delete DDF[d]}else DDF[d]=add?a.concat([k]):[k]}
+let ddAdd={},ddLsO="d",ddLsN=12;
 // righe: una per spesa in uscita fino a oggi, nei periodi dal primo stipendio
 const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim()}});
-const ddPass=(r,skip)=>{for(const d in DDF){if(d===skip)continue;if(String(r[d])!==String(DDF[d]))return false}return true};
+const ddPass=(r,skip)=>{for(const d in DDF){if(d===skip)continue;if(!DDF[d].includes(String(r[d])))return false}return true};
 const ddAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function ddInk(h){const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.25?"#14130F":"#fff"}
 function ddCol(r){if(!isFinite(r))return["#8E2A1A","#fff"];if(r<=.8)return["#1F7A4D","#fff"];if(r<=.95)return["#9CC3A9","#14130F"];if(r<=1.05)return["#D9D2C3","#14130F"];if(r<=1.5)return["#EBA897","#14130F"];if(r<=3)return["#D0634B","#14130F"];return["#8E2A1A","#fff"]}
@@ -918,56 +939,74 @@ function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.size,0)||1,k=W*
   const lay=r=>{const s=r.reduce((t,i)=>t+i.a,0);if(w>=h){const cw=s/h;let yy=y;r.forEach(i=>{const ih=i.a/cw;out.push(Object.assign(i,{x,y:yy,w:cw,h:ih}));yy+=ih});x+=cw;w-=cw}else{const rh=s/w;let xx=x;r.forEach(i=>{const iw=i.a/rh;out.push(Object.assign(i,{x:xx,y,w:iw,h:rh}));xx+=iw});y+=rh;h-=rh}};
   L.forEach(it=>{const sd=Math.min(w,h);if(!row.length||worst(row.concat([it]),sd)<=worst(row,sd))row.push(it);else{lay(row);row=[it]}});if(row.length)lay(row);return out}
 // periodi ammessi dai filtri di tempo (il periodo in corso conta per la parte già passata)
-function ddNP(){return DDP.filter(i=>(DDF.y===undefined||ddYear(i)===+DDF.y)&&(DDF.p===undefined||i===+DDF.p)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
+function ddNP(){return DDP.filter(i=>ddIn("y",ddYear(i))&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
 // budget mensile della selezione (null se la scelta scende sotto la voce)
-function ddBud(){if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const g=BG.find(x=>x.id===DDF.v);return g?B(g):null}
-  if(DDF.t!==undefined)return BG.filter(g=>ddTipo(g)===DDF.t).reduce((a,g)=>a+B(g),0);return planSum()}
+function ddBud(){if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;
+  if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddIn("t",ddTipo(g)));return G.length?G.reduce((a,g)=>a+B(g),0):null}
+  if(DDF.t!==undefined)return BG.filter(g=>ddIn("t",ddTipo(g))).reduce((a,g)=>a+B(g),0);return planSum()}
 // una mappa per una dimensione
+const ddShort=v=>{const a=Math.abs(v);return "€"+NB+(a>=10000?Math.round(a/1000)+"k":(a>=1000?(Math.round(a/100)/10).toLocaleString("it-IT")+"k":Math.round(a)))};
+// v184: i riquadri si spostano con un'animazione; quelli piccoli mostrano solo la cifra; «Aggiungi altri» per scegliere più valori nella stessa tabella
 function ddDimMap(el,dim,opt){
-  const full=new Map(),poss=new Map();
-  DDR.forEach(r=>{const k=r[dim];if(k===""||k===undefined)return;let o=full.get(k);if(!o){o={id:k,n:opt.name(r),size:0,g:{}};full.set(k,o)}if(ddPass(r,null)){poss.set(k,(poss.get(k)||0)+r.a);o.g[r.v]=(o.g[r.v]||0)+r.a}});
-  // v171: i riquadri non attinenti alla scelta spariscono; la grandezza segue la spesa possibile
+  const adding=!!(ddAdd[dim]&&DDF[dim]),full=new Map(),poss=new Map();
+  DDR.forEach(r=>{const k=r[dim];if(k===""||k===undefined)return;let o=full.get(k);if(!o){o={id:k,n:opt.name(r),size:0,g:{}};full.set(k,o)}if(ddPass(r,adding?dim:null)){poss.set(k,(poss.get(k)||0)+r.a);o.g[r.v]=(o.g[r.v]||0)+r.a}});
   let L=[...full.values()].filter(o=>(poss.get(o.id)||0)>0.004).map(o=>Object.assign(o,{size:poss.get(o.id)})).sort((a,b)=>opt.keep?opt.keep(a,b):b.size-a.size);
-  if(opt.max&&L.length>opt.max){const rest=L.slice(opt.max);L=L.slice(0,opt.max);const pv=rest.reduce((a,o)=>a+(poss.get(o.id)||0),0);L.push({id:"__altri",n:"Altri "+rest.length,size:rest.reduce((a,o)=>a+o.size,0),g:{},altri:true,pv})}
-  const H=opt.h(el.clientWidth||340);el.style.height=H+"px";const W=el.clientWidth||340;
+  if(opt.max&&L.length>opt.max){const keep=L.filter((o,i)=>i<opt.max||(DDF[dim]&&DDF[dim].includes(String(o.id)))),rest=L.filter(o=>!keep.includes(o));L=keep;if(rest.length){const pv=rest.reduce((a,o)=>a+(poss.get(o.id)||0),0);L.push({id:"__altri",n:"Altri "+rest.length,size:rest.reduce((a,o)=>a+o.size,0),g:{},altri:true,pv})}}
+  let ab=document.getElementById(el.id+"A");if(!ab){ab=document.createElement("div");ab.id=el.id+"A";ab.className="ddadd";el.after(ab)}
+  const nSel=DDF[dim]?DDF[dim].length:0;
+  ab.innerHTML=nSel?'<button class="'+(adding?"on":"")+'" aria-pressed="'+adding+'">'+(adding?"✓ Fatto":"＋ Aggiungi altri")+'</button><span>'+(adding?"Tocca i riquadri a righe per aggiungerli, quelli con ✓ per toglierli.":(nSel>1?nSel+" scelti in questa tabella":"Puoi sceglierne più di uno"))+'</span>':"";
+  ab.style.display=nSel?"":"none";if(nSel)ab.querySelector("button").onclick=()=>{ddAdd[dim]=!adding;renderDD()};
+  const H=opt.h(el.clientWidth||340),W=el.clientWidth||340;
   if(!L.length){el.style.height="auto";el.innerHTML='<p class="sub" style="padding:18px">'+(Object.keys(DDF).length?"Niente per questa scelta.":(el.dataset.empty||"Nessun dato."))+'</p>';return}
-  const sel=DDF[dim];
-  el.innerHTML=ddSquarify(L,W,H).map(t=>{const pv=t.altri?t.pv:(poss.get(t.id)||0),on=pv>0.004,isSel=sel!==undefined&&String(sel)===String(t.id);
-    let bg,fg;if(!on){bg="#ECE7DA";fg="#9A9486"}else if(opt.color){[bg,fg]=opt.color(t,pv)}else{const gi=Object.keys(t.g).sort((a,b)=>t.g[b]-t.g[a])[0],g=BG.find(x=>x.id===gi);bg=t.altri?"#D9D2C3":(g?g.col:"#8C8170");fg=ddInk(bg)}
-    const nm=t.w>=46&&t.h>=22,vl=on&&t.w>=46&&t.h>=40;
-    return '<button data-k="'+esc(t.id)+'" class="'+(isSel?"sel":"")+(on?"":" off")+'" style="left:'+t.x.toFixed(1)+'px;top:'+t.y.toFixed(1)+'px;width:'+t.w.toFixed(1)+'px;height:'+t.h.toFixed(1)+'px;background:'+bg+';color:'+fg+'" title="'+esc(t.n)+(on?" · "+E(pv):" · esclusa dalla scelta")+'" aria-pressed="'+isSel+'" aria-label="'+esc(t.n)+(on?", "+E(pv):", esclusa dalla scelta")+'">'+(nm?'<b>'+(isSel?"✓ ":"")+esc(t.n)+'</b>':'')+(vl?'<span>'+E(pv)+'</span>':'')+'</button>'}).join("");
-  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="__altri"){toast("Voci minori raggruppate: troppo piccole per un riquadro");return}
-    if(DDF[dim]!==undefined&&String(DDF[dim])===k){delete DDF[dim]}
-    else DDF[dim]=k;
-    renderDD()})}
+  el.style.height=H+"px";const pe=el.querySelector("p.sub");if(pe)pe.remove();
+  const old=new Map();el.querySelectorAll("button[data-k]").forEach(b=>old.set(b.dataset.k,b));const seen=new Set();
+  ddSquarify(L,W,H).forEach(t=>{const pv=t.altri?t.pv:(poss.get(t.id)||0),isSel=!!DDF[dim]&&DDF[dim].includes(String(t.id)),alt=adding&&!isSel&&!t.altri;
+    let bg,fg;if(opt.color&&!t.altri){[bg,fg]=opt.color(t,pv)}else{const gi=Object.keys(t.g).sort((a,b)=>t.g[b]-t.g[a])[0],g=BG.find(x=>x.id===gi);bg=t.altri?"#D9D2C3":(g?g.col:"#8C8170");fg=ddInk(bg)}
+    // riquadro grande: nome e cifra; piccolo: solo la cifra (il nome va nella barra delle scelte al tocco)
+    // la cifra si scrive intera solo se ci sta, altrimenti abbreviata (€ 1,2k), altrimenti niente
+    const fe=E(pv),fs=ddShort(pv),fits=(tx,px)=>tx.length*px+16<=t.w,big=t.w>=64&&t.h>=40;
+    const val=fits(fe,7.4)?fe:(fits(fs,7)?fs:"");
+    const inner=big?'<b>'+(isSel?"✓ ":(alt?"＋ ":""))+esc(t.n)+'</b><span>'+val+'</span>':(t.h>=22&&val?'<span style="font-weight:800">'+val+'</span>':(t.h>=16&&fs.length*6.2+8<=t.w?'<span style="font-weight:800;font-size:11px;margin:-2px -4px">'+fs+'</span>':''));
+    const k=String(t.id);seen.add(k);let b=old.get(k);const nw=!b;
+    if(nw){b=document.createElement("button");b.dataset.k=k;b.style.cssText="left:"+(t.x+t.w/2).toFixed(1)+"px;top:"+(t.y+t.h/2).toFixed(1)+"px;width:0px;height:0px;opacity:0";el.appendChild(b)}
+    b.className=(isSel?"sel":"")+(alt?" alt":"");b.innerHTML=inner;
+    b.title=t.n+" · "+E(pv);b.setAttribute("aria-pressed",isSel);b.setAttribute("aria-label",t.n+", "+E(pv)+(alt?", tocca per aggiungere":""));
+    const set=()=>Object.assign(b.style,{left:t.x.toFixed(1)+"px",top:t.y.toFixed(1)+"px",width:t.w.toFixed(1)+"px",height:t.h.toFixed(1)+"px",backgroundColor:bg,color:fg,opacity:""});
+    if(nw){b.style.backgroundColor=bg;b.getBoundingClientRect();requestAnimationFrame(set)}else set()});
+  old.forEach((b,k)=>{if(seen.has(k))return;b.classList.add("gone");setTimeout(()=>{if(b.classList.contains("gone"))b.remove()},420)});
+  el.onclick=ev=>{const b=ev.target.closest("button[data-k]");if(!b||b.classList.contains("gone"))return;const k=b.dataset.k;if(k==="__altri"){toast("Voci minori raggruppate: troppo piccole per un riquadro");return}
+    ddToggle(dim,k,adding||ev.ctrlKey||ev.metaKey);if(!DDF[dim])ddAdd[dim]=false;ddSeen();renderDD()}}
+function ddSeen(){try{localStorage.setItem("nx-dd-intro","1")}catch(e){}}
 function renderDD(){
   // barra delle scelte
   const lab2=(d,k)=>{if(d==="p")return perLab(+k);if(d==="t")return DDTN[k];if(d==="v"){const g=BG.find(x=>x.id===k);return g?g.label:k}if(d==="s")return lab(k);if(d==="m"){const r=DDR.find(x=>x.m===k);return r?r.mn:k}if(d==="n"){const r=DDR.find(x=>x.n===k);return r?r.nn:k}return String(k)};
   const ks=Object.keys(DDF);
-  $("#ddSel").innerHTML=ks.length?ks.map(d=>'<button data-d="'+d+'" aria-label="Togli '+DDDIM[d]+'"><small>'+DDDIM[d]+'</small> '+esc(lab2(d,DDF[d]))+' ✕</button>').join(""):'<span>Nessuna scelta: stai guardando tutte le spese dal '+fd(cb(DDP[0]).s)+'.</span>';
-  $$("#ddSel button").forEach(b=>b.onclick=()=>{delete DDF[b.dataset.d];renderDD()});$("#ddReset").disabled=!ks.length;
+  try{$("#ddIntro").style.display=localStorage.getItem("nx-dd-intro")?"none":""}catch(e){}
+  $$("#dd [data-dim]").forEach(x=>x.style.setProperty("--dc",DDC[x.dataset.dim]));
+  $("#ddSel").innerHTML=ks.length?ks.map(d=>DDF[d].map(k=>'<button data-d="'+d+'" data-k="'+esc(k)+'" style="--dc:'+DDC[d]+'" aria-label="Togli '+esc(lab2(d,k))+'"><small>'+DDDIM[d]+'</small> '+esc(lab2(d,k))+' ✕</button>').join("")).join(""):'<span>Nessuna scelta: stai guardando tutte le spese dal '+fd(cb(DDP[0]).s)+'.</span>';
+  $$("#ddSel button").forEach(b=>b.onclick=()=>{ddToggle(b.dataset.d,b.dataset.k);if(!DDF[b.dataset.d])ddAdd[b.dataset.d]=false;renderDD()});$("#ddReset").disabled=!ks.length;
   // filtro completo
   const F=DDR.filter(r=>ddPass(r,null)),tot=F.reduce((a,r)=>a+r.a,0),nP=ddNP(),bud=ddBud();
-  const FT=DDR.filter(r=>{for(const d in DDF){if(d==="y"||d==="p")continue;if(String(r[d])!==String(DDF[d]))return false}return true});
+  const FT=DDR.filter(r=>{for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
   const S=DDP.map(i=>FT.filter(r=>r.p===i).reduce((a,r)=>a+r.a,0));
   const cl=DDP.map((p,i)=>p<CUR?S[i]:null).filter(x=>x!==null),h=Math.floor(cl.length/2);
   const tr=h<1?null:(()=>{const a=ddAvg(cl.slice(0,h)),b=ddAvg(cl.slice(cl.length-h));return a>0?(b-a)/a:(b>0?1:0)})();
   const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",sgn=x=>(x>0?"+":"")+E(x);
   const mp=nP>0?tot/nP:0;
   // entrate: dipendono solo da anno e periodo (lo stipendio anticipato conta nel periodo che paga, come nel Cruscotto)
-  const INC=EX.filter(e=>isIn(e)&&e.date<=TODAY).map(e=>({a:e.amount,p:cycFlow(e)})).filter(r=>DDP.includes(r.p)&&(DDF.y===undefined||ddYear(r.p)===+DDF.y)&&(DDF.p===undefined||r.p===+DDF.p));
-  const totT=DDR.filter(r=>(DDF.y===undefined||r.y===+DDF.y)&&(DDF.p===undefined||r.p===+DDF.p)).reduce((a,r)=>a+r.a,0);
+  const INC=EX.filter(e=>isIn(e)&&e.date<=TODAY).map(e=>({a:e.amount,p:cycFlow(e)})).filter(r=>DDP.includes(r.p)&&ddIn("y",ddYear(r.p))&&ddIn("p",r.p));
+  const totT=DDR.filter(r=>ddIn("y",r.y)&&ddIn("p",r.p)).reduce((a,r)=>a+r.a,0);
   const inc=INC.reduce((a,r)=>a+r.a,0),dif=inc-totT,onlyTime=Object.keys(DDF).every(d=>d==="y"||d==="p");
-  const tlab=DDF.p!==undefined?perLab(+DDF.p):(DDF.y!==undefined?"nel "+DDF.y:"dal "+fd(cb(DDP[0]).s));
+  const tlab=DDF.p!==undefined?(DDF.p.length===1?perLab(+DDF.p[0]):DDF.p.length+" periodi scelti"):(DDF.y!==undefined?"nel "+DDF.y.slice().sort().join(" e "):"dal "+fd(cb(DDP[0]).s));
   $("#ddIO").innerHTML=[["Totale uscite",E(totT),tlab+(onlyTime?"":" · tutte le voci"),"var(--bad)"],["Totale entrate",E(inc),tlab,"var(--ok)"],
     ["Scostamento",(dif>0?"+":"")+E(dif),dif>=0?"entrate meno uscite: avanzo":"entrate meno uscite: disavanzo",dif>=0?"var(--ok)":"var(--bad)"],
     ["Scostamento %",inc>0?(dif>0?"+":(dif<0?"−":""))+(Math.round(Math.abs(dif)/inc*1000)/10).toLocaleString("it-IT")+"%":"—",inc>0?"sulle entrate":"nessuna entrata",inc>0?(dif>=0?"var(--ok)":"var(--bad)"):"var(--mute)"]]
     .map(k=>'<div><small>'+k[0]+'</small><b class="n" style="color:'+k[3]+'">'+k[1]+'</b><em>'+esc(k[2])+'</em></div>').join("");
-  $("#ddION").textContent=onlyTime?"":"Uscite, entrate e scostamenti valgono per tutto "+(DDF.p!==undefined?"il periodo":(DDF.y!==undefined?"l'anno":"l'arco di tempo"))+": la selezione ("+E(tot)+") ne è il "+(totT>0?Math.round(tot/totT*100):0)+"% delle uscite.";
+  $("#ddION").textContent=onlyTime?"":"Uscite, entrate e scostamenti valgono per tutto "+(DDF.p!==undefined?(DDF.p.length>1?"i periodi scelti":"il periodo"):(DDF.y!==undefined?(DDF.y.length>1?"gli anni scelti":"l'anno"):"l'arco di tempo"))+": la selezione ("+E(tot)+") ne è il "+(totT>0?Math.round(tot/totT*100):0)+"% delle uscite.";
   $("#ddTot").textContent=E(tot);
-  $("#ddTotS").textContent=F.length+(F.length===1?" spesa":" spese")+" · "+(DDF.p!==undefined?perLab(+DDF.p):(nP>=1?(Math.round(nP*10)/10).toLocaleString("it-IT")+" periodi":"periodo in corso"))+(bud!==null&&nP>0?" · budget "+E(bud*nP):"");
+  $("#ddTotS").textContent=F.length+(F.length===1?" spesa":" spese")+" · "+(DDF.p!==undefined&&DDF.p.length===1?perLab(+DDF.p[0]):(nP>=1?(Math.round(nP*10)/10).toLocaleString("it-IT")+" periodi":"periodo in corso"))+(bud!==null&&nP>0?" · budget "+E(bud*nP):"");
   const K=[["Media per periodo",E(mp),"su "+(Math.round(nP*10)/10).toLocaleString("it-IT")+(nP===1?" periodo":" periodi")]];
-  if(bud!==null){const sc=mp-bud;K.push(["Budget mensile",E(bud),DDF.v!==undefined?"della voce":(DDF.t!==undefined?"del gruppo":"di tutte le voci")]);K.push(["Scostamento medio",sgn(sc),bud>0?pct(sc/bud)+" sul budget":"",sc>0?"var(--bad)":"var(--ok)"])}
+  if(bud!==null){const sc=mp-bud;K.push(["Budget mensile",E(bud),DDF.v!==undefined?(DDF.v.length>1?"delle "+DDF.v.length+" voci":"della voce"):(DDF.t!==undefined?(DDF.t.length>1?"dei gruppi scelti":"del gruppo"):"di tutte le voci")]);K.push(["Scostamento medio",sgn(sc),bud>0?pct(sc/bud)+" sul budget":"",sc>0?"var(--bad)":"var(--ok)"])}
   else{K.push(["Budget","—","esiste solo per voci e gruppi","var(--mute)"]);K.push(["Spesa media",F.length?E(tot/F.length):"—","per singola spesa"])}
   K.push(["Periodo in corso",E(S[S.length-1]),fd(cb(CUR).s)+" – "+fd(TODAY)]);
   K.push(["Tendenza",tr===null?"—":(Math.abs(tr)<.1?"→ stabile":(tr>0?"↑ in salita":"↓ in discesa")),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,tr===null||Math.abs(tr)<.1?"":(tr>0?"var(--bad)":"var(--ok)")]);
@@ -976,9 +1015,9 @@ function renderDD(){
   // mappe
   const budCol=(b,f)=>(t,pv)=>{const bb=b(t),n=f(t);if(bb===null||!(n>0))return["#B9B2A3","#14130F"];return ddCol(bb>0?pv/(bb*n):Infinity)};
   const np1=()=>ddNP();
-  ddDimMap($("#ddMY"),"y",{name:r=>String(r.y),h:W=>140,keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("y"),t=>DDP.filter(i=>ddYear(i)===t.id&&(DDF.p===undefined||i===+DDF.p)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0))});
+  ddDimMap($("#ddMY"),"y",{name:r=>String(r.y),h:W=>140,keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("y"),t=>DDP.filter(i=>ddYear(i)===t.id&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0))});
   ddDimMap($("#ddMP"),"p",{name:r=>perLab(r.p)+(r.p===CUR?" · in corso":""),h:W=>Math.round(Math.min(200,Math.max(140,W*.3))),keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("p"),t=>t.id===CUR?TFRAC:1)});
-  ddDimMap($("#ddM0"),"t",{name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const g=BG.find(x=>x.id===DDF.v);return g&&ddTipo(g)===t.id?B(g):null}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
+  ddDimMap($("#ddM0"),"t",{name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddTipo(g)===t.id);return G.length?G.reduce((a,g)=>a+B(g),0):null}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
   ddDimMap($("#ddM1"),"v",{name:r=>(BG.find(g=>g.id===r.v)||{label:r.v}).label,h:W=>Math.round(Math.min(400,Math.max(260,W*.5))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;const g=BG.find(x=>x.id===t.id);return g?B(g):null},np1)});
   ddDimMap($("#ddM2"),"s",{name:r=>(ico(r.s)?ico(r.s)+" ":"")+lab(r.s),h:W=>Math.round(Math.min(360,Math.max(240,W*.42)))});
   const cov=d=>{const t2=F.reduce((a,r)=>a+(r[d]?r.a:0),0);return tot>0&&t2<tot*.98?"Il "+Math.round((1-t2/tot)*100)+"% della spesa scelta non ha questo dato. Colore = voce del budget.":"Colore = voce del budget."};
@@ -986,6 +1025,7 @@ function renderDD(){
   ddDimMap($("#ddM4"),"m",{name:r=>r.mn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddDimMap($("#ddM5"),"n",{name:r=>r.nn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddCharts(S,bud);
+  ddList(F,tot);
   try{ddDrawMap(F)}catch(e){console.error(e)}
   ddBarTop()}
 // budget per periodo da usare nei colori di anni e periodi (null se la scelta non ha budget)
@@ -994,33 +1034,33 @@ function ddBarTop(){try{$("#ddBar").style.top=($(".top").offsetHeight||0)+"px"}c
 function ddCharts(S,bud){
   const P=DDP.slice(-12),SS=P.map(i=>S[DDP.indexOf(i)]),closed=P.map((p,k)=>p<CUR?SS[k]:null).filter(x=>x!==null),avg=ddAvg(closed);
   const ref=bud!==null?bud:avg,refN=bud!==null?"budget":"media",refs=P.map(i=>ref*(i===CUR?TFRAC:1));
-  const selP=DDF.p!==undefined?+DDF.p:null,yr=DDF.y!==undefined?+DDF.y:null;
+  const selP=DDF.p!==undefined?Math.max(...DDF.p.map(Number)):null,isP=i=>DDF.p!==undefined&&DDF.p.includes(String(i));
   const fk=x=>{const a=Math.abs(x);return(x<0?"−":"")+(a>=1000?(Math.round(a/100)/10).toLocaleString("it-IT")+"k":String(Math.round(a)))};
   const lb=i=>MM[cb(i).s.getMonth()]+(cb(i).s.getMonth()===0||i===P[0]?" "+String(ddYear(i)).slice(2):"");
-  const dim=i=>(selP!==null&&i!==selP)||(yr!==null&&ddYear(i)!==yr);
+  const dim=i=>!ddIn("p",i)||!ddIn("y",ddYear(i));
   $("#ddC1r").textContent=refN;
   $("#ddC1s").textContent="Spesa della selezione periodo per periodo e "+(bud!==null?"budget mensile":"sua media (la selezione non ha un budget)")+". Nel periodo in corso il riferimento è quello maturato fino a oggi.";
   let s=$("#ddC1");s.innerHTML="";let W=Math.max(320,s.clientWidth||600),H=240,L=46,R=8,T=16,Bt=28;s.setAttribute("viewBox","0 0 "+W+" "+H);
   let mx=Math.max(...SS,...refs,1)*1.08,cw=(W-L-R)/P.length,y=v=>T+(H-T-Bt)*(1-v/mx);
   for(let k=0;k<=3;k++){const v=mx/1.08*k/3;mk("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:css("--line")},s);tx(s,L-6,y(v)+4,fk(v),{"text-anchor":"end","font-size":11,"font-weight":600})}
   P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(26,cw*.36),op=dim(i)?.25:(i===CUR?.6:1);
-    if(selP===i)mk("rect",{x:x0+2,y:T-6,width:cw-4,height:H-T-Bt+6,fill:css("--soft"),rx:6},s);
+    if(isP(i))mk("rect",{x:x0+2,y:T-6,width:cw-4,height:H-T-Bt+6,fill:css("--soft"),rx:6},s);
     mk("rect",{x:x0+cw/2-bw-1,y:y(refs[k]),width:bw,height:Math.max(1,y(0)-y(refs[k])),fill:css("--soft2"),stroke:css("--mute"),"stroke-width":1,rx:3,opacity:dim(i)?.35:1},s);
     mk("rect",{x:x0+cw/2+1,y:y(SS[k]),width:bw,height:Math.max(1,y(0)-y(SS[k])),fill:SS[k]>refs[k]?"#D0634B":css("--ink"),rx:3,opacity:op},s);
-    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":selP===i?800:600,fill:selP===i?css("--ink"):css("--mute")});
+    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":isP(i)?800:600,fill:isP(i)?css("--ink"):css("--mute")});
     const g=mk("rect",{x:x0,y:T,width:cw,height:H-T-Bt,fill:"transparent"},s);g.addEventListener("mousemove",ev=>tip(ev,'<b>'+perLab(i)+'</b><br>'+refN+' '+E2(refs[k])+'<br>spesa '+E2(SS[k])+'<br>'+(SS[k]-refs[k]>0?'oltre ':'sotto ')+E2(Math.abs(SS[k]-refs[k]))));g.addEventListener("mouseleave",()=>tip(null))});
   const D=SS.map((x,k)=>x-refs[k]),tc=D.filter((_,k)=>P[k]<CUR).reduce((a,x)=>a+x,0);
   $("#ddC2s").textContent="Spesa meno "+refN+". Sopra la linea = oltre, sotto = risparmio. Periodi chiusi mostrati: "+(tc>0?"oltre di ":"sotto di ")+E(Math.abs(tc))+".";
   s=$("#ddC2");s.innerHTML="";W=Math.max(320,s.clientWidth||600);s.setAttribute("viewBox","0 0 "+W+" "+H);
   const am=Math.max(...D.map(Math.abs),1)*1.15,mid=(H-Bt)/2+4,yy=v=>mid-v/am*((H-Bt)/2-8);cw=(W-L-R)/P.length;
   mk("line",{x1:L,x2:W-R,y1:mid,y2:mid,stroke:css("--ink"),"stroke-width":1.5},s);tx(s,L-6,mid+4,"0",{"text-anchor":"end","font-size":11});
-  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(34,cw*.6),d=D[k];if(selP===i)mk("rect",{x:x0+2,y:6,width:cw-4,height:H-Bt-4,fill:css("--soft"),rx:6},s);
+  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(34,cw*.6),d=D[k];if(isP(i))mk("rect",{x:x0+2,y:6,width:cw-4,height:H-Bt-4,fill:css("--soft"),rx:6},s);
     mk("rect",{x:x0+(cw-bw)/2,y:Math.min(yy(d),mid),width:bw,height:Math.max(1,Math.abs(yy(d)-mid)),fill:d>0?"#D0634B":"#1F7A4D",rx:3,opacity:dim(i)?.25:(i===CUR?.6:1)},s);
     if(cw>34)tx(s,x0+cw/2,d>0?yy(d)-5:yy(d)+13,(d>0?"+":"")+fk(d),{"text-anchor":"middle","font-size":10.5,fill:css("--ink2")});
-    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":selP===i?800:600,fill:selP===i?css("--ink"):css("--mute")})});
+    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":isP(i)?800:600,fill:isP(i)?css("--ink"):css("--mute")})});
   // giorno per giorno: periodo scelto o in corso
   const PP=selP!==null?selP:CUR,pb=cb(PP),N=Math.round((pb.e-pb.s)/864e5),cum=new Array(N).fill(0);
-  DDR.forEach(r=>{if(r.p!==PP)return;for(const d in DDF){if(d==="y"||d==="p")continue;if(String(r[d])!==String(DDF[d]))return}const dd=Math.round((pd(r.e.date)-pb.s)/864e5);if(dd>=0&&dd<N)cum[dd]+=r.a});
+  DDR.forEach(r=>{if(r.p!==PP)return;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return}const dd=Math.round((pd(r.e.date)-pb.s)/864e5);if(dd>=0&&dd<N)cum[dd]+=r.a});
   for(let d=1;d<N;d++)cum[d]+=cum[d-1];const upto=PP===CUR?DAY:N;
   $("#ddC3t").textContent="Giorno per giorno · "+perLab(PP);
   $("#ddC3s").textContent="Spesa accumulata e ritmo del "+refN+" (linea tratteggiata). "+(PP===CUR?"Oggi: "+E(cum[upto-1])+" contro "+E(ref*DAY/N)+".":"Fine periodo: "+E(cum[N-1])+" su "+E(ref)+".");
@@ -1037,8 +1077,16 @@ function ddCharts(S,bud){
   const RK=Object.keys(by).map(id=>{const g=BG.find(x=>x.id===id);if(!g)return null;const m=nP>0?by[id]/nP:0;return{g,m,d:m-B(g)}}).filter(Boolean).sort((a,b)=>b.d-a.d);
   $("#ddC4s").textContent="Media per periodo della selezione, voce per voce, rispetto al budget della voce. Tocca una voce per sceglierla."+(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined?" Attenzione: con sottovoce, esercente o nota scelti, confronti solo una parte della voce.":"");
   const am4=Math.max(...RK.map(x=>Math.abs(x.d)),1);
-  $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v===x.g.id?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
-  $$("#ddC4 button").forEach(b=>b.onclick=()=>{if(DDF.v===b.dataset.v)delete DDF.v;else DDF.v=b.dataset.v;renderDD()})}
+  $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v&&DDF.v.includes(x.g.id)?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
+  $$("#ddC4 button").forEach(b=>b.onclick=()=>{ddToggle("v",b.dataset.v,!!ddAdd.v);ddSeen();renderDD()})}
+// v184: elenco delle singole spese della selezione, ordinabile, ogni spesa si apre in modifica
+function ddList(F,tot){const o=ddLsO,L=F.slice().sort(o==="d"?(a,b)=>a.e.date<b.e.date?1:(a.e.date>b.e.date?-1:b.a-a.a):(o==="a"?(a,b)=>b.a-a.a:(a,b)=>a.a-b.a));
+  $("#ddLsS").textContent=L.length?(L.length+(L.length===1?" spesa":" spese")+" · "+E2(tot)+(L.length>1?" · in media "+E2(tot/L.length)+" l'una":"")+". Tocca una spesa per modificarla."):"Nessuna spesa in questa scelta.";
+  $$("#ddLsO button").forEach(b=>{b.classList.toggle("on",b.dataset.o===o);b.onclick=()=>{ddLsO=b.dataset.o;ddLsN=12;ddList(F,tot)}});
+  const sh=L.slice(0,ddLsN);
+  $("#ddLs").innerHTML=sh.map(r=>er(r.e,'<span class="s">'+esc(lab(r.e.sub))+'</span>')).join("")+(L.length>ddLsN?'<button class="ddmore" id="ddLsM">Mostra altre '+Math.min(30,L.length-ddLsN)+' (ne restano '+(L.length-ddLsN)+')</button>':"");
+  const m=$("#ddLsM");if(m)m.onclick=()=>{ddLsN+=30;ddList(F,tot)}}
+
 
 // ---- mappa dei luoghi di spesa (v174): pochi luoghi = segnaposti; 3 o più = anche l'area che li racchiude ----
 let ddLeaf=null,ddLay=null,ddLeafState=0,ddLastF=null,ddMapOpen=null,ddMapAll=false;
@@ -1072,7 +1120,7 @@ function ddDrawMap(F){ddLastF=F;const withLoc=F.filter(r=>r.e.loc),tot=F.reduce(
     P.forEach(o=>{const top=Object.keys(o.m).sort((a,b)=>o.m[b]-o.m[a]).slice(0,3);
       L.circleMarker([o.lat,o.lng],{radius:6+Math.sqrt(o.a/mx)*16,color:"#14130F",weight:1.5,fillColor:col(o),fillOpacity:.85}).bindPopup('<b>'+esc(o.label||"Posizione")+'</b><br>'+E2(o.a)+' · '+o.n+(o.n===1?" spesa":" spese")+(top.length?'<br><small>'+top.map(esc).join(", ")+'</small>':'')+'<br><small>Le spese sono nell\'elenco sotto la mappa.</small>').on("click",()=>{ddMapOpen=o.k;if(P.indexOf(o)>=6)ddMapAll=true;list()}).addTo(ddLay)});
     setTimeout(()=>{ddLeaf.invalidateSize();if(P.length===1)ddLeaf.setView([P[0].lat,P[0].lng],15);else ddLeaf.fitBounds(P.map(o=>[o.lat,o.lng]),{padding:[30,30],maxZoom:16})},60)})}
-$("#ddReset").onclick=()=>{DDF={};renderDD();toast("Tutte le scelte tolte")};
+$("#ddReset").onclick=()=>{DDF={};ddAdd={};renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
 function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else{drawHero(true)}reveal()}
