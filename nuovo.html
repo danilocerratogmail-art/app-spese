@@ -354,6 +354,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddadd button{border:1px solid var(--dc);color:var(--ink);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}
 .ddadd button.on{background:var(--dc);color:#fff}
 .ddsort{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}.ddsort button{border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:34px}.ddsort button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ddsort .ddxls{margin-left:auto;border-color:#1F7A4D;color:#1F7A4D}.ddsort .ddxls:disabled{opacity:.4;cursor:default}
 #ddLs .er .s{color:var(--mute);font-size:12px;flex:none}
 .ddmore{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;min-height:36px}
 #dd .sec{scroll-margin-top:170px}
@@ -550,7 +551,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     <section class="card c6 sec rv" id="s-dd5" data-dim="n" data-name="Note"><h2>Note</h2><div class="sub" id="ddS5"></div><div class="tm" id="ddM5" data-empty="Nessuna nota registrata." style="margin-top:14px"></div></section>
     <section class="card c12 sec rv" id="s-ddls" data-name="Spese">
       <h2 id="ddLsT">Le spese della selezione</h2><div class="sub" id="ddLsS"></div>
-      <div class="ddsort" id="ddLsO" role="group" aria-label="Ordina"><button data-o="d" class="on">Più recenti</button><button data-o="a">Più alte</button><button data-o="b">Più basse</button></div>
+      <div class="ddsort" id="ddLsO" role="group" aria-label="Ordina"><button data-o="d" class="on">Più recenti</button><button data-o="a">Più alte</button><button data-o="b">Più basse</button><button id="ddXls" class="ddxls" aria-label="Esporta in Excel le spese della selezione">⬇ Excel</button></div>
       <div id="ddLs" style="margin-top:8px"></div>
     </section>
     <section class="card c12 sec rv" id="s-ddmap" data-name="Mappa">
@@ -1081,9 +1082,10 @@ function ddCharts(S,bud){
   $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v&&DDF.v.includes(x.g.id)?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
   $$("#ddC4 button").forEach(b=>b.onclick=()=>{ddToggle("v",b.dataset.v,!!ddAdd.v);ddSeen();renderDD()})}
 // v184: elenco delle singole spese della selezione, ordinabile, ogni spesa si apre in modifica
-function ddList(F,tot){const o=ddLsO,L=F.slice().sort(o==="d"?(a,b)=>a.e.date<b.e.date?1:(a.e.date>b.e.date?-1:b.a-a.a):(o==="a"?(a,b)=>b.a-a.a:(a,b)=>a.a-b.a));
+let ddLastL=null;
+function ddList(F,tot){ddLastL={F,tot};$("#ddXls").disabled=!F.length;const o=ddLsO,L=F.slice().sort(o==="d"?(a,b)=>a.e.date<b.e.date?1:(a.e.date>b.e.date?-1:b.a-a.a):(o==="a"?(a,b)=>b.a-a.a:(a,b)=>a.a-b.a));
   $("#ddLsS").textContent=L.length?(L.length+(L.length===1?" spesa":" spese")+" · "+E2(tot)+(L.length>1?" · in media "+E2(tot/L.length)+" l'una":"")+". Tocca una spesa per modificarla."):"Nessuna spesa in questa scelta.";
-  $$("#ddLsO button").forEach(b=>{b.classList.toggle("on",b.dataset.o===o);b.onclick=()=>{ddLsO=b.dataset.o;ddLsN=12;ddList(F,tot)}});
+  $$("#ddLsO button[data-o]").forEach(b=>{b.classList.toggle("on",b.dataset.o===o);b.onclick=()=>{ddLsO=b.dataset.o;ddLsN=12;ddList(F,tot)}});
   const sh=L.slice(0,ddLsN);
   $("#ddLs").innerHTML=sh.map(r=>er(r.e,'<span class="s">'+esc(lab(r.e.sub))+'</span>')).join("")+(L.length>ddLsN?'<button class="ddmore" id="ddLsM">Mostra altre '+Math.min(30,L.length-ddLsN)+' (ne restano '+(L.length-ddLsN)+')</button>':"");
   const m=$("#ddLsM");if(m)m.onclick=()=>{ddLsN+=30;ddList(F,tot)}}
@@ -1121,6 +1123,30 @@ function ddDrawMap(F){ddLastF=F;const withLoc=F.filter(r=>r.e.loc),tot=F.reduce(
     P.forEach(o=>{const top=Object.keys(o.m).sort((a,b)=>o.m[b]-o.m[a]).slice(0,3);
       L.circleMarker([o.lat,o.lng],{radius:6+Math.sqrt(o.a/mx)*16,color:"#14130F",weight:1.5,fillColor:col(o),fillOpacity:.85}).bindPopup('<b>'+esc(o.label||"Posizione")+'</b><br>'+E2(o.a)+' · '+o.n+(o.n===1?" spesa":" spese")+(top.length?'<br><small>'+top.map(esc).join(", ")+'</small>':'')+'<br><small>Le spese sono nell\'elenco sotto la mappa.</small>').on("click",()=>{ddMapOpen=o.k;if(P.indexOf(o)>=6)ddMapAll=true;list()}).addTo(ddLay)});
     setTimeout(()=>{ddLeaf.invalidateSize();if(P.length===1)ddLeaf.setView([P[0].lat,P[0].lng],15);else ddLeaf.fitBounds(P.map(o=>[o.lat,o.lng]),{padding:[30,30],maxZoom:16})},60)})}
+// v188: esporta in Excel le spese della selezione (stesso ordine dell'elenco), con un secondo foglio che descrive la scelta
+function ddLoadXlsx(cb){const W=window.parent&&window.parent.XLSX?window.parent:window;if(W.XLSX){cb(W.XLSX);return}
+  const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=()=>cb(window.XLSX);sc.onerror=()=>toast("Excel non disponibile: serve la connessione a internet");document.head.appendChild(sc)}
+function ddExport(){if(!ddLastL||!ddLastL.F.length){toast("Nessuna spesa da esportare");return}
+  const o=ddLsO,F=ddLastL.F.slice().sort(o==="d"?(a,b)=>a.e.date<b.e.date?1:(a.e.date>b.e.date?-1:b.a-a.a):(o==="a"?(a,b)=>b.a-a.a:(a,b)=>a.a-b.a));
+  // date come numeri di Excel (gli oggetti Date dell'iframe non sono riconosciuti dalla libreria della pagina principale)
+  const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},now=new Date(),xn=xd(TODAY)+(now.getHours()*60+now.getMinutes())/1440;
+  ddLoadXlsx(X=>{try{
+    const rows=[["Data","Esercente","Nota","Sottovoce","Voce del budget","Gruppo","Periodo","Importo (€)","Luogo"]];
+    F.forEach(r=>{const g=BG.find(x=>x.id===r.v);rows.push([xd(r.e.date),r.mn,r.nn,lab(r.s),g?g.label:r.v,DDTN[r.t]||r.t,perLab(r.p),Math.round(r.a*100)/100,r.e.loc&&r.e.loc.label?r.e.loc.label:""])});
+    rows.push([]);rows.push(["Totale","","","","","","",{f:"SUM(H2:H"+(F.length+1)+")"},""]);
+    const ws=X.utils.aoa_to_sheet(rows);
+    for(let i=2;i<=F.length+1;i++){const d=ws["A"+i];if(d)d.z="dd/mm/yyyy";const c=ws["H"+i];if(c)c.z="#,##0.00"}
+    const tc=ws["H"+(F.length+3)];if(tc){tc.z="#,##0.00";tc.v=Math.round(ddLastL.tot*100)/100;tc.t="n"}
+    ws["!cols"]=[{wch:11},{wch:24},{wch:30},{wch:20},{wch:24},{wch:15},{wch:16},{wch:12},{wch:36}];ws["!autofilter"]={ref:"A1:I"+(F.length+1)};
+    const sel=$$("#ddSel button").map(b=>b.textContent.replace(/\s*✕\s*$/,"").trim());
+    const info=[["Data Discovery · spese della selezione"],["Esportato il",xn],[],["Scelte"],...(sel.length?sel.map(x=>[x]):[["Nessuna scelta: tutte le spese dal "+fd(cb(DDP[0]).s)]]),[],["Spese",F.length],["Totale (€)",Math.round(ddLastL.tot*100)/100],["Spesa media (€)",Math.round(ddLastL.tot/F.length*100)/100]];
+    const wi=X.utils.aoa_to_sheet(info);if(wi.B2){wi.B2.z="dd/mm/yyyy hh:mm"}wi["!cols"]=[{wch:40},{wch:18}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Spese");X.utils.book_append_sheet(wb,wi,"Selezione");
+    const name="Spese selezione "+TODAY+".xlsx";
+    const buf=X.write(wb,{bookType:"xlsx",type:"array"}),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download=name;doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("Excel pronto: "+F.length+(F.length===1?" spesa":" spese"))}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
+$("#ddXls").onclick=ddExport;
 $("#ddReset").onclick=()=>{DDF={};ddAdd={};renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
