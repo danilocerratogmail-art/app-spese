@@ -1041,7 +1041,7 @@ function ddCharts(S,bud){
   $$("#ddC4 button").forEach(b=>b.onclick=()=>{if(DDF.v===b.dataset.v)delete DDF.v;else DDF.v=b.dataset.v;renderDD()})}
 
 // ---- mappa dei luoghi di spesa (v174): pochi luoghi = segnaposti; 3 o più = anche l'area che li racchiude ----
-let ddLeaf=null,ddLay=null,ddLeafState=0,ddLastF=null;
+let ddLeaf=null,ddLay=null,ddLeafState=0,ddLastF=null,ddMapOpen=null,ddMapAll=false;
 function ddLoadLeaflet(cb){if(window.L&&window.L.map){cb();return}if(ddLeafState===1){setTimeout(()=>ddLoadLeaflet(cb),200);return}if(ddLeafState===2)return;ddLeafState=1;
   const l=document.createElement("link");l.rel="stylesheet";l.href="lib/leaflet.css";document.head.appendChild(l);
   const sc=document.createElement("script");sc.src="lib/leaflet.js";sc.onload=()=>{ddLeafState=0;cb()};sc.onerror=()=>{ddLeafState=2;$("#ddMapBox").innerHTML='<p class="sub" style="padding:18px">La mappa non si carica: serve la connessione a internet.</p>'};document.head.appendChild(sc)}
@@ -1053,14 +1053,24 @@ function ddDrawMap(F){ddLastF=F;const withLoc=F.filter(r=>r.e.loc),tot=F.reduce(
   $("#ddMapT").textContent=area?"Dove hai speso: l'area della scelta":"Dove hai speso";
   $("#ddMapS").textContent=P.length?(P.length+(P.length===1?" luogo":" luoghi")+" · "+E(tl)+" con posizione"+(tot>0&&tl<tot*.98?" ("+Math.round(tl/tot*100)+"% della spesa scelta: le altre spese non hanno una posizione salvata)":"")+". Cerchi più grandi = più spesa; colore = voce del budget."+(area?" L'area ombreggiata racchiude tutti i luoghi.":"")):"Nessuna spesa con una posizione salvata in questa scelta.";
   const col=o=>{const gi=Object.keys(o.v).sort((a,b)=>o.v[b]-o.v[a])[0],g=BG.find(x=>x.id===gi);return g?g.col:"#8C8170"};
-  $("#ddMapL").innerHTML=P.slice(0,5).map(o=>'<div style="display:flex;justify-content:space-between;gap:10px;font-size:13.5px;border-bottom:1px solid var(--line);padding:4px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+col(o)+';margin-right:6px"></i>'+esc(o.label||"Posizione senza indirizzo")+' <span style="color:var(--mute)">· '+o.n+(o.n===1?" spesa":" spese")+'</span></span><b class="n">'+E(o.a)+'</b></div>').join("");
+  // v182: luoghi toccabili → si aprono le spese di quel luogo, ogni spesa si apre in modifica
+  P.forEach(o=>{o.k=ddKey(o.label)||(o.lat.toFixed(3)+","+o.lng.toFixed(3))});
+  const list=()=>{
+  const show=ddMapAll?P:P.slice(0,6);
+  $("#ddMapL").innerHTML=show.map(o=>{const op=ddMapOpen===o.k;const L=op?withLoc.filter(r=>(ddKey(r.e.loc.label)||(r.e.loc.lat.toFixed(3)+","+r.e.loc.lng.toFixed(3)))===o.k).sort((a,b)=>a.e.date<b.e.date?1:-1):[];
+    return '<div style="border-bottom:1px solid var(--line)"><button data-pl="'+esc(o.k)+'" aria-expanded="'+op+'" style="display:flex;width:100%;justify-content:space-between;gap:10px;font-size:13.5px;padding:8px 4px;border:0;background:'+(op?"var(--soft)":"none")+';border-radius:8px;cursor:pointer;text-align:left"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:'+col(o)+';margin-right:6px"></i>'+(op?"▾ ":"▸ ")+esc(o.label||"Posizione senza indirizzo")+' <span style="color:var(--mute)">· '+o.n+(o.n===1?" spesa":" spese")+'</span></span><b class="n">'+E(o.a)+'</b></button>'+
+      (op?'<div style="padding:2px 0 8px 16px">'+L.map(r=>er(r.e,'<span style="color:var(--mute);font-size:12px;flex:none">'+esc(lab(r.e.sub))+'</span>')).join("")+'<div class="sub" style="font-size:12px;margin-top:4px">Tocca una spesa per modificarla.</div></div>':"")+'</div>'}).join("")+
+    (P.length>6?'<button id="ddMapMore" style="margin-top:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:700;cursor:pointer">'+(ddMapAll?"Mostra meno":"Mostra tutti i "+P.length+" luoghi")+'</button>':"");
+  $$("#ddMapL [data-pl]").forEach(b=>b.onclick=()=>{ddMapOpen=ddMapOpen===b.dataset.pl?null:b.dataset.pl;list()});
+  const mb=$("#ddMapMore");if(mb)mb.onclick=()=>{ddMapAll=!ddMapAll;list()};};
+  list();
   const box=$("#ddMapBox");box.style.display=P.length?"":"none";if(!P.length)return;
   ddLoadLeaflet(()=>{const L=window.L;if(ddLastF!==F)return;
     if(!ddLeaf){box.innerHTML="";ddLeaf=L.map(box,{scrollWheelZoom:false,attributionControl:true});L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(ddLeaf);ddLay=L.layerGroup().addTo(ddLeaf)}
     ddLay.clearLayers();const mx=P[0].a||1;
     if(area){const h=ddHull(P.map(o=>[o.lat,o.lng]));if(h.length>=3)L.polygon(h,{color:"#C2412D",weight:2,dashArray:"6 5",fillColor:"#C2412D",fillOpacity:.08}).addTo(ddLay)}
     P.forEach(o=>{const top=Object.keys(o.m).sort((a,b)=>o.m[b]-o.m[a]).slice(0,3);
-      L.circleMarker([o.lat,o.lng],{radius:6+Math.sqrt(o.a/mx)*16,color:"#14130F",weight:1.5,fillColor:col(o),fillOpacity:.85}).bindPopup('<b>'+esc(o.label||"Posizione")+'</b><br>'+E2(o.a)+' · '+o.n+(o.n===1?" spesa":" spese")+(top.length?'<br><small>'+top.map(esc).join(", ")+'</small>':'')).addTo(ddLay)});
+      L.circleMarker([o.lat,o.lng],{radius:6+Math.sqrt(o.a/mx)*16,color:"#14130F",weight:1.5,fillColor:col(o),fillOpacity:.85}).bindPopup('<b>'+esc(o.label||"Posizione")+'</b><br>'+E2(o.a)+' · '+o.n+(o.n===1?" spesa":" spese")+(top.length?'<br><small>'+top.map(esc).join(", ")+'</small>':'')+'<br><small>Le spese sono nell\'elenco sotto la mappa.</small>').on("click",()=>{ddMapOpen=o.k;if(P.indexOf(o)>=6)ddMapAll=true;list()}).addTo(ddLay)});
     setTimeout(()=>{ddLeaf.invalidateSize();if(P.length===1)ddLeaf.setView([P[0].lat,P[0].lng],15);else ddLeaf.fitBounds(P.map(o=>[o.lat,o.lng]),{padding:[30,30],maxZoom:16})},60)})}
 $("#ddReset").onclick=()=>{DDF={};renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
