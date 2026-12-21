@@ -3215,7 +3215,8 @@
   // v176: luoghi fissi per certi esercenti (richieste di Danilo). Con lat/lng = coordinate note; con q = indirizzo da cercare una volta (poi in memoria)
   const PLACE_RULES=[
     {re:/cancogni/i,sub:"affitto",label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
-    {re:/ducati\s*carrara/i,label:"Via 20 Settembre 177/E/5 - Carrara (MS)",q:"Viale XX Settembre 177, Carrara, Toscana, Italia"}];
+    {re:/ducati\s*carrara/i,label:"Via 20 Settembre 177/E/5 - Carrara (MS)",q:"Viale XX Settembre 177, Carrara, Toscana, Italia"},
+    {re:/poltrone\s*e\s*sof/i,label:"Via Variante Aurelia, 47 – 19038 Sarzana (SP)",q:"Via Variante Aurelia 47, 19038 Sarzana, Italia"}];
   function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
   let _geoBusy=false;
   async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
