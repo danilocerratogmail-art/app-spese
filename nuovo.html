@@ -524,7 +524,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     <section class="card c12 sec rv" id="s-ddt" data-name="Totale">
       <div class="k" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Cifra complessiva della selezione</div>
       <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:4px"><b class="n serif" id="ddTot" style="font-size:clamp(40px,6vw,60px);font-weight:700;letter-spacing:-.02em"></b><span id="ddTotS" style="color:var(--ink2);font-size:15px"></span></div>
-      <div class="ddk ddk4" id="ddIO"></div>
+      <div class="ddk ddk4" id="ddIO"></div><div class="sub" id="ddION" style="margin-top:6px"></div>
       <div class="ddk" id="ddKp"></div>
     </section>
     <section class="card c4 sec rv" id="s-ddy" data-name="Anni"><h2>Anni</h2><div class="tm" id="ddMY" style="margin-top:14px"></div></section>
@@ -919,7 +919,7 @@ function ddBud(){if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)retu
 // una mappa per una dimensione
 function ddDimMap(el,dim,opt){
   const full=new Map(),poss=new Map();
-  DDR.forEach(r=>{const k=r[dim];if(k===""||k===undefined)return;let o=full.get(k);if(!o){o={id:k,n:opt.name(r),size:0,g:{}};full.set(k,o)}o.size+=r.a;o.g[r.v]=(o.g[r.v]||0)+r.a;if(ddPass(r,dim))poss.set(k,(poss.get(k)||0)+r.a)});
+  DDR.forEach(r=>{const k=r[dim];if(k===""||k===undefined)return;let o=full.get(k);if(!o){o={id:k,n:opt.name(r),size:0,g:{}};full.set(k,o)}if(ddPass(r,null)){poss.set(k,(poss.get(k)||0)+r.a);o.g[r.v]=(o.g[r.v]||0)+r.a}});
   // v171: i riquadri non attinenti alla scelta spariscono; la grandezza segue la spesa possibile
   let L=[...full.values()].filter(o=>(poss.get(o.id)||0)>0.004).map(o=>Object.assign(o,{size:poss.get(o.id)})).sort((a,b)=>opt.keep?opt.keep(a,b):b.size-a.size);
   if(opt.max&&L.length>opt.max){const rest=L.slice(opt.max);L=L.slice(0,opt.max);const pv=rest.reduce((a,o)=>a+(poss.get(o.id)||0),0);L.push({id:"__altri",n:"Altri "+rest.length,size:rest.reduce((a,o)=>a+o.size,0),g:{},altri:true,pv})}
@@ -932,7 +932,7 @@ function ddDimMap(el,dim,opt){
     return '<button data-k="'+esc(t.id)+'" class="'+(isSel?"sel":"")+(on?"":" off")+'" style="left:'+t.x.toFixed(1)+'px;top:'+t.y.toFixed(1)+'px;width:'+t.w.toFixed(1)+'px;height:'+t.h.toFixed(1)+'px;background:'+bg+';color:'+fg+'" title="'+esc(t.n)+(on?" · "+E(pv):" · esclusa dalla scelta")+'" aria-pressed="'+isSel+'" aria-label="'+esc(t.n)+(on?", "+E(pv):", esclusa dalla scelta")+'">'+(nm?'<b>'+(isSel?"✓ ":"")+esc(t.n)+'</b>':'')+(vl?'<span>'+E(pv)+'</span>':'')+'</button>'}).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="__altri"){toast("Voci minori raggruppate: troppo piccole per un riquadro");return}
     if(DDF[dim]!==undefined&&String(DDF[dim])===k){delete DDF[dim]}
-    else{if(b.classList.contains("off"))DDF={};DDF[dim]=k}
+    else DDF[dim]=k;
     renderDD()})}
 function renderDD(){
   // barra delle scelte
@@ -950,12 +950,14 @@ function renderDD(){
   const mp=nP>0?tot/nP:0;
   // entrate: dipendono solo da anno e periodo (lo stipendio anticipato conta nel periodo che paga, come nel Cruscotto)
   const INC=EX.filter(e=>isIn(e)&&e.date<=TODAY).map(e=>({a:e.amount,p:cycFlow(e)})).filter(r=>DDP.includes(r.p)&&(DDF.y===undefined||ddYear(r.p)===+DDF.y)&&(DDF.p===undefined||r.p===+DDF.p));
-  const inc=INC.reduce((a,r)=>a+r.a,0),dif=inc-tot,onlyTime=Object.keys(DDF).every(d=>d==="y"||d==="p");
+  const totT=DDR.filter(r=>(DDF.y===undefined||r.y===+DDF.y)&&(DDF.p===undefined||r.p===+DDF.p)).reduce((a,r)=>a+r.a,0);
+  const inc=INC.reduce((a,r)=>a+r.a,0),dif=inc-totT,onlyTime=Object.keys(DDF).every(d=>d==="y"||d==="p");
   const tlab=DDF.p!==undefined?perLab(+DDF.p):(DDF.y!==undefined?"nel "+DDF.y:"dal "+fd(cb(DDP[0]).s));
-  $("#ddIO").innerHTML=[["Totale uscite",E(tot),onlyTime?tlab:"della selezione · "+tlab,"var(--bad)"],["Totale entrate",E(inc),tlab+(onlyTime?"":" · tutte le entrate"),"var(--ok)"],
+  $("#ddIO").innerHTML=[["Totale uscite",E(totT),tlab+(onlyTime?"":" · tutte le voci"),"var(--bad)"],["Totale entrate",E(inc),tlab,"var(--ok)"],
     ["Scostamento",(dif>0?"+":"")+E(dif),dif>=0?"entrate meno uscite: avanzo":"entrate meno uscite: disavanzo",dif>=0?"var(--ok)":"var(--bad)"],
     ["Scostamento %",inc>0?(dif>0?"+":(dif<0?"−":""))+(Math.round(Math.abs(dif)/inc*1000)/10).toLocaleString("it-IT")+"%":"—",inc>0?"sulle entrate":"nessuna entrata",inc>0?(dif>=0?"var(--ok)":"var(--bad)"):"var(--mute)"]]
     .map(k=>'<div><small>'+k[0]+'</small><b class="n" style="color:'+k[3]+'">'+k[1]+'</b><em>'+esc(k[2])+'</em></div>').join("");
+  $("#ddION").textContent=onlyTime?"":"Uscite, entrate e scostamenti valgono per tutto "+(DDF.p!==undefined?"il periodo":(DDF.y!==undefined?"l'anno":"l'arco di tempo"))+": la selezione ("+E(tot)+") ne è il "+(totT>0?Math.round(tot/totT*100):0)+"% delle uscite.";
   $("#ddTot").textContent=E(tot);
   $("#ddTotS").textContent=F.length+(F.length===1?" spesa":" spese")+" · "+(DDF.p!==undefined?perLab(+DDF.p):(nP>=1?(Math.round(nP*10)/10).toLocaleString("it-IT")+" periodi":"periodo in corso"))+(bud!==null&&nP>0?" · budget "+E(bud*nP):"");
   const K=[["Media per periodo",E(mp),"su "+(Math.round(nP*10)/10).toLocaleString("it-IT")+(nP===1?" periodo":" periodi")]];
@@ -966,12 +968,12 @@ function renderDD(){
   const big=F.slice().sort((a,b)=>b.a-a.a)[0];K.push(["Spesa più alta",big?E(big.a):"—",big?(fd(big.e.date)+" · "+(big.mn||big.nn||lab(big.s))).slice(0,40):""]);
   $("#ddKp").innerHTML=K.map(k=>'<div><small>'+k[0]+'</small><b class="n"'+(k[3]?' style="color:'+k[3]+'"':'')+'>'+k[1]+'</b><em>'+esc(k[2])+'</em></div>').join("");
   // mappe
-  const budCol=(b,f)=>(t,pv)=>{const bb=b(t),n=f(t);return bb>0&&n>0?ddCol(pv/(bb*n)):["#B9B2A3","#14130F"]};
+  const budCol=(b,f)=>(t,pv)=>{const bb=b(t),n=f(t);if(bb===null||!(n>0))return["#B9B2A3","#14130F"];return ddCol(bb>0?pv/(bb*n):Infinity)};
   const np1=()=>ddNP();
   ddDimMap($("#ddMY"),"y",{name:r=>String(r.y),h:W=>140,keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("y"),t=>DDP.filter(i=>ddYear(i)===t.id&&(DDF.p===undefined||i===+DDF.p)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0))});
   ddDimMap($("#ddMP"),"p",{name:r=>perLab(r.p)+(r.p===CUR?" · in corso":""),h:W=>Math.round(Math.min(200,Math.max(140,W*.3))),keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("p"),t=>t.id===CUR?TFRAC:1)});
-  ddDimMap($("#ddM0"),"t",{name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return 0;if(DDF.v!==undefined){const g=BG.find(x=>x.id===DDF.v);return g&&ddTipo(g)===t.id?B(g):0}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
-  ddDimMap($("#ddM1"),"v",{name:r=>(BG.find(g=>g.id===r.v)||{label:r.v}).label,h:W=>Math.round(Math.min(400,Math.max(260,W*.5))),color:budCol(t=>DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined?0:B(BG.find(g=>g.id===t.id)||{id:""})||0,np1)});
+  ddDimMap($("#ddM0"),"t",{name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const g=BG.find(x=>x.id===DDF.v);return g&&ddTipo(g)===t.id?B(g):null}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
+  ddDimMap($("#ddM1"),"v",{name:r=>(BG.find(g=>g.id===r.v)||{label:r.v}).label,h:W=>Math.round(Math.min(400,Math.max(260,W*.5))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;const g=BG.find(x=>x.id===t.id);return g?B(g):null},np1)});
   ddDimMap($("#ddM2"),"s",{name:r=>(ico(r.s)?ico(r.s)+" ":"")+lab(r.s),h:W=>Math.round(Math.min(360,Math.max(240,W*.42)))});
   const cov=d=>{const t2=F.reduce((a,r)=>a+(r[d]?r.a:0),0);return tot>0&&t2<tot*.98?"Il "+Math.round((1-t2/tot)*100)+"% della spesa scelta non ha questo dato. Colore = voce del budget.":"Colore = voce del budget."};
   $("#ddS4").textContent=cov("m");$("#ddS5").textContent=cov("n");
@@ -980,7 +982,7 @@ function renderDD(){
   ddCharts(S,bud);
   ddBarTop()}
 // budget per periodo da usare nei colori di anni e periodi (null se la scelta non ha budget)
-function ddBudFor(){const b=ddBud();return b===null?0:b}
+function ddBudFor(){return ddBud()}
 function ddBarTop(){try{$("#ddBar").style.top=($(".top").offsetHeight||0)+"px"}catch(e){}}
 function ddCharts(S,bud){
   const P=DDP.slice(-12),SS=P.map(i=>S[DDP.indexOf(i)]),closed=P.map((p,k)=>p<CUR?SS[k]:null).filter(x=>x!==null),avg=ddAvg(closed);
