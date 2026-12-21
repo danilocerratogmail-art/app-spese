@@ -3230,6 +3230,8 @@
     {re:/ducati\s*carrara/i,label:"Via 20 Settembre 177/E/5 - Carrara (MS)",q:"Viale XX Settembre 177, Carrara, Toscana, Italia"},
     {re:/poltrone\s*e\s*sof/i,label:"Via Variante Aurelia, 47 – 19038 Sarzana (SP)",q:"Via Variante Aurelia 47, 19038 Sarzana, Italia"},
     // festa di Giulia del 14/06/2026 (Naboo Beach e autista): solo queste due spese
+    // v187: bar sotto casa (le spese Bar da 1,30 a 3,60 € senza esercente prendono «Arcobar» in fixMerchRules)
+    {re:/arcobar/i,label:"Via XXVII Aprile, 2/6, 54100 Massa MS",q:["Via XXVII Aprile 2, 54100 Massa, Italia","Via XXVII Aprile, Massa, Toscana, Italia","Via Ventisette Aprile, Massa, Italia"]},
     {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]}];
   function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
   let _geoBusy=false;
@@ -3250,7 +3252,9 @@
   const MERCH_RULES={telefoni:"Vodafone",affitto:"Cancogni",luce:"Fastweb",paghetta:"Giulia",coro:"Le Voci Del 48"},MERCH_SUB={claude:"Anthropic"};
   function merchRuleFor(sub){if(MERCH_SUB[sub])return MERCH_SUB[sub];const sb=SUBS.find(x=>x.key===sub);return sb&&MERCH_RULES[sb.macro]||null}
   function fixMerchRules(){let ch=false;const fx=(arr,isRec)=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=merchRuleFor(e.sub);if(m&&e.merchant!==m){arr[i]={...e,merchant:m};ch=true}});
-    fx(expenses);fx(recurrences,true);return ch}
+    fx(expenses);fx(recurrences,true);
+    // v187: caffè al bar da 1,30 a 3,60 € senza esercente = Arcobar (richiesta di Danilo); esclusi quelli con posizione fuori Massa (autostrada, Lucca, Sarzana…)
+    expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});return ch}
   function fixVarie(){let ch=false;expenses.forEach((e,i)=>{if(!e)return;const id=String(e.id);
     if(e.sub==="varie"&&VARIE_MAP[id]){expenses[i]={...e,sub:VARIE_MAP[id]};ch=true;}
     if(["1795023946120-fu91d"].includes(id)&&e.note==="Ombtello"){expenses[i]={...expenses[i],note:"Ombrello"};ch=true;}});return ch;}
@@ -3261,7 +3265,7 @@
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixAffittoLoc())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;

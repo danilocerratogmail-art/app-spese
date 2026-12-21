@@ -1,11 +1,11 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v185. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v187. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
-      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixAffittoLoc())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;const today=parseYMD(todayStr());
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
       recurrences.forEach(r=>{
         if(!r.active)return;
         const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -262,6 +262,8 @@ function calcolaWidget_(DATA) {
       {re:/ducati\s*carrara/i,label:"Via 20 Settembre 177/E/5 - Carrara (MS)",q:"Viale XX Settembre 177, Carrara, Toscana, Italia"},
       {re:/poltrone\s*e\s*sof/i,label:"Via Variante Aurelia, 47 – 19038 Sarzana (SP)",q:"Via Variante Aurelia 47, 19038 Sarzana, Italia"},
       // festa di Giulia del 14/06/2026 (Naboo Beach e autista): solo queste due spese
+      // v187: bar sotto casa (le spese Bar da 1,30 a 3,60 € senza esercente prendono «Arcobar» in fixMerchRules)
+      {re:/arcobar/i,label:"Via XXVII Aprile, 2/6, 54100 Massa MS",q:["Via XXVII Aprile 2, 54100 Massa, Italia","Via XXVII Aprile, Massa, Toscana, Italia","Via Ventisette Aprile, Massa, Italia"]},
       {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]}];
   function setTimeout(){}
   async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
@@ -274,7 +276,9 @@ function calcolaWidget_(DATA) {
       if(["1795023946120-fu91d"].includes(id)&&e.note==="Ombtello"){expenses[i]={...expenses[i],note:"Ombrello"};ch=true;}});return ch;}
   var VARIE_MAP={"1782064316068-57nhb":"scuola_lavoro","1782064402568-3fa2a":"scuola_lavoro","1791014682898-1zxsp":"scuola_lavoro","1791016582606-kmdyy":"scuola_lavoro","1791215189937-hhigu":"scuola_lavoro","1792163159307-o7zvh":"scuola_lavoro","1792406929263-sprd8":"scuola_lavoro","1792596626640-hp9ph":"scuola_lavoro","1792676656413-tpn4q":"scuola_lavoro","1796100580570-vckb5":"scuola_lavoro","1797005703783-vvgd1":"scuola_lavoro","1797070920785-s7mkz":"scuola_lavoro","1782470342482-45wxx":"animali","1782492503628-ooogk":"parcheggi","1786296727104-xww2b":"parcheggi","1788947194779-9ctsz":"parcheggi","1790407360265-sjlkv":"parcheggi","1790438833124-8tnau":"parcheggi","1782664310285-hl1fx":"casa_arredo","1783341024245-x2j5t":"casa_arredo","1783409217348-l94b1":"casa_arredo","1786706036136-7rd88":"casa_arredo","1786979521075-q9kod":"casa_arredo","1787815083905-kge7o":"casa_arredo","1789034739435-vybna":"casa_arredo","1789492049994-jhexj":"casa_arredo","1789750782694-4em6h":"casa_arredo","1789981381795-q5g1d":"casa_arredo","1789981627913-z0apl":"casa_arredo","1790080095239-bia3j":"casa_arredo","1791108785695-tzqzq":"casa_arredo","1793874303728-2c71j":"casa_arredo","1794654537645-lzz22":"casa_arredo","1794825956684-78f5p":"casa_arredo","1794836857173-trjwj":"casa_arredo","1795023946120-fu91d":"casa_arredo","1795430969487-kqey0":"casa_arredo","1795887378751-5sk46":"casa_arredo","1783502723584-lugql":"libri_giornali","1789921830636-a6my9":"libri_giornali","1792054228468-2efma":"libri_giornali","1792596610821-8as5q":"libri_giornali","1783930622604-oz8gb":"mostre","1783952761329-mzkjn":"regali","1784053792950-1f83t":"regali","1787674379065-xmw2i":"regali","1790419384814-8msgt":"regali","1784552984608-klyr1":"pratiche","1784553002792-bg0fw":"pratiche","1784650076573-x0yer":"pratiche","1789207192293-7xxrt":"pratiche","1789798282428-6bqbn":"pratiche","1794501227276-1mqgq":"pratiche","1789806892720-bvrsq":"teatro","r-1794283319888-7dal-2026-11-10":"software","1784133880802-uwz30":"cura_persona","1785160264752-1yaxp":"cura_persona","1780937970521-a4bor":"netlify","1780951820999-grkiu":"liceo_giulia","1784740048813-k7bek":"vacanze","1784991142007-nk44w":"vacanze","1786963840943-i2vqb":"alimentari"};
   function fixMerchRules(){let ch=false;const fx=(arr,isRec)=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=merchRuleFor(e.sub);if(m&&e.merchant!==m){arr[i]={...e,merchant:m};ch=true}});
-      fx(expenses);fx(recurrences,true);return ch}
+      fx(expenses);fx(recurrences,true);
+      // v187: caffè al bar da 1,30 a 3,60 € senza esercente = Arcobar (richiesta di Danilo); esclusi quelli con posizione fuori Massa (autostrada, Lucca, Sarzana…)
+      expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});return ch}
   function merchRuleFor(sub){if(MERCH_SUB[sub])return MERCH_SUB[sub];const sb=SUBS.find(x=>x.key===sub);return sb&&MERCH_RULES[sb.macro]||null}
   var MERCH_RULES={telefoni:"Vodafone",affitto:"Cancogni",luce:"Fastweb",paghetta:"Giulia",coro:"Le Voci Del 48"};
   var MERCH_SUB={claude:"Anthropic"};
