@@ -370,6 +370,13 @@
   #typeSeg button[data-t="out"].active{background:var(--accent);color:#fff;}
   #typeSeg button[data-t="in"].active{background:var(--green);color:#fff;}
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .msug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+  .msug:empty{display:none}
+  .msug .mt{font-size:12px;color:var(--ink-faint);font-weight:600;width:100%}
+  .msug button{border:1px solid #D9D3C4;background:#FFFDF8;color:#14130F;border-radius:18px;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .msug button small{font-weight:500;color:var(--ink-faint);margin-left:4px}
+  .msug button.on{background:#14130F;color:#F4F1EA;border-color:#14130F}.msug button.on small{color:#D9D3C4}
+  .msug button.nw{border-style:dashed;color:var(--green);border-color:var(--green)}
   .chip{border:1px solid var(--line);background:var(--paper);border-radius:20px;padding:9px 13px;font-size:13.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;transition:.12s;display:inline-flex;align-items:center;gap:6px;}
   .chip:hover{border-color:var(--ink-soft);}
   .chip.sel{color:#fff;border-color:transparent;}
@@ -1806,7 +1813,8 @@
   </div>
   <div class="row2">
     <div class="field"><label for="fDate">Data</label><input id="fDate" type="date"></div>
-    <div class="field"><label for="fMerchant">Esercente (facolt.)</label><input id="fMerchant" type="text" placeholder="es. Esselunga" autocomplete="off"><small id="fMerchHint" class="merch-hint hidden"></small></div>
+    <div class="field"><label for="fMerchant">Esercente (facolt.)</label><input id="fMerchant" type="text" placeholder="es. Esselunga" autocomplete="off" aria-describedby="fMerchSugT"><small id="fMerchHint" class="merch-hint hidden"></small></div>
+    <div id="fMerchSug" class="msug" role="group" aria-label="Esercenti suggeriti" style="grid-column:1/-1;margin-top:-4px"></div>
     <div class="field"><label for="fNote">Nota (facolt.)</label><input id="fNote" type="text" placeholder="es. spesa settimanale" autocomplete="off"></div>
   </div>
   <div class="field" id="recurWrap">
@@ -3382,6 +3390,23 @@
     const scan=pred=>{expenses.forEach(e=>{if(isIn(e)||e.recurrenceId)return;const k=normM(e.merchant)||normM(e.note);if(k&&pred(k)){cnt[e.sub]=(cnt[e.sub]||0)+1;tot++;}});};
     scan(k=>k===n);if(!tot)scan(k=>k.startsWith(n)||n.startsWith(k)&&k.length>=4);
     if(!tot)return null;const sub=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return ALL_CATS[sub]&&ALL_CATS[sub].macro!=="entrate"?{sub,n:cnt[sub],tot}:null;}
+  // v168: esercenti suggeriti mentre scrivi (dai movimenti passati), con la possibilità di inserirne uno nuovo
+  function merchantIndex(){const M=new Map();expenses.forEach(e=>{if(isIn(e)||!e.merchant)return;const k=normM(e.merchant);if(!k)return;let o=M.get(k);if(!o){o={k,name:e.merchant.trim(),n:0,last:"",subs:{}};M.set(k,o);}o.n++;o.subs[e.sub]=(o.subs[e.sub]||0)+1;if((e.date||"")>=o.last){o.last=e.date||"";o.name=e.merchant.trim();}});return [...M.values()];}
+  function renderMerchSug(){const box=$("fMerchSug");if(!box)return;
+    if(formType!=="out"){box.innerHTML="";return;}
+    const raw=$("fMerchant").value.trim(),t=normM(raw),L=merchantIndex();
+    const recent=o=>o.n+(o.last>=ymd(new Date(Date.now()-60*864e5))?3:0);
+    let list,title;
+    if(!t){const bySub=formSub?L.filter(o=>o.subs[formSub]).sort((a,b)=>(b.subs[formSub]-a.subs[formSub])||(recent(b)-recent(a))):[];
+      list=bySub.length?bySub:L.slice().sort((a,b)=>recent(b)-recent(a));title=bySub.length?"Di solito per questa categoria:":"I più usati:";}
+    else{list=L.filter(o=>o.k.includes(t)||t.split(" ").every(w=>o.k.includes(w))).sort((a,b)=>((b.k.startsWith(t)?1:0)-(a.k.startsWith(t)?1:0))||(recent(b)-recent(a)));title="Esercenti simili:";}
+    list=list.slice(0,6);const exact=t&&L.some(o=>o.k===t);
+    let h=(list.length||(t&&!exact))?'<span class="mt" id="fMerchSugT">'+(list.length?title:"Nessun esercente simile.")+'</span>':"";
+    h+=list.map(o=>'<button type="button" data-m="'+esc(o.name)+'" class="'+(o.k===t?"on":"")+'">'+(o.k===t?"✓ ":"")+esc(o.name)+'<small>'+o.n+'</small></button>').join("");
+    if(t&&!exact)h+='<button type="button" class="nw" data-new="1">+ Nuovo: «'+esc(raw)+'»</button>';
+    box.innerHTML=h;
+    box.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.new){box.innerHTML='<span class="mt">Nuovo esercente: «'+esc(raw)+'». Verrà ricordato da questa spesa in poi.</span>';$("fNote").focus();return;}
+      $("fMerchant").value=b.dataset.m;applyMerchantGuess();renderMerchSug();});}
   function applyMerchantGuess(){const h=$("fMerchHint");if(!h)return;
     if(formType!=="out"||editingId||editingRecId){h.classList.add("hidden");return;}
     const name=$("fMerchant").value.trim(),g=merchantGuess(name);
@@ -4271,6 +4296,7 @@
 
   // ---- cascata categorie ----
   function renderCatPicker(){
+    setTimeout(function(){try{if(!$("fMerchant").value.trim())renderMerchSug();}catch(e){}},0);
     const isInc=formType==="in";
     const mc=$("macroChips");
     $("catDivider").style.display=isInc?"none":"block";
@@ -4297,7 +4323,7 @@
     $("fAmount").value=exp?String(exp.amount).replace(".",","):"";
     $("fDate").value=exp?exp.date:todayStr();
     $("fNote").value=exp?(exp.note||""):"";
-    $("fMerchant").value=exp?(exp.merchant||""):"";
+    $("fMerchant").value=exp?(exp.merchant||""):"";setTimeout(renderMerchSug,0);
     const exRec=(exp&&exp.recurrenceId)?recurrences.find(x=>x.id===exp.recurrenceId):null;
     $("fRecur").value=exRec?exRec.freq:"once";
     $("recurHint").style.display=$("fRecur").value==="once"?"none":"block";
@@ -5260,7 +5286,7 @@
        else if(k==="more"){const t=document.querySelector('#tabBar [data-tab="str"]');if(t)t.click();const tb=$("tabBar");if(tb)tb.scrollIntoView({behavior:"smooth",block:"start"});}});
      $("freeHero").onclick=()=>nxOpen("bu");
      $("fAmount").addEventListener("input",updBudHint);
-     {let tm=null;$("fMerchant").addEventListener("input",()=>{clearTimeout(tm);tm=setTimeout(applyMerchantGuess,250);});$("fMerchant").addEventListener("change",applyMerchantGuess);}}
+     {let tm=null;$("fMerchant").addEventListener("input",()=>{renderMerchSug();clearTimeout(tm);tm=setTimeout(applyMerchantGuess,250);});$("fMerchant").addEventListener("change",applyMerchantGuess);$("fMerchant").addEventListener("focus",renderMerchSug);}}
     $("budgetSave").onclick=()=>{const v=parseAmount($("budgetInput").value);const k=monthKey(cursor.getFullYear(),cursor.getMonth());if(isFinite(v)&&v>0){budgetOverrides[k]=Math.round(v*100)/100;}else{delete budgetOverrides[k];}$("budgetEditor").classList.add("hidden");persist();};
     $("budgetReset").onclick=()=>{const k=monthKey(cursor.getFullYear(),cursor.getMonth());delete budgetOverrides[k];$("budgetEditor").classList.add("hidden");persist();};
     $("budgetInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("budgetSave").click();});
