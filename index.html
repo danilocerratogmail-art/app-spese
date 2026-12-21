@@ -5287,7 +5287,7 @@
     // v128: nuova grafica di Cruscotto e Budget (nuovo.html in un riquadro)
     function nxOpen(tab){try{bvFlush();}catch(e){}try{bvMigrate();}catch(e){}if(!bvSince()){budgetPlan=Object.assign({},budgetPlan,{__since:todayStr()});bvSave();}
       const d=$("nx"),f=$("nxF");try{d.classList.toggle("sera",localStorage.getItem("nx-theme")==="sera");}catch(e){}
-      f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"?"bu":"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
+      f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
     function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,

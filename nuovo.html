@@ -322,6 +322,24 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .accrow .yt{font-size:12px;color:var(--mute);font-weight:700;margin-top:5px}
 .foot{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px;line-height:1.6}
 .view{display:none}.view.on{display:block;animation:fade .3s}
+/* ---------- Data Discovery (v164) ---------- */
+.tm{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--soft2)}
+.tm button{position:absolute;box-sizing:border-box;border:1.5px solid var(--card);padding:6px 8px;text-align:left;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:1px;line-height:1.15;font-size:12.5px;transition:filter .15s}
+.tm button:hover{filter:brightness(1.06)}.tm button:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+.tm button.sel{box-shadow:inset 0 0 0 3px #14130F,inset 0 0 0 5px #fff}
+.tm b{font-weight:800}.tm span{font-weight:500;font-variant-numeric:tabular-nums}
+.ddleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--mute);margin-top:10px;align-items:center}
+.ddleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.ddk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.ddk div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.ddk small{display:block;font-size:12.5px;color:var(--ink2);font-weight:600}.ddk b{display:block;font-size:22px;margin:2px 0}.ddk em{font-style:normal;font-size:12px;color:var(--mute)}
+.ddb{display:flex;align-items:flex-end;gap:6px;height:120px;border-bottom:1px solid var(--line);position:relative;margin-top:12px}
+.ddb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;font-size:11px;color:var(--mute)}
+.ddb div i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:2px}
+.ddb .ref{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);height:0}
+.ddl{display:flex;gap:6px;font-size:11px;color:var(--mute);margin-top:4px}.ddl span{flex:1;text-align:center}
+@media(max-width:760px){.ddk{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk b{font-size:19px}}
+
 .rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,1,.3,1)}.rv.in{opacity:1;transform:none}
 /* ---------- responsive ---------- */
 @media(max-width:1000px){.c7,.c5,.c6,.c8,.c4{grid-column:span 12}.hero{grid-template-columns:1fr 1fr}.hero>div:last-child{grid-column:span 2;border-left:0;border-top:1px solid var(--line)}.tgrid{grid-template-columns:1fr}.bhero{grid-template-columns:1fr}.dring{margin:0 auto}}
@@ -353,13 +371,13 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <div class="top">
   <div class="in">
     <div class="brand">Spese<b>.</b></div>
-    <div class="tabs"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button></div>
+    <div class="tabs"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button></div>
     <div class="cd" id="cd"></div>
     <button class="ib" id="theme" title="Giorno / sera" aria-label="Cambia tema">🌙</button><button class="ib" id="nxClose" title="Chiudi" aria-label="Chiudi">✕</button>
   </div>
   <nav class="jump" id="jump"></nav>
 </div>
-<div class="bottom"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button></div>
+<div class="bottom"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Scopri</button></div>
 
 <div class="wrap">
 <!-- ===================================== CRUSCOTTO ===================================== -->
@@ -489,6 +507,29 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     </section>
   </div>
   <div style="text-align:center;margin-top:20px"><button class="btn" id="reset">Ripristina i budget del piano</button></div>
+</main>
+<!-- ===================================== DATA DISCOVERY (v164) ===================================== -->
+<main class="view" id="dd">
+  <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p id="ddP"></p></div></div>
+  <div class="grid">
+    <section class="card c12 sec rv" id="s-dd1" data-name="Voci">
+      <h2>1 · Voci del budget</h2><div class="sub">Grandezza = media per periodo. Colore = media rispetto al budget. Tocca una voce.</div>
+      <div class="tm" id="ddM1" style="margin-top:14px"></div>
+      <div class="ddleg"><span><i style="background:#1F7A4D"></i>sotto</span><span><i style="background:#9CC3A9"></i>poco sotto</span><span><i style="background:#D9D2C3"></i>in linea</span><span><i style="background:#EBA897"></i>oltre</span><span><i style="background:#D0634B"></i>molto oltre</span><span><i style="background:#8E2A1A"></i>×3 e più o senza budget</span></div>
+    </section>
+    <section class="card c12 sec rv" id="s-dd2" data-name="Sottovoci">
+      <h2 id="ddT2"></h2><div class="sub">Grandezza = media per periodo. Colore = ultimo periodo chiuso rispetto alla sua media. Tocca una sottovoce.</div>
+      <div class="tm" id="ddM2" style="margin-top:14px"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-dd3" data-name="Parametri">
+      <div class="k" id="ddK" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)"></div>
+      <h2 id="ddN" style="margin-top:2px"></h2>
+      <div class="ddk" id="ddKp"></div>
+      <div class="sub" style="margin-top:16px">Periodo per periodo</div>
+      <div class="ddb" id="ddB"></div><div class="ddl" id="ddL"></div>
+      <div class="sub" id="ddR"></div>
+    </section>
+  </div>
 </main>
 <p class="foot">a cura del prof. Danilo Cerrato — Laboratorio Odontotecnico</p>
 </div>
@@ -828,8 +869,52 @@ $("#gCancel").onclick=()=>$("#gEdit").classList.remove("on");
 $("#gSave").onclick=()=>{const v=parseFloat($("#gIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){giac=v;try{P.__nxSetGiac(v)}catch(e){}$("#gEdit").classList.remove("on");drawLead();drawHero(true);drawGiac();toast("Giacenza salvata: "+E(v))}};
 $("#gIn").onkeydown=e=>{if(e.key==="Enter")$("#gSave").click()};
 /* ================= NAVIGAZIONE ================= */
+// ===================== DATA DISCOVERY (v164) =====================
+// mappe ad albero: voci del budget e sottovoci della voce scelta; parametri dell'ultimo riquadro toccato
+let DDV=null,DDS=null;
+const ddCL=()=>PERIODS.filter(i=>i<CUR);
+function ddSeries(fn){const S=new Array(PERIODS.length).fill(0);EX.forEach(e=>{if(isIn(e)||e.date>TODAY)return;const i=PERIODS.indexOf(cyc(e.date));if(i>=0&&fn(e))S[i]+=e.amount});return S}
+function ddStats(S){const n=ddCL().length,c=S.slice(0,n),m=n?c.reduce((a,x)=>a+x,0)/n:0,h=Math.floor(n/2);
+  const av=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,a=av(c.slice(0,h)),b=av(c.slice(n-h));
+  return{m,last:n?c[n-1]:0,cur:S[S.length-1],tr:h<1?null:(a>0?(b-a)/a:(b>0?1:0))}}
+function ddCol(r){if(!isFinite(r))return["#8E2A1A","#fff"];if(r<=.8)return["#1F7A4D","#fff"];if(r<=.95)return["#9CC3A9","#14130F"];if(r<=1.05)return["#D9D2C3","#14130F"];if(r<=1.5)return["#EBA897","#14130F"];if(r<=3)return["#D0634B","#14130F"];return["#8E2A1A","#fff"]}
+function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.val,0)||1,k=W*H/tot,L=items.map(i=>Object.assign({},i,{a:i.val*k})),out=[];let x=0,y=0,w=W,h=H,row=[];
+  const worst=(r,sd)=>{const s=r.reduce((t,i)=>t+i.a,0);let mx=0;r.forEach(i=>{const q=Math.max(sd*sd*i.a/(s*s),s*s/(sd*sd*i.a));if(q>mx)mx=q});return mx};
+  const lay=r=>{const s=r.reduce((t,i)=>t+i.a,0);if(w>=h){const cw=s/h;let yy=y;r.forEach(i=>{const ih=i.a/cw;out.push(Object.assign(i,{x,y:yy,w:cw,h:ih}));yy+=ih});x+=cw;w-=cw}else{const rh=s/w;let xx=x;r.forEach(i=>{const iw=i.a/rh;out.push(Object.assign(i,{x:xx,y,w:iw,h:rh}));xx+=iw});y+=rh;h-=rh}};
+  L.forEach(it=>{const sd=Math.min(w,h);if(!row.length||worst(row.concat([it]),sd)<=worst(row,sd))row.push(it);else{lay(row);row=[it]}});if(row.length)lay(row);return out}
+function ddMap(el,items,H,sel,pick){el.style.height=H+"px";const W=el.clientWidth||340;const L=ddSquarify(items.filter(i=>i.val>0).sort((a,b)=>b.val-a.val),W,H);
+  if(!L.length){el.innerHTML='<p class="sub" style="padding:18px">Nessuna spesa nei periodi chiusi.</p>';return}
+  el.innerHTML=L.map(t=>{const[bg,fg]=ddCol(t.r),nm=t.w>=52&&t.h>=24,vl=t.w>=52&&t.h>=42;
+    return '<button data-k="'+esc(t.id)+'" class="'+(t.id===sel?"sel":"")+'" style="left:'+t.x.toFixed(1)+'px;top:'+t.y.toFixed(1)+'px;width:'+t.w.toFixed(1)+'px;height:'+t.h.toFixed(1)+'px;background:'+bg+';color:'+fg+'" aria-label="'+esc(t.n)+', media '+E(t.val)+'">'+(nm?'<b>'+esc(t.n)+'</b>':'')+(vl?'<span>'+E(t.val)+'</span>':'')+'</button>'}).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>pick(b.dataset.k))}
+function renderDD(){const CL=ddCL(),n=CL.length;
+  $("#ddP").textContent=n?("Medie su "+n+(n===1?" periodo chiuso":" periodi chiusi")+" ("+cb(CL[0]).s.getDate()+" "+MM[cb(CL[0]).s.getMonth()]+" – "+fd(cb(CL[n-1]).last)+"), più il periodo in corso fino a oggi. Le cifre seguono ogni spesa registrata."):"Serve almeno un periodo chiuso per le medie.";
+  const V=BG.map(g=>{const S=ddSeries(e=>grpOf(e.sub).id===g.id),st=ddStats(S);return{g,S,st,id:g.id,n:g.label,val:st.m,r:B(g)>0?st.m/B(g):(st.m>0?Infinity:1)}});
+  if(!DDV||!V.some(v=>v.id===DDV&&v.val>0)){const top=V.filter(v=>v.val>0).sort((a,b)=>b.val-a.val)[0];DDV=top?top.id:BG[0].id;DDS=null}
+  const W1=$("#ddM1").clientWidth||340,H1=Math.round(Math.min(460,Math.max(300,W1*.62)));
+  ddMap($("#ddM1"),V,H1,DDS?null:DDV,k=>{DDV=k;DDS=null;renderDD()});
+  const v=V.find(x=>x.id===DDV);const subs=[...new Set(EX.filter(e=>!isIn(e)&&grpOf(e.sub).id===DDV).map(e=>e.sub))];
+  const SV=subs.map(k=>{const S=ddSeries(e=>e.sub===k),st=ddStats(S);return{k,S,st,id:k,n:(ico(k)?ico(k)+" ":"")+lab(k),val:st.m,r:st.m>0?st.last/st.m:1}});
+  $("#ddT2").textContent="2 · Sottovoci di "+v.n;
+  const W2=$("#ddM2").clientWidth||340;ddMap($("#ddM2"),SV,Math.round(Math.min(320,Math.max(200,W2*.4))),DDS,k=>{DDS=k;renderDD();const p=$("#s-dd3");if(p&&p.getBoundingClientRect().top>innerHeight*.7)p.scrollIntoView({behavior:"smooth",block:"start"})});
+  const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",trT=t=>t===null?"—":(Math.abs(t)<.1?"→ stabile":(t>0?"↑ in salita":"↓ in discesa")),trC=t=>t===null||Math.abs(t)<.1?"var(--ink)":(t>0?"var(--bad)":"var(--ok)");
+  const sgn=x=>(x>0?"+":"")+E(x),lastL=n?perLab(CL[n-1]):"—",curL=fd(cb(CUR).s)+" – "+fd(TODAY),half=Math.floor(n/2);
+  let K,S,ref,note;const b=B(v.g),st=v.st;
+  if(!DDS||!SV.find(x=>x.id===DDS)){DDS=null;const sc=st.m-b;$("#ddK").textContent="Voce · "+(v.g.fixed?"fissa":(v.g.acc?"da accantonare":"libera"));$("#ddN").textContent=v.n;S=v.S;ref=b;
+    note="Linea tratteggiata: budget mensile. Ultima barra (chiara): periodo in corso fino a oggi.";
+    K=[["Media per periodo",E(st.m),"ultimi "+n+" periodi chiusi"],["Periodo in corso",E(st.cur),curL,st.cur>b&&b>0?"var(--bad)":""],["Budget mensile",E(b),v.g.acc?"quota da accantonare":"dal piano"],
+       ["Scostamento",sgn(sc),b>0?pct(sc/b)+" sul budget":"nessun budget",sc>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(st.tr),st.tr===null?"servono 2 periodi":pct(st.tr)+" ultimi "+half+" vs primi "+half,trC(st.tr)],["Ultimo periodo chiuso",E(st.last),lastL]]}
+  else{const x=SV.find(y=>y.id===DDS),xs=x.st,q=st.m>0?xs.m/st.m:0,dv=xs.last-xs.m;$("#ddK").textContent="Sottovoce di "+v.n;$("#ddN").textContent=x.n;S=x.S;ref=xs.m;
+    note="Linea tratteggiata: media della sottovoce. Ultima barra (chiara): periodo in corso fino a oggi.";
+    K=[["Media per periodo",E(xs.m),"ultimi "+n+" periodi chiusi"],["Periodo in corso",E(xs.cur),curL,xs.cur>xs.m?"var(--bad)":""],["Quota sulla voce",Math.round(q*100)+"%","della media di "+v.n],
+       ["Scostamento",sgn(dv),"ultimo periodo vs media",dv>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(xs.tr),xs.tr===null?"servono 2 periodi":pct(xs.tr)+" ultimi "+half+" vs primi "+half,trC(xs.tr)],["Budget della voce",E(b),"le sottovoci non hanno budget","var(--mute)"]]}
+  $("#ddKp").innerHTML=K.map(k=>'<div><small>'+k[0]+'</small><b class="n"'+(k[3]?' style="color:'+k[3]+'"':'')+'>'+k[1]+'</b><em>'+k[2]+'</em></div>').join("");
+  const mx=Math.max(...S,ref,1),fk=x=>x>=1000?(Math.round(x/100)/10).toLocaleString("it-IT")+"k":String(Math.round(x));
+  $("#ddB").innerHTML=S.map((x,i)=>'<div><span>'+fk(x)+'</span><i style="height:'+Math.max(1,Math.round(x/mx*80))+'%;background:'+(PERIODS[i]===CUR?"var(--soft2)":(ref>0&&x>ref?"#D0634B":"var(--ink)"))+'"></i></div>').join("")+(ref>0?'<span class="ref" style="bottom:'+Math.round(ref/mx*80)+'%"></span>':'');
+  $("#ddL").innerHTML=PERIODS.map(i=>'<span>'+(i===CUR?"ora":MM[cb(i).s.getMonth()])+'</span>').join("");$("#ddR").textContent=note}
+let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
-function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else{drawHero(true)}reveal()}
+function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else{drawHero(true)}reveal()}
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 function buildJump(){const secs=$$("#"+VIEW+" .sec");$("#jump").innerHTML=secs.map(s=>'<a href="#'+s.id+'">'+s.dataset.name+'</a>').join("")}
 addEventListener("scroll",()=>{const secs=$$("#"+VIEW+" .sec");let cur=null;secs.forEach(s=>{if(s.getBoundingClientRect().top<200)cur=s.id});$$("#jump a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))},{passive:true});
@@ -839,14 +924,14 @@ $("#tMore").onclick=()=>{tAll=!tAll;drawTrends()};
 $("#theme").onclick=()=>{document.body.classList.toggle("sera");$("#theme").textContent=document.body.classList.contains("sera")?"☀️":"🌙";redraw()};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -60px 0px"});
 function reveal(){$$(".rv:not(.in)").forEach(el=>io.observe(el))}
-function redraw(){drawHero();drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();if(VIEW==="bu")renderBudget()}
+function redraw(){drawHero();drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
 calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();calcB();buildJump();reveal();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
 $("#theme").addEventListener("click",()=>{const t=document.body.classList.contains("sera")?"sera":"giorno";try{localStorage.setItem("nx-theme",t)}catch(e){}try{P.__nxTheme(t)}catch(e){}});
 $("#nxClose").onclick=()=>{try{P.__nxClose()}catch(e){}};
 document.addEventListener("click",e=>{const r=e.target.closest("[data-e]");if(r){try{P.__nxOpen(r.dataset.e)}catch(x){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mod").classList.contains("on")){try{P.__nxClose()}catch(x){}}},true);
-if(location.hash==="#bu"||location.hash==="#budget")go("bu");
+if(location.hash==="#bu"||location.hash==="#budget")go("bu");else if(location.hash==="#dd")go("dd");
 </script>
 </body>
 </html>
