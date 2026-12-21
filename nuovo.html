@@ -948,14 +948,15 @@ function ddBud(){if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)retu
 const ddShort=v=>{const a=Math.abs(v);return "€"+NB+(a>=10000?Math.round(a/1000)+"k":(a>=1000?(Math.round(a/100)/10).toLocaleString("it-IT")+"k":Math.round(a)))};
 // v184: i riquadri si spostano con un'animazione; quelli piccoli mostrano solo la cifra; «Aggiungi altri» per scegliere più valori nella stessa tabella
 function ddDimMap(el,dim,opt){
-  const adding=!!(ddAdd[dim]&&DDF[dim]),full=new Map(),poss=new Map();
+  const adding=!!((ddAdd[dim]||opt.multi)&&DDF[dim]),full=new Map(),poss=new Map();
   DDR.forEach(r=>{const k=r[dim];if(k===""||k===undefined)return;let o=full.get(k);if(!o){o={id:k,n:opt.name(r),size:0,g:{}};full.set(k,o)}if(ddPass(r,adding?dim:null)){poss.set(k,(poss.get(k)||0)+r.a);o.g[r.v]=(o.g[r.v]||0)+r.a}});
   let L=[...full.values()].filter(o=>(poss.get(o.id)||0)>0.004).map(o=>Object.assign(o,{size:poss.get(o.id)})).sort((a,b)=>opt.keep?opt.keep(a,b):b.size-a.size);
   if(opt.max&&L.length>opt.max){const keep=L.filter((o,i)=>i<opt.max||(DDF[dim]&&DDF[dim].includes(String(o.id)))),rest=L.filter(o=>!keep.includes(o));L=keep;if(rest.length){const pv=rest.reduce((a,o)=>a+(poss.get(o.id)||0),0);L.push({id:"__altri",n:"Altri "+rest.length,size:rest.reduce((a,o)=>a+o.size,0),g:{},altri:true,pv})}}
   let ab=document.getElementById(el.id+"A");if(!ab){ab=document.createElement("div");ab.id=el.id+"A";ab.className="ddadd";el.after(ab)}
   const nSel=DDF[dim]?DDF[dim].length:0;
   ab.innerHTML=nSel?'<button class="'+(adding?"on":"")+'" aria-pressed="'+adding+'">'+(adding?"✓ Fatto":"＋ Aggiungi altri")+'</button><span>'+(adding?"Tocca i riquadri a righe per aggiungerli, quelli con ✓ per toglierli.":(nSel>1?nSel+" scelti in questa tabella":"Puoi sceglierne più di uno"))+'</span>':"";
-  ab.style.display=nSel?"":"none";if(nSel)ab.querySelector("button").onclick=()=>{ddAdd[dim]=!adding;renderDD()};
+  if(opt.multi)ab.innerHTML=nSel?'<span>Tocca gli altri riquadri per aggiungerli alla scelta, quelli con ✓ per toglierli.</span>':"";
+  ab.style.display=nSel?"":"none";if(nSel&&!opt.multi)ab.querySelector("button").onclick=()=>{ddAdd[dim]=!adding;renderDD()};
   const H=opt.h(el.clientWidth||340),W=el.clientWidth||340;
   if(!L.length){el.style.height="auto";el.innerHTML='<p class="sub" style="padding:18px">'+(Object.keys(DDF).length?"Niente per questa scelta.":(el.dataset.empty||"Nessun dato."))+'</p>';return}
   el.style.height=H+"px";const pe=el.querySelector("p.sub");if(pe)pe.remove();
@@ -1017,7 +1018,7 @@ function renderDD(){
   const np1=()=>ddNP();
   ddDimMap($("#ddMY"),"y",{name:r=>String(r.y),h:W=>140,keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("y"),t=>DDP.filter(i=>ddYear(i)===t.id&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0))});
   ddDimMap($("#ddMP"),"p",{name:r=>perLab(r.p)+(r.p===CUR?" · in corso":""),h:W=>Math.round(Math.min(200,Math.max(140,W*.3))),keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("p"),t=>t.id===CUR?TFRAC:1)});
-  ddDimMap($("#ddM0"),"t",{name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddTipo(g)===t.id);return G.length?G.reduce((a,g)=>a+B(g),0):null}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
+  ddDimMap($("#ddM0"),"t",{multi:true,name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddTipo(g)===t.id);return G.length?G.reduce((a,g)=>a+B(g),0):null}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
   ddDimMap($("#ddM1"),"v",{name:r=>(BG.find(g=>g.id===r.v)||{label:r.v}).label,h:W=>Math.round(Math.min(400,Math.max(260,W*.5))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;const g=BG.find(x=>x.id===t.id);return g?B(g):null},np1)});
   ddDimMap($("#ddM2"),"s",{name:r=>(ico(r.s)?ico(r.s)+" ":"")+lab(r.s),h:W=>Math.round(Math.min(360,Math.max(240,W*.42)))});
   const cov=d=>{const t2=F.reduce((a,r)=>a+(r[d]?r.a:0),0);return tot>0&&t2<tot*.98?"Il "+Math.round((1-t2/tot)*100)+"% della spesa scelta non ha questo dato. Colore = voce del budget.":"Colore = voce del budget."};
