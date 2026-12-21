@@ -338,7 +338,13 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddb div i{display:block;width:100%;border-radius:4px 4px 0 0;min-height:2px}
 .ddb .ref{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);height:0}
 .ddl{display:flex;gap:6px;font-size:11px;color:var(--mute);margin-top:4px}.ddl span{flex:1;text-align:center}
-.ddreset{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:6px}
+.ddbar{position:sticky;z-index:25;display:flex;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.ddsel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute);min-width:0}
+.ddsel button{border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddsel button small{font-weight:600;opacity:.7;margin-right:2px}
+.ddreset{flex:none;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
+.ddreset:disabled{opacity:.4;cursor:default}
+.tm button.off{border-color:var(--card)}.tm button.off:hover{filter:none}
 @media(max-width:760px){.ddk{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk b{font-size:19px}}
 
 .rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,1,.3,1)}.rv.in{opacity:1;transform:none}
@@ -509,59 +515,39 @@ details.pp[open] summary span:first-child:before{content:"−  "}
   </div>
   <div style="text-align:center;margin-top:20px"><button class="btn" id="reset">Ripristina i budget del piano</button></div>
 </main>
-<!-- ===================================== DATA DISCOVERY (v166) ===================================== -->
+<!-- ===================================== DATA DISCOVERY (v169) ===================================== -->
 <main class="view" id="dd">
-  <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p id="ddP"></p></div></div>
+  <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p>Tocca un riquadro qualsiasi: tutte le tabelle, la cifra complessiva e i grafici si riferiscono a quella scelta. Quello che non c'entra va in ombra. Tocca di nuovo per togliere la scelta.</p></div></div>
+  <div class="ddbar" id="ddBar"><div class="ddsel" id="ddSel"></div><button class="ddreset" id="ddReset">↺ Reset</button></div>
   <div class="grid">
-    <section class="card c5 sec rv" id="s-ddy" data-name="Anni">
-      <h2>Anni</h2><div class="sub">Grandezza = spesa dell'anno. Colore = spesa rispetto al budget dei suoi periodi.</div>
-      <div class="tm" id="ddMY" style="margin-top:14px"></div>
-    </section>
-    <section class="card c7 sec rv" id="s-ddp" data-name="Periodi">
-      <h2 id="ddTP"></h2><div class="sub">Tocca un periodo per vedere tutto su quel periodo. <button class="ddreset" id="ddAll">Torna alle medie</button></div>
-      <div class="tm" id="ddMP" style="margin-top:14px"></div>
-    </section>
-    <section class="card c12 sec rv" id="s-dd0" data-name="Gruppi">
-      <h2>1 · Spese fisse, da accantonare e voci libere</h2><div class="sub" id="ddS0"></div>
-      <div class="tm" id="ddM0" style="margin-top:14px"></div>
-      <div class="ddleg"><span><i style="background:#1F7A4D"></i>sotto</span><span><i style="background:#9CC3A9"></i>poco sotto</span><span><i style="background:#D9D2C3"></i>in linea</span><span><i style="background:#EBA897"></i>oltre</span><span><i style="background:#D0634B"></i>molto oltre</span><span><i style="background:#8E2A1A"></i>×3 e più o senza budget</span></div>
-    </section>
-    <section class="card c12 sec rv" id="s-dd1" data-name="Voci">
-      <h2 id="ddT1"></h2><div class="sub" id="ddS1"></div>
-      <div class="tm" id="ddM1" style="margin-top:14px"></div>
-    </section>
-    <section class="card c12 sec rv" id="s-dd2" data-name="Sottovoci">
-      <h2 id="ddT2"></h2><div class="sub" id="ddS2"></div>
-      <div class="tm" id="ddM2" style="margin-top:14px"></div>
-    </section>
-    <section class="card c6 sec rv" id="s-dd4" data-name="Esercenti">
-      <h2 id="ddT4"></h2><div class="sub" id="ddS4"></div>
-      <div class="tm" id="ddM4" data-empty="Nessun esercente registrato in questa scelta." style="margin-top:14px"></div>
-    </section>
-    <section class="card c6 sec rv" id="s-dd5" data-name="Note">
-      <h2 id="ddT5"></h2><div class="sub" id="ddS5"></div>
-      <div class="tm" id="ddM5" data-empty="Nessuna nota registrata in questa scelta." style="margin-top:14px"></div>
-    </section>
-    <section class="card c12 sec rv" id="s-dd3" data-name="Parametri">
-      <div class="k" id="ddK" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)"></div>
-      <h2 id="ddN" style="margin-top:2px"></h2>
+    <section class="card c12 sec rv" id="s-ddt" data-name="Totale">
+      <div class="k" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Cifra complessiva della selezione</div>
+      <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:4px"><b class="n serif" id="ddTot" style="font-size:clamp(40px,6vw,60px);font-weight:700;letter-spacing:-.02em"></b><span id="ddTotS" style="color:var(--ink2);font-size:15px"></span></div>
       <div class="ddk" id="ddKp"></div>
     </section>
+    <section class="card c4 sec rv" id="s-ddy" data-name="Anni"><h2>Anni</h2><div class="tm" id="ddMY" style="margin-top:14px"></div></section>
+    <section class="card c8 sec rv" id="s-ddp" data-name="Periodi"><h2>Periodi</h2><div class="tm" id="ddMP" style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-dd0" data-name="Gruppi"><h2>Spese fisse, da accantonare e voci libere</h2><div class="tm" id="ddM0" style="margin-top:14px"></div>
+      <div class="ddleg"><span><i style="background:#1F7A4D"></i>sotto il budget</span><span><i style="background:#9CC3A9"></i>poco sotto</span><span><i style="background:#D9D2C3"></i>in linea</span><span><i style="background:#EBA897"></i>oltre</span><span><i style="background:#D0634B"></i>molto oltre</span><span><i style="background:#8E2A1A"></i>×3 e più</span><span><i style="background:#ECE7DA;border:1px solid #CFC8B8"></i>in ombra: esclusi dalla scelta</span></div></section>
+    <section class="card c12 sec rv" id="s-dd1" data-name="Voci"><h2>Voci del budget</h2><div class="tm" id="ddM1" style="margin-top:14px"></div></section>
+    <section class="card c12 sec rv" id="s-dd2" data-name="Sottovoci"><h2>Sottovoci</h2><div class="sub">Colore = voce del budget.</div><div class="tm" id="ddM2" style="margin-top:14px"></div></section>
+    <section class="card c6 sec rv" id="s-dd4" data-name="Esercenti"><h2>Esercenti</h2><div class="sub" id="ddS4"></div><div class="tm" id="ddM4" data-empty="Nessun esercente registrato." style="margin-top:14px"></div></section>
+    <section class="card c6 sec rv" id="s-dd5" data-name="Note"><h2>Note</h2><div class="sub" id="ddS5"></div><div class="tm" id="ddM5" data-empty="Nessuna nota registrata." style="margin-top:14px"></div></section>
     <section class="card c6 sec rv" id="s-ddc1" data-name="Budget e spesa">
       <h2>Budget del periodo e spesa effettiva</h2><div class="sub" id="ddC1s"></div>
-      <div class="ddleg" style="margin-top:12px"><span><i style="background:var(--soft2);border:1px solid var(--mute)"></i>budget</span><span><i style="background:var(--ink)"></i>spesa dentro il budget</span><span><i style="background:#D0634B"></i>spesa oltre il budget</span></div>
+      <div class="ddleg" style="margin-top:12px"><span><i style="background:var(--soft2);border:1px solid var(--mute)"></i><span id="ddC1r">budget</span></span><span><i style="background:var(--ink)"></i>spesa dentro</span><span><i style="background:#D0634B"></i>spesa oltre</span></div>
       <svg id="ddC1" style="width:100%;height:240px;margin-top:8px" role="img" aria-label="Budget e spesa per periodo"></svg>
     </section>
     <section class="card c6 sec rv" id="s-ddc2" data-name="Scostamenti">
-      <h2>Scostamento dal budget, periodo per periodo</h2><div class="sub" id="ddC2s"></div>
-      <svg id="ddC2" style="width:100%;height:240px;margin-top:20px" role="img" aria-label="Scostamento dal budget per periodo"></svg>
+      <h2>Scostamento, periodo per periodo</h2><div class="sub" id="ddC2s"></div>
+      <svg id="ddC2" style="width:100%;height:240px;margin-top:20px" role="img" aria-label="Scostamento per periodo"></svg>
     </section>
     <section class="card c6 sec rv" id="s-ddc3" data-name="Giorno per giorno">
       <h2 id="ddC3t"></h2><div class="sub" id="ddC3s"></div>
       <svg id="ddC3" style="width:100%;height:240px;margin-top:8px" role="img" aria-label="Spesa cumulata giorno per giorno"></svg>
     </section>
     <section class="card c6 sec rv" id="s-ddc4" data-name="Classifica">
-      <h2 id="ddC4t"></h2><div class="sub" id="ddC4s"></div>
+      <h2>Dove sfori e dove risparmi</h2><div class="sub" id="ddC4s"></div>
       <div id="ddC4" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
     </section>
   </div>
@@ -904,149 +890,136 @@ $("#gCancel").onclick=()=>$("#gEdit").classList.remove("on");
 $("#gSave").onclick=()=>{const v=parseFloat($("#gIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){giac=v;try{P.__nxSetGiac(v)}catch(e){}$("#gEdit").classList.remove("on");drawLead();drawHero(true);drawGiac();toast("Giacenza salvata: "+E(v))}};
 $("#gIn").onkeydown=e=>{if(e.key==="Enter")$("#gSave").click()};
 /* ================= NAVIGAZIONE ================= */
-// ===================== DATA DISCOVERY (v166) =====================
-// Anni → Periodi → Gruppi → Voci → Sottovoci; i parametri e i grafici seguono l'ultimo riquadro toccato.
+// ===================== DATA DISCOVERY (v169): selezione associativa =====================
+// Ogni tocco aggiunge (o toglie) un filtro su una dimensione; tutte le mappe, la cifra complessiva e i grafici seguono i filtri.
+// Nelle mappe: riquadro scelto = bordo scuro; possibili = colori; esclusi = in ombra. La grandezza dei riquadri resta quella di tutti i dati, così la mappa non salta.
 const ddTipo=g=>g.fixed?"fisse":(g.acc?"accantonare":"libere"),DDTN={fisse:"Spese fisse",accantonare:"Da accantonare",libere:"Voci libere"};
 const DDP=[];for(let i=FIRST_P;i<=CUR;i++)DDP.push(i);
 const ddYear=i=>cb(i).s.getFullYear();
-let DDY=ddYear(CUR),DDPer=null,DDT="libere",DDV=null,DDS=null,DDL="v",DDB="v",DDM=null,DDN=null;
 const ddKey=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
-function ddGroup(fn,kf){const M=new Map();EX.forEach(e=>{if(isIn(e)||e.date>TODAY||!fn(e))return;const i=DDP.indexOf(cyc(e.date));if(i<0)return;const raw=kf(e),k=ddKey(raw);if(!k)return;let o=M.get(k);if(!o){o={id:k,n:String(raw).trim(),S:new Array(DDP.length).fill(0),c:new Array(DDP.length).fill(0),g:{}};M.set(k,o)}o.S[i]+=e.amount;o.c[i]++;const gi=grpOf(e.sub).id;o.g[gi]=(o.g[gi]||0)+e.amount});
-  return[...M.values()].map(o=>{const gi=Object.keys(o.g).sort((a,b)=>o.g[b]-o.g[a])[0],g=BG.find(x=>x.id===gi);o.bg=g?g.col:"#8C8170";o.gn=g?g.label:"";return o})}
-function ddSeries(fn){const S=new Array(DDP.length).fill(0);EX.forEach(e=>{if(isIn(e)||e.date>TODAY)return;const i=DDP.indexOf(cyc(e.date));if(i>=0&&fn(e))S[i]+=e.amount});return S}
+const DDDIM={y:"Anno",p:"Periodo",t:"Gruppo",v:"Voce",s:"Sottovoce",m:"Esercente",n:"Nota"};
+let DDF={};
+// righe: una per spesa in uscita fino a oggi, nei periodi dal primo stipendio
+const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim()}});
+const ddPass=(r,skip)=>{for(const d in DDF){if(d===skip)continue;if(String(r[d])!==String(DDF[d]))return false}return true};
 const ddAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
-function ddTrend(S){const c=DDP.map((p,i)=>p<CUR?S[i]:null).filter(x=>x!==null),n=c.length,h=Math.floor(n/2);if(h<1)return null;const a=ddAvg(c.slice(0,h)),b=ddAvg(c.slice(n-h));return a>0?(b-a)/a:(b>0?1:0)}
 function ddInk(h){const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.25?"#14130F":"#fff"}
 function ddCol(r){if(!isFinite(r))return["#8E2A1A","#fff"];if(r<=.8)return["#1F7A4D","#fff"];if(r<=.95)return["#9CC3A9","#14130F"];if(r<=1.05)return["#D9D2C3","#14130F"];if(r<=1.5)return["#EBA897","#14130F"];if(r<=3)return["#D0634B","#14130F"];return["#8E2A1A","#fff"]}
-function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.val,0)||1,k=W*H/tot,L=items.map(i=>Object.assign({},i,{a:i.val*k})),out=[];let x=0,y=0,w=W,h=H,row=[];
+function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.size,0)||1,k=W*H/tot,L=items.map(i=>Object.assign({},i,{a:i.size*k})),out=[];let x=0,y=0,w=W,h=H,row=[];
   const worst=(r,sd)=>{const s=r.reduce((t,i)=>t+i.a,0);let mx=0;r.forEach(i=>{const q=Math.max(sd*sd*i.a/(s*s),s*s/(sd*sd*i.a));if(q>mx)mx=q});return mx};
   const lay=r=>{const s=r.reduce((t,i)=>t+i.a,0);if(w>=h){const cw=s/h;let yy=y;r.forEach(i=>{const ih=i.a/cw;out.push(Object.assign(i,{x,y:yy,w:cw,h:ih}));yy+=ih});x+=cw;w-=cw}else{const rh=s/w;let xx=x;r.forEach(i=>{const iw=i.a/rh;out.push(Object.assign(i,{x:xx,y,w:iw,h:rh}));xx+=iw});y+=rh;h-=rh}};
   L.forEach(it=>{const sd=Math.min(w,h);if(!row.length||worst(row.concat([it]),sd)<=worst(row,sd))row.push(it);else{lay(row);row=[it]}});if(row.length)lay(row);return out}
-function ddMap(el,items,H,sel,pick,keep){el.style.height=H+"px";const W=el.clientWidth||340;const L=ddSquarify(items.filter(i=>i.val>0).sort((a,b)=>keep?0:b.val-a.val),W,H);
-  if(!L.length){el.style.height="auto";el.innerHTML='<p class="sub" style="padding:18px">'+(el.dataset.empty||"Nessuna spesa in questa scelta.")+'</p>';return}
-  el.innerHTML=L.map(t=>{const[bg,fg]=t.bg?[t.bg,ddInk(t.bg)]:ddCol(t.r),nm=t.w>=48&&t.h>=22,vl=t.w>=48&&t.h>=40;
-    return '<button data-k="'+esc(t.id)+'" class="'+(String(t.id)===String(sel)?"sel":"")+'" style="left:'+t.x.toFixed(1)+'px;top:'+t.y.toFixed(1)+'px;width:'+t.w.toFixed(1)+'px;height:'+t.h.toFixed(1)+'px;background:'+bg+';color:'+fg+'" title="'+esc(t.n)+' · '+E(t.val)+'" aria-label="'+esc(t.n)+', '+E(t.val)+'">'+(nm?'<b>'+esc(t.n)+'</b>':'')+(vl?'<span>'+E(t.val)+'</span>':'')+'</button>'}).join("");
-  el.querySelectorAll("button").forEach(b=>b.onclick=()=>pick(b.dataset.k))}
-function ddScroll(id){const p=$(id);if(p&&p.getBoundingClientRect().top>innerHeight*.75)p.scrollIntoView({behavior:"smooth",block:"start"})}
+// periodi ammessi dai filtri di tempo (il periodo in corso conta per la parte già passata)
+function ddNP(){return DDP.filter(i=>(DDF.y===undefined||ddYear(i)===+DDF.y)&&(DDF.p===undefined||i===+DDF.p)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
+// budget mensile della selezione (null se la scelta scende sotto la voce)
+function ddBud(){if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const g=BG.find(x=>x.id===DDF.v);return g?B(g):null}
+  if(DDF.t!==undefined)return BG.filter(g=>ddTipo(g)===DDF.t).reduce((a,g)=>a+B(g),0);return planSum()}
+// una mappa per una dimensione
+function ddDimMap(el,dim,opt){
+  const full=new Map(),poss=new Map();
+  DDR.forEach(r=>{const k=r[dim];if(k===""||k===undefined)return;let o=full.get(k);if(!o){o={id:k,n:opt.name(r),size:0,g:{}};full.set(k,o)}o.size+=r.a;o.g[r.v]=(o.g[r.v]||0)+r.a;if(ddPass(r,dim))poss.set(k,(poss.get(k)||0)+r.a)});
+  let L=[...full.values()].sort((a,b)=>opt.keep?opt.keep(a,b):b.size-a.size);
+  if(opt.max&&L.length>opt.max){const rest=L.slice(opt.max);L=L.slice(0,opt.max);const pv=rest.reduce((a,o)=>a+(poss.get(o.id)||0),0);L.push({id:"__altri",n:"Altri "+rest.length,size:rest.reduce((a,o)=>a+o.size,0),g:{},altri:true,pv})}
+  const H=opt.h(el.clientWidth||340);el.style.height=H+"px";const W=el.clientWidth||340;
+  if(!L.length){el.style.height="auto";el.innerHTML='<p class="sub" style="padding:18px">'+(el.dataset.empty||"Nessun dato.")+'</p>';return}
+  const sel=DDF[dim];
+  el.innerHTML=ddSquarify(L,W,H).map(t=>{const pv=t.altri?t.pv:(poss.get(t.id)||0),on=pv>0.004,isSel=sel!==undefined&&String(sel)===String(t.id);
+    let bg,fg;if(!on){bg="#ECE7DA";fg="#9A9486"}else if(opt.color){[bg,fg]=opt.color(t,pv)}else{const gi=Object.keys(t.g).sort((a,b)=>t.g[b]-t.g[a])[0],g=BG.find(x=>x.id===gi);bg=t.altri?"#D9D2C3":(g?g.col:"#8C8170");fg=ddInk(bg)}
+    const nm=t.w>=46&&t.h>=22,vl=on&&t.w>=46&&t.h>=40;
+    return '<button data-k="'+esc(t.id)+'" class="'+(isSel?"sel":"")+(on?"":" off")+'" style="left:'+t.x.toFixed(1)+'px;top:'+t.y.toFixed(1)+'px;width:'+t.w.toFixed(1)+'px;height:'+t.h.toFixed(1)+'px;background:'+bg+';color:'+fg+'" title="'+esc(t.n)+(on?" · "+E(pv):" · esclusa dalla scelta")+'" aria-pressed="'+isSel+'" aria-label="'+esc(t.n)+(on?", "+E(pv):", esclusa dalla scelta")+'">'+(nm?'<b>'+(isSel?"✓ ":"")+esc(t.n)+'</b>':'')+(vl?'<span>'+E(pv)+'</span>':'')+'</button>'}).join("");
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="__altri"){toast("Voci minori raggruppate: troppo piccole per un riquadro");return}
+    if(DDF[dim]!==undefined&&String(DDF[dim])===k){delete DDF[dim]}
+    else{if(b.classList.contains("off"))DDF={};DDF[dim]=k}
+    renderDD()})}
 function renderDD(){
-  const SC=DDP.filter(i=>ddYear(i)===DDY),SCC=SC.filter(i=>i<CUR),PIDX=DDPer!==null?DDP.indexOf(DDPer):-1,partial=DDPer===CUR;
-  const val=S=>PIDX>=0?S[PIDX]:(SCC.length?ddAvg(SCC.map(i=>S[DDP.indexOf(i)])):(SC.length?S[DDP.indexOf(SC[SC.length-1])]:0));
-  const bF=partial?TFRAC:1;
-  const modeTxt=DDPer!==null?("speso nel periodo "+perLab(DDPer)+(partial?" (in corso, fino a oggi)":"")):("media per periodo nel "+DDY+" ("+SCC.length+(SCC.length===1?" periodo chiuso":" periodi chiusi")+")");
-  $("#ddP").textContent="Stai guardando: "+modeTxt+". Budget = piano attuale. Le cifre seguono ogni spesa registrata.";
-  // anni e periodi
-  const ALL=ddSeries(()=>true),PS=planSum();
-  const YR=[...new Set(DDP.map(ddYear))].map(y=>{const L=DDP.filter(i=>ddYear(i)===y);const t=L.reduce((a,i)=>a+ALL[DDP.indexOf(i)],0);const bb=L.reduce((a,i)=>a+PS*(i===CUR?TFRAC:1),0);return{id:y,n:String(y),val:t,r:bb>0?t/bb:1}});
-  ddMap($("#ddMY"),YR,150,DDY,k=>{DDY=+k;DDPer=null;DDL="y";renderDD()},true);
-  $("#ddTP").textContent="Periodi del "+DDY;
-  const PR=SC.map(i=>({id:i,n:perLab(i)+(i===CUR?" · in corso":""),val:ALL[DDP.indexOf(i)],r:PS>0?ALL[DDP.indexOf(i)]/(PS*(i===CUR?TFRAC:1)):1}));
-  ddMap($("#ddMP"),PR,Math.round(Math.min(220,Math.max(150,($("#ddMP").clientWidth||340)*.3))),DDPer,k=>{DDPer=+k;DDL="p";renderDD()},true);
-  $("#ddAll").style.display=DDPer===null?"none":"";
-  // gruppi, voci, sottovoci
-  const VA=BG.map(g=>{const S=ddSeries(e=>grpOf(e.sub).id===g.id),v=val(S);return{g,S,t:ddTipo(g),id:g.id,n:g.label,b:B(g),val:v,r:B(g)>0?v/(B(g)*bF):(v>0?Infinity:1)}});
-  const TA=["fisse","accantonare","libere"].map(t=>{const L=VA.filter(v=>v.t===t),S=DDP.map((_,i)=>L.reduce((a,v)=>a+v.S[i],0)),b=L.reduce((a,v)=>a+v.b,0),v=val(S);return{id:t,n:DDTN[t],S,b,val:v,r:b>0?v/(b*bF):(v>0?Infinity:1)}});
-  const sub0="Grandezza = "+(DDPer!==null?"speso nel periodo":"media per periodo")+". Colore = rispetto al budget"+(partial?" maturato fino a oggi":"")+".";
-  $("#ddS0").textContent=sub0+" Tocca un gruppo.";$("#ddS1").textContent=sub0+" Tocca una voce.";
-  const W0=$("#ddM0").clientWidth||340;ddMap($("#ddM0"),TA,Math.round(Math.min(220,Math.max(140,W0*.22))),DDT,k=>{DDT=k;DDV=null;DDS=null;DDL="t";renderDD();ddScroll("#s-dd3")});
-  const V=VA.filter(v=>v.t===DDT);
-  if(!DDV||!V.some(v=>v.id===DDV&&v.val>0)){const top=V.filter(v=>v.val>0).sort((a,b)=>b.val-a.val)[0];DDV=top?top.id:(V[0]||VA[0]).id;if(DDL==="s")DDL="v";DDS=null}
-  $("#ddT1").textContent="2 · Voci: "+DDTN[DDT].toLowerCase();
-  const W1=$("#ddM1").clientWidth||340;ddMap($("#ddM1"),V,Math.round(Math.min(420,Math.max(260,W1*.55))),DDV,k=>{DDV=k;DDS=null;DDL="v";renderDD();ddScroll("#s-dd3")});
-  const v=VA.find(x=>x.id===DDV);const subs=[...new Set(EX.filter(e=>!isIn(e)&&grpOf(e.sub).id===DDV).map(e=>e.sub))];
-  const SV=subs.map(k=>{const S=ddSeries(e=>e.sub===k),cl=DDP.map((p,i)=>p<CUR?S[i]:null).filter(x=>x!==null),m=ddAvg(cl),vv=val(S),last=cl.length?cl[cl.length-1]:0;
-    return{id:k,S,m,n:(ico(k)?ico(k)+" ":"")+lab(k),val:vv,r:DDPer!==null?(m>0?vv/(m*bF):(vv>0?Infinity:1)):(m>0?last/m:1)}});
-  $("#ddT2").textContent="3 · Sottovoci di "+v.n;
-  $("#ddS2").textContent="Grandezza = "+(DDPer!==null?"speso nel periodo":"media per periodo")+". Colore = "+(DDPer!==null?"periodo rispetto alla media della sottovoce":"ultimo periodo chiuso rispetto alla sua media")+". Tocca una sottovoce.";
-  if(DDS&&!SV.find(x=>x.id===DDS))DDS=null;if(DDL==="s"&&!DDS)DDL="v";
-  const W2=$("#ddM2").clientWidth||340;ddMap($("#ddM2"),SV,Math.round(Math.min(320,Math.max(200,W2*.4))),DDS,k=>{DDS=k;DDL="s";renderDD();ddScroll("#s-dd3")});
-  // selezione corrente → serie, budget, filtro
-  if(DDL!=="m"&&DDL!=="n")DDB=DDL;const LV=DDB;
-  let sel;
-  if(LV==="y"||LV==="p")sel={kind:DDL==="y"?"Anno "+DDY:"Periodo",name:DDL==="y"?"Tutte le spese del "+DDY:"Tutte le spese",S:ALL,b:PS,fn:()=>true,bl:"somma di tutte le voci"};
-  else if(LV==="t"){const T=TA.find(x=>x.id===DDT);sel={kind:"Gruppo",name:T.n,S:T.S,b:T.b,fn:e=>ddTipo(grpOf(e.sub))===DDT,bl:"somma di "+V.length+" voci"}}
-  else if(LV==="v")sel={kind:"Voce · "+(v.g.fixed?"fissa":(v.g.acc?"da accantonare":"libera")),name:v.n,S:v.S,b:v.b,fn:e=>grpOf(e.sub).id===DDV,bl:v.g.acc?"quota da accantonare":"dal piano"};
-  else{const x=SV.find(y=>y.id===DDS);sel={kind:"Sottovoce di "+v.n,name:x.n,S:x.S,b:0,ref:x.m,fn:e=>e.sub===DDS,sub:x,bl:"",pv:v.val,pn:v.n,lastK:["Budget della voce",E(v.b),"le sottovoci non hanno budget","var(--mute)"]}}
-  // esercenti e note dentro la selezione base
-  const base=sel,scopeN=base.name;
-  const cnt=o=>PIDX0>=0?o.c[PIDX0]:Math.round(ddAvg(SCC.map(i=>o.c[DDP.indexOf(i)]))*10)/10;
-  const PIDX0=DDPer!==null?DDP.indexOf(DDPer):-1;
-  const mkItems=L=>{L.forEach(o=>{const cl=DDP.map((p,i)=>p<CUR?o.S[i]:null).filter(x=>x!==null);o.m=ddAvg(cl);o.val=val(o.S);o.last=cl.length?cl[cl.length-1]:0;o.r=DDPer!==null?(o.m>0?o.val/(o.m*bF):(o.val>0?Infinity:1)):(o.m>0?o.last/o.m:1)});L.sort((a,b)=>b.val-a.val);
-    const top=L.filter(o=>o.val>0).slice(0,30),rest=L.filter(o=>o.val>0).slice(30);if(rest.length){const S=DDP.map((_,i)=>rest.reduce((a,o)=>a+o.S[i],0)),v2=val(S);top.push({id:"__altri",n:"Altri "+rest.length,S,val:v2,r:1,m:0,c:DDP.map(()=>0),bg:"#D9D2C3"})}return top};
-  const MER=mkItems(ddGroup(base.fn,e=>e.merchant)),NOT=mkItems(ddGroup(base.fn,e=>e.note));
-  const totB=val(base.S),covM=MER.reduce((a,o)=>a+o.val,0),covN=NOT.reduce((a,o)=>a+o.val,0);
-  $("#ddT4").textContent="4 · Esercenti · "+scopeN;$("#ddT5").textContent="5 · Note · "+scopeN;
-  const sNote=(c)=>"Grandezza = "+(DDPer!==null?"speso nel periodo":"media per periodo")+". Colore = la voce del budget a cui appartiene."+(totB>0&&c<totB*.98?" Il "+Math.round((1-c/totB)*100)+"% della spesa non ha questo dato.":"");
-  $("#ddS4").textContent=sNote(covM);$("#ddS5").textContent=sNote(covN);
-  if(DDM&&!MER.find(o=>o.id===DDM))DDM=null;if(DDN&&!NOT.find(o=>o.id===DDN))DDN=null;if(DDL==="m"&&!DDM)DDL=DDB;if(DDL==="n"&&!DDN)DDL=DDB;
-  const W4=$("#ddM4").clientWidth||340;ddMap($("#ddM4"),MER,Math.round(Math.min(360,Math.max(220,W4*.55))),DDL==="m"?DDM:null,k=>{if(k==="__altri"){toast("Esercenti minori raggruppati: sono troppo piccoli per un riquadro");return}DDM=k;DDL="m";renderDD();ddScroll("#s-dd3")});
-  const W5=$("#ddM5").clientWidth||340;ddMap($("#ddM5"),NOT,Math.round(Math.min(360,Math.max(220,W5*.55))),DDL==="n"?DDN:null,k=>{if(k==="__altri"){toast("Note minori raggruppate: sono troppo piccole per un riquadro");return}DDN=k;DDL="n";renderDD();ddScroll("#s-dd3")});
-  if(DDL==="m"||DDL==="n"){const o=(DDL==="m"?MER:NOT).find(x=>x.id===(DDL==="m"?DDM:DDN)),key=o.id,isM=DDL==="m";
-    sel={kind:(isM?"Esercente":"Nota")+" · dentro "+scopeN+(o.gn?" · soprattutto "+o.gn:""),name:o.n,S:o.S,b:0,ref:o.m,fn:e=>base.fn(e)&&ddKey(isM?e.merchant:e.note)===key,sub:o,bl:"",pv:totB,pn:scopeN,lastK:["Numero di spese",String(cnt(o)).replace(".",","),DDPer!==null?"nel periodo":"in media per periodo"]}}
-  $("#ddK").textContent=sel.kind;$("#ddN").textContent=sel.name;
-  const sv=val(sel.S),ci=DDP.length-1,cl=DDP.map((p,i)=>p<CUR?sel.S[i]:null).filter(x=>x!==null),lastV=cl.length?cl[cl.length-1]:0,tr=ddTrend(sel.S);
-  const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",trT=t=>t===null?"—":(Math.abs(t)<.1?"→ stabile":(t>0?"↑ in salita":"↓ in discesa")),trC=t=>t===null||Math.abs(t)<.1?"":(t>0?"var(--bad)":"var(--ok)");
-  const sgn=x=>(x>0?"+":"")+E(x),h=Math.floor(cl.length/2);
-  const vLab=DDPer!==null?"Speso nel periodo":"Media per periodo",vSub=DDPer!==null?perLab(DDPer)+(partial?" · fino a oggi":""):(SCC.length+" periodi chiusi del "+DDY);
-  let K;
-  if(!sel.sub){const bb=sel.b*bF,sc=sv-bb;
-    K=[[vLab,E(sv),vSub],["Periodo in corso",E(sel.S[ci]),fd(cb(CUR).s)+" – "+fd(TODAY),sel.S[ci]>sel.b*TFRAC&&sel.b>0?"var(--bad)":""],["Budget mensile",E(sel.b),sel.bl],
-       ["Scostamento",sgn(sc),sel.b>0?pct(sc/bb)+(partial?" sul budget maturato":" sul budget"):"nessun budget",sc>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(tr),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,trC(tr)],["Ultimo periodo chiuso",E(lastV),cl.length?perLab(DDP[cl.length-1]):"—"]]}
-  else{const q=sel.pv>0?sv/sel.pv:0,dv=(DDPer!==null?sv:lastV)-sel.ref;
-    K=[[vLab,E(sv),vSub],["Periodo in corso",E(sel.S[ci]),fd(cb(CUR).s)+" – "+fd(TODAY)],["Quota",Math.round(q*100)+"%","di "+sel.pn],
-       ["Scostamento",sgn(dv),(DDPer!==null?"periodo":"ultimo periodo")+" vs media "+E(sel.ref),dv>0?"var(--bad)":"var(--ok)"],["Tendenza",trT(tr),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,trC(tr)],sel.lastK]}
-  $("#ddKp").innerHTML=K.map(k=>'<div><small>'+k[0]+'</small><b class="n"'+(k[3]?' style="color:'+k[3]+'"':'')+'>'+k[1]+'</b><em>'+k[2]+'</em></div>').join("");
-  ddCharts(sel,SCC)}
-function ddCharts(sel,SCC){
-  const ref=sel.sub?sel.ref:sel.b,refN=sel.sub?"media":"budget",P=DDP.slice(-12),S=P.map(i=>sel.S[DDP.indexOf(i)]),bud=P.map(i=>ref*(i===CUR?TFRAC:1));
+  // barra delle scelte
+  const lab2=(d,k)=>{if(d==="p")return perLab(+k);if(d==="t")return DDTN[k];if(d==="v"){const g=BG.find(x=>x.id===k);return g?g.label:k}if(d==="s")return lab(k);if(d==="m"){const r=DDR.find(x=>x.m===k);return r?r.mn:k}if(d==="n"){const r=DDR.find(x=>x.n===k);return r?r.nn:k}return String(k)};
+  const ks=Object.keys(DDF);
+  $("#ddSel").innerHTML=ks.length?ks.map(d=>'<button data-d="'+d+'" aria-label="Togli '+DDDIM[d]+'"><small>'+DDDIM[d]+'</small> '+esc(lab2(d,DDF[d]))+' ✕</button>').join(""):'<span>Nessuna scelta: stai guardando tutte le spese dal '+fd(cb(DDP[0]).s)+'.</span>';
+  $$("#ddSel button").forEach(b=>b.onclick=()=>{delete DDF[b.dataset.d];renderDD()});$("#ddReset").disabled=!ks.length;
+  // filtro completo
+  const F=DDR.filter(r=>ddPass(r,null)),tot=F.reduce((a,r)=>a+r.a,0),nP=ddNP(),bud=ddBud();
+  const FT=DDR.filter(r=>{for(const d in DDF){if(d==="y"||d==="p")continue;if(String(r[d])!==String(DDF[d]))return false}return true});
+  const S=DDP.map(i=>FT.filter(r=>r.p===i).reduce((a,r)=>a+r.a,0));
+  const cl=DDP.map((p,i)=>p<CUR?S[i]:null).filter(x=>x!==null),h=Math.floor(cl.length/2);
+  const tr=h<1?null:(()=>{const a=ddAvg(cl.slice(0,h)),b=ddAvg(cl.slice(cl.length-h));return a>0?(b-a)/a:(b>0?1:0)})();
+  const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",sgn=x=>(x>0?"+":"")+E(x);
+  const mp=nP>0?tot/nP:0;
+  $("#ddTot").textContent=E(tot);
+  $("#ddTotS").textContent=F.length+(F.length===1?" spesa":" spese")+" · "+(DDF.p!==undefined?perLab(+DDF.p):(nP>=1?(Math.round(nP*10)/10).toLocaleString("it-IT")+" periodi":"periodo in corso"))+(bud!==null&&nP>0?" · budget "+E(bud*nP):"");
+  const K=[["Media per periodo",E(mp),"su "+(Math.round(nP*10)/10).toLocaleString("it-IT")+(nP===1?" periodo":" periodi")]];
+  if(bud!==null){const sc=mp-bud;K.push(["Budget mensile",E(bud),DDF.v!==undefined?"della voce":(DDF.t!==undefined?"del gruppo":"di tutte le voci")]);K.push(["Scostamento medio",sgn(sc),bud>0?pct(sc/bud)+" sul budget":"",sc>0?"var(--bad)":"var(--ok)"])}
+  else{K.push(["Budget","—","esiste solo per voci e gruppi","var(--mute)"]);K.push(["Spesa media",F.length?E(tot/F.length):"—","per singola spesa"])}
+  K.push(["Periodo in corso",E(S[S.length-1]),fd(cb(CUR).s)+" – "+fd(TODAY)]);
+  K.push(["Tendenza",tr===null?"—":(Math.abs(tr)<.1?"→ stabile":(tr>0?"↑ in salita":"↓ in discesa")),tr===null?"servono 2 periodi":pct(tr)+" ultimi "+h+" vs primi "+h,tr===null||Math.abs(tr)<.1?"":(tr>0?"var(--bad)":"var(--ok)")]);
+  const big=F.slice().sort((a,b)=>b.a-a.a)[0];K.push(["Spesa più alta",big?E(big.a):"—",big?(fd(big.e.date)+" · "+(big.mn||big.nn||lab(big.s))).slice(0,40):""]);
+  $("#ddKp").innerHTML=K.map(k=>'<div><small>'+k[0]+'</small><b class="n"'+(k[3]?' style="color:'+k[3]+'"':'')+'>'+k[1]+'</b><em>'+esc(k[2])+'</em></div>').join("");
+  // mappe
+  const budCol=(b,f)=>(t,pv)=>{const bb=b(t),n=f(t);return bb>0&&n>0?ddCol(pv/(bb*n)):["#B9B2A3","#14130F"]};
+  const np1=()=>ddNP();
+  ddDimMap($("#ddMY"),"y",{name:r=>String(r.y),h:W=>140,keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("y"),t=>DDP.filter(i=>ddYear(i)===t.id&&(DDF.p===undefined||i===+DDF.p)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0))});
+  ddDimMap($("#ddMP"),"p",{name:r=>perLab(r.p)+(r.p===CUR?" · in corso":""),h:W=>Math.round(Math.min(200,Math.max(140,W*.3))),keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("p"),t=>t.id===CUR?TFRAC:1)});
+  ddDimMap($("#ddM0"),"t",{name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return 0;if(DDF.v!==undefined){const g=BG.find(x=>x.id===DDF.v);return g&&ddTipo(g)===t.id?B(g):0}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
+  ddDimMap($("#ddM1"),"v",{name:r=>(BG.find(g=>g.id===r.v)||{label:r.v}).label,h:W=>Math.round(Math.min(400,Math.max(260,W*.5))),color:budCol(t=>DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined?0:B(BG.find(g=>g.id===t.id)||{id:""})||0,np1)});
+  ddDimMap($("#ddM2"),"s",{name:r=>(ico(r.s)?ico(r.s)+" ":"")+lab(r.s),h:W=>Math.round(Math.min(360,Math.max(240,W*.42)))});
+  const cov=d=>{const t2=F.reduce((a,r)=>a+(r[d]?r.a:0),0);return tot>0&&t2<tot*.98?"Il "+Math.round((1-t2/tot)*100)+"% della spesa scelta non ha questo dato. Colore = voce del budget.":"Colore = voce del budget."};
+  $("#ddS4").textContent=cov("m");$("#ddS5").textContent=cov("n");
+  ddDimMap($("#ddM4"),"m",{name:r=>r.mn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
+  ddDimMap($("#ddM5"),"n",{name:r=>r.nn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
+  ddCharts(S,bud);
+  ddBarTop()}
+// budget per periodo da usare nei colori di anni e periodi (null se la scelta non ha budget)
+function ddBudFor(){const b=ddBud();return b===null?0:b}
+function ddBarTop(){try{$("#ddBar").style.top=($(".top").offsetHeight||0)+"px"}catch(e){}}
+function ddCharts(S,bud){
+  const P=DDP.slice(-12),SS=P.map(i=>S[DDP.indexOf(i)]),closed=P.map((p,k)=>p<CUR?SS[k]:null).filter(x=>x!==null),avg=ddAvg(closed);
+  const ref=bud!==null?bud:avg,refN=bud!==null?"budget":"media",refs=P.map(i=>ref*(i===CUR?TFRAC:1));
+  const selP=DDF.p!==undefined?+DDF.p:null,yr=DDF.y!==undefined?+DDF.y:null;
   const fk=x=>{const a=Math.abs(x);return(x<0?"−":"")+(a>=1000?(Math.round(a/100)/10).toLocaleString("it-IT")+"k":String(Math.round(a)))};
   const lb=i=>MM[cb(i).s.getMonth()]+(cb(i).s.getMonth()===0||i===P[0]?" "+String(ddYear(i)).slice(2):"");
-  $("#ddC1s").textContent=sel.name+": "+refN+" del periodo"+(sel.sub?" (media dei periodi chiusi)":"")+" e spesa registrata. Nel periodo in corso il "+refN+" è quello maturato fino a oggi.";
-  // grafico 1: barre affiancate
+  const dim=i=>(selP!==null&&i!==selP)||(yr!==null&&ddYear(i)!==yr);
+  $("#ddC1r").textContent=refN;
+  $("#ddC1s").textContent="Spesa della selezione periodo per periodo e "+(bud!==null?"budget mensile":"sua media (la selezione non ha un budget)")+". Nel periodo in corso il riferimento è quello maturato fino a oggi.";
   let s=$("#ddC1");s.innerHTML="";let W=Math.max(320,s.clientWidth||600),H=240,L=46,R=8,T=16,Bt=28;s.setAttribute("viewBox","0 0 "+W+" "+H);
-  let mx=Math.max(...S,...bud,1)*1.08,cw=(W-L-R)/P.length,y=v=>T+(H-T-Bt)*(1-v/mx);
+  let mx=Math.max(...SS,...refs,1)*1.08,cw=(W-L-R)/P.length,y=v=>T+(H-T-Bt)*(1-v/mx);
   for(let k=0;k<=3;k++){const v=mx/1.08*k/3;mk("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:css("--line")},s);tx(s,L-6,y(v)+4,fk(v),{"text-anchor":"end","font-size":11,"font-weight":600})}
-  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(26,cw*.36),on=i===DDPer;
-    if(on)mk("rect",{x:x0+2,y:T-6,width:cw-4,height:H-T-Bt+6,fill:css("--soft"),rx:6},s);
-    mk("rect",{x:x0+cw/2-bw-1,y:y(bud[k]),width:bw,height:Math.max(1,y(0)-y(bud[k])),fill:css("--soft2"),stroke:css("--mute"),"stroke-width":1,rx:3},s);
-    mk("rect",{x:x0+cw/2+1,y:y(S[k]),width:bw,height:Math.max(1,y(0)-y(S[k])),fill:ref>0&&S[k]>bud[k]?"#D0634B":css("--ink"),rx:3,opacity:i===CUR?.55:1},s);
-    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":on?800:600,fill:on?css("--ink"):css("--mute")});
-    const g=mk("rect",{x:x0,y:T,width:cw,height:H-T-Bt,fill:"transparent"},s);g.addEventListener("mousemove",ev=>tip(ev,'<b>'+perLab(i)+'</b><br>'+refN+' '+E2(bud[k])+'<br>spesa '+E2(S[k])+'<br>'+(S[k]-bud[k]>0?'oltre ':'sotto ')+E2(Math.abs(S[k]-bud[k]))));g.addEventListener("mouseleave",()=>tip(null))});
-  // grafico 2: scostamenti
-  const D=S.map((x,k)=>x-bud[k]);$("#ddC2s").textContent=sel.name+": spesa meno "+refN+". Sopra la linea = oltre, sotto = risparmio. Totale "+(SCC.length?"dei periodi chiusi mostrati":"")+": "+(()=>{const t=D.filter((_,k)=>P[k]<CUR).reduce((a,x)=>a+x,0);return(t>0?"oltre di ":"sotto di ")+E(Math.abs(t))})()+".";
-  s=$("#ddC2");s.innerHTML="";W=Math.max(320,s.clientWidth||600);H=240;s.setAttribute("viewBox","0 0 "+W+" "+H);
+  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(26,cw*.36),op=dim(i)?.25:(i===CUR?.6:1);
+    if(selP===i)mk("rect",{x:x0+2,y:T-6,width:cw-4,height:H-T-Bt+6,fill:css("--soft"),rx:6},s);
+    mk("rect",{x:x0+cw/2-bw-1,y:y(refs[k]),width:bw,height:Math.max(1,y(0)-y(refs[k])),fill:css("--soft2"),stroke:css("--mute"),"stroke-width":1,rx:3,opacity:dim(i)?.35:1},s);
+    mk("rect",{x:x0+cw/2+1,y:y(SS[k]),width:bw,height:Math.max(1,y(0)-y(SS[k])),fill:SS[k]>refs[k]?"#D0634B":css("--ink"),rx:3,opacity:op},s);
+    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":selP===i?800:600,fill:selP===i?css("--ink"):css("--mute")});
+    const g=mk("rect",{x:x0,y:T,width:cw,height:H-T-Bt,fill:"transparent"},s);g.addEventListener("mousemove",ev=>tip(ev,'<b>'+perLab(i)+'</b><br>'+refN+' '+E2(refs[k])+'<br>spesa '+E2(SS[k])+'<br>'+(SS[k]-refs[k]>0?'oltre ':'sotto ')+E2(Math.abs(SS[k]-refs[k]))));g.addEventListener("mouseleave",()=>tip(null))});
+  const D=SS.map((x,k)=>x-refs[k]),tc=D.filter((_,k)=>P[k]<CUR).reduce((a,x)=>a+x,0);
+  $("#ddC2s").textContent="Spesa meno "+refN+". Sopra la linea = oltre, sotto = risparmio. Periodi chiusi mostrati: "+(tc>0?"oltre di ":"sotto di ")+E(Math.abs(tc))+".";
+  s=$("#ddC2");s.innerHTML="";W=Math.max(320,s.clientWidth||600);s.setAttribute("viewBox","0 0 "+W+" "+H);
   const am=Math.max(...D.map(Math.abs),1)*1.15,mid=(H-Bt)/2+4,yy=v=>mid-v/am*((H-Bt)/2-8);cw=(W-L-R)/P.length;
   mk("line",{x1:L,x2:W-R,y1:mid,y2:mid,stroke:css("--ink"),"stroke-width":1.5},s);tx(s,L-6,mid+4,"0",{"text-anchor":"end","font-size":11});
-  tx(s,L-6,yy(am/1.15)+4,"+"+fk(am/1.15),{"text-anchor":"end","font-size":11});tx(s,L-6,yy(-am/1.15)+4,fk(-am/1.15),{"text-anchor":"end","font-size":11});
-  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(34,cw*.6),d=D[k],on=i===DDPer;
-    if(on)mk("rect",{x:x0+2,y:6,width:cw-4,height:H-Bt-4,fill:css("--soft"),rx:6},s);
-    mk("rect",{x:x0+(cw-bw)/2,y:Math.min(yy(d),mid),width:bw,height:Math.max(1,Math.abs(yy(d)-mid)),fill:d>0?"#D0634B":"#1F7A4D",rx:3,opacity:i===CUR?.55:1},s);
+  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(34,cw*.6),d=D[k];if(selP===i)mk("rect",{x:x0+2,y:6,width:cw-4,height:H-Bt-4,fill:css("--soft"),rx:6},s);
+    mk("rect",{x:x0+(cw-bw)/2,y:Math.min(yy(d),mid),width:bw,height:Math.max(1,Math.abs(yy(d)-mid)),fill:d>0?"#D0634B":"#1F7A4D",rx:3,opacity:dim(i)?.25:(i===CUR?.6:1)},s);
     if(cw>34)tx(s,x0+cw/2,d>0?yy(d)-5:yy(d)+13,(d>0?"+":"")+fk(d),{"text-anchor":"middle","font-size":10.5,fill:css("--ink2")});
-    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":on?800:600,fill:on?css("--ink"):css("--mute")})});
-  // grafico 3: giorno per giorno nel periodo scelto (o in corso)
-  const PP=DDPer!==null?DDPer:CUR,pb=cb(PP),N=Math.round((pb.e-pb.s)/864e5),cum=new Array(N).fill(0);
-  EX.forEach(e=>{if(isIn(e)||e.date>TODAY||cyc(e.date)!==PP||!sel.fn(e))return;const d=Math.round((pd(e.date)-pb.s)/864e5);if(d>=0&&d<N)cum[d]+=e.amount});
+    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":selP===i?800:600,fill:selP===i?css("--ink"):css("--mute")})});
+  // giorno per giorno: periodo scelto o in corso
+  const PP=selP!==null?selP:CUR,pb=cb(PP),N=Math.round((pb.e-pb.s)/864e5),cum=new Array(N).fill(0);
+  DDR.forEach(r=>{if(r.p!==PP)return;for(const d in DDF){if(d==="y"||d==="p")continue;if(String(r[d])!==String(DDF[d]))return}const dd=Math.round((pd(r.e.date)-pb.s)/864e5);if(dd>=0&&dd<N)cum[dd]+=r.a});
   for(let d=1;d<N;d++)cum[d]+=cum[d-1];const upto=PP===CUR?DAY:N;
   $("#ddC3t").textContent="Giorno per giorno · "+perLab(PP);
-  $("#ddC3s").textContent=sel.name+": spesa accumulata"+(ref>0?" e ritmo del "+refN+" (linea tratteggiata)":"")+". "+(PP===CUR?"Oggi: "+E(cum[upto-1])+(ref>0?" contro "+E(ref*DAY/N)+" maturati.":"."):"Fine periodo: "+E(cum[N-1])+(ref>0?" su "+E(ref)+".":"."));
-  s=$("#ddC3");s.innerHTML="";W=Math.max(320,s.clientWidth||600);H=240;s.setAttribute("viewBox","0 0 "+W+" "+H);
+  $("#ddC3s").textContent="Spesa accumulata e ritmo del "+refN+" (linea tratteggiata). "+(PP===CUR?"Oggi: "+E(cum[upto-1])+" contro "+E(ref*DAY/N)+".":"Fine periodo: "+E(cum[N-1])+" su "+E(ref)+".");
+  s=$("#ddC3");s.innerHTML="";W=Math.max(320,s.clientWidth||600);s.setAttribute("viewBox","0 0 "+W+" "+H);
   mx=Math.max(cum[upto-1],ref,1)*1.1;const xs=d=>L+(W-L-R)*d/(N-1||1);y=v=>T+(H-T-Bt)*(1-v/mx);
   for(let k=0;k<=3;k++){const vv=mx/1.1*k/3;mk("line",{x1:L,x2:W-R,y1:y(vv),y2:y(vv),stroke:css("--line")},s);tx(s,L-6,y(vv)+4,fk(vv),{"text-anchor":"end","font-size":11,"font-weight":600})}
   if(ref>0)mk("line",{x1:xs(0),y1:y(ref/N),x2:xs(N-1),y2:y(ref),stroke:css("--mute"),"stroke-width":2,"stroke-dasharray":"6 5"},s);
-  const pts=[];for(let d=0;d<upto;d++)pts.push(xs(d).toFixed(1)+","+y(cum[d]).toFixed(1));
-  const over=ref>0&&cum[upto-1]>ref*upto/N;
+  const pts=[];for(let d=0;d<upto;d++)pts.push(xs(d).toFixed(1)+","+y(cum[d]).toFixed(1));const over=ref>0&&cum[upto-1]>ref*upto/N;
   mk("polyline",{points:pts.join(" "),fill:"none",stroke:over?"#C2412D":css("--ink"),"stroke-width":2.5,"stroke-linejoin":"round"},s);
   mk("circle",{cx:xs(upto-1),cy:y(cum[upto-1]),r:4.5,fill:over?"#C2412D":css("--ink")},s);
   [0,Math.floor((N-1)/2),N-1].forEach(d=>{const dt=new Date(pb.s);dt.setDate(dt.getDate()+d);tx(s,xs(d),H-10,fd(dt),{"text-anchor":d===0?"start":(d===N-1?"end":"middle"),"font-size":11})});
-  // grafico 4: classifica scostamenti delle voci del gruppo
-  const PIDX=DDPer!==null?DDP.indexOf(DDPer):-1,bF=DDPer===CUR?TFRAC:1;
-  const vval=Sx=>PIDX>=0?Sx[PIDX]:ddAvg(SCC.map(i=>Sx[DDP.indexOf(i)]));
-  const RK=BG.filter(g=>ddTipo(g)===DDT).map(g=>{const Sx=ddSeries(e=>grpOf(e.sub).id===g.id),vv=vval(Sx),b=B(g)*bF;return{g,vv,b,d:vv-b}}).filter(x=>x.vv>0||x.b>0).sort((a,b)=>b.d-a.d);
-  $("#ddC4t").textContent="Dove sfori e dove risparmi · "+DDTN[DDT].toLowerCase();
-  $("#ddC4s").textContent=(DDPer!==null?"Periodo "+perLab(DDPer):"Media per periodo nel "+DDY)+": ogni voce rispetto al suo budget. Tocca una voce per selezionarla.";
+  // classifica: voci possibili nella selezione, media per periodo rispetto al budget
+  const nP=ddNP(),by={};DDR.forEach(r=>{if(!ddPass(r,"v"))return;by[r.v]=(by[r.v]||0)+r.a});
+  const RK=Object.keys(by).map(id=>{const g=BG.find(x=>x.id===id);if(!g)return null;const m=nP>0?by[id]/nP:0;return{g,m,d:m-B(g)}}).filter(Boolean).sort((a,b)=>b.d-a.d);
+  $("#ddC4s").textContent="Media per periodo della selezione, voce per voce, rispetto al budget della voce. Tocca una voce per sceglierla."+(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined?" Attenzione: con sottovoce, esercente o nota scelti, confronti solo una parte della voce.":"");
   const am4=Math.max(...RK.map(x=>Math.abs(x.d)),1);
-  $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(x.g.id===DDV?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
-  $$("#ddC4 button").forEach(b=>b.onclick=()=>{DDV=b.dataset.v;DDS=null;DDL="v";renderDD();ddScroll("#s-dd3")})}
-$("#ddAll").onclick=()=>{DDPer=null;DDL="v";renderDD()};
+  $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v===x.g.id?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
+  $$("#ddC4 button").forEach(b=>b.onclick=()=>{if(DDF.v===b.dataset.v)delete DDF.v;else DDF.v=b.dataset.v;renderDD()})}
+$("#ddReset").onclick=()=>{DDF={};renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
 function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else{drawHero(true)}reveal()}
