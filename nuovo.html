@@ -345,7 +345,8 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddreset{flex:none;border:1px solid var(--ink);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;min-height:40px}
 .ddreset:disabled{opacity:.4;cursor:default}
 .tm button.off{border-color:var(--card)}.tm button.off:hover{filter:none}
-@media(max-width:760px){.ddk{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk b{font-size:19px}}
+.ddk4{grid-template-columns:repeat(4,minmax(0,1fr))}.ddk4 div{background:var(--card);border:1px solid var(--line)}.ddk4 b{font-size:26px}
+@media(max-width:760px){.ddk4{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk4 b{font-size:21px}.ddk{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk b{font-size:19px}}
 
 .rv{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s cubic-bezier(.2,1,.3,1)}.rv.in{opacity:1;transform:none}
 /* ---------- responsive ---------- */
@@ -523,6 +524,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     <section class="card c12 sec rv" id="s-ddt" data-name="Totale">
       <div class="k" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Cifra complessiva della selezione</div>
       <div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:4px"><b class="n serif" id="ddTot" style="font-size:clamp(40px,6vw,60px);font-weight:700;letter-spacing:-.02em"></b><span id="ddTotS" style="color:var(--ink2);font-size:15px"></span></div>
+      <div class="ddk ddk4" id="ddIO"></div>
       <div class="ddk" id="ddKp"></div>
     </section>
     <section class="card c4 sec rv" id="s-ddy" data-name="Anni"><h2>Anni</h2><div class="tm" id="ddMY" style="margin-top:14px"></div></section>
@@ -945,6 +947,14 @@ function renderDD(){
   const tr=h<1?null:(()=>{const a=ddAvg(cl.slice(0,h)),b=ddAvg(cl.slice(cl.length-h));return a>0?(b-a)/a:(b>0?1:0)})();
   const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",sgn=x=>(x>0?"+":"")+E(x);
   const mp=nP>0?tot/nP:0;
+  // entrate: dipendono solo da anno e periodo (lo stipendio anticipato conta nel periodo che paga, come nel Cruscotto)
+  const INC=EX.filter(e=>isIn(e)&&e.date<=TODAY).map(e=>({a:e.amount,p:cycFlow(e)})).filter(r=>DDP.includes(r.p)&&(DDF.y===undefined||ddYear(r.p)===+DDF.y)&&(DDF.p===undefined||r.p===+DDF.p));
+  const inc=INC.reduce((a,r)=>a+r.a,0),dif=inc-tot,onlyTime=Object.keys(DDF).every(d=>d==="y"||d==="p");
+  const tlab=DDF.p!==undefined?perLab(+DDF.p):(DDF.y!==undefined?"nel "+DDF.y:"dal "+fd(cb(DDP[0]).s));
+  $("#ddIO").innerHTML=[["Totale uscite",E(tot),onlyTime?tlab:"della selezione · "+tlab,"var(--bad)"],["Totale entrate",E(inc),tlab+(onlyTime?"":" · tutte le entrate"),"var(--ok)"],
+    ["Scostamento",(dif>0?"+":"")+E(dif),dif>=0?"entrate meno uscite: avanzo":"entrate meno uscite: disavanzo",dif>=0?"var(--ok)":"var(--bad)"],
+    ["Scostamento %",inc>0?(dif>0?"+":(dif<0?"−":""))+(Math.round(Math.abs(dif)/inc*1000)/10).toLocaleString("it-IT")+"%":"—",inc>0?"sulle entrate":"nessuna entrata",inc>0?(dif>=0?"var(--ok)":"var(--bad)"):"var(--mute)"]]
+    .map(k=>'<div><small>'+k[0]+'</small><b class="n" style="color:'+k[3]+'">'+k[1]+'</b><em>'+esc(k[2])+'</em></div>').join("");
   $("#ddTot").textContent=E(tot);
   $("#ddTotS").textContent=F.length+(F.length===1?" spesa":" spese")+" · "+(DDF.p!==undefined?perLab(+DDF.p):(nP>=1?(Math.round(nP*10)/10).toLocaleString("it-IT")+" periodi":"periodo in corso"))+(bud!==null&&nP>0?" · budget "+E(bud*nP):"");
   const K=[["Media per periodo",E(mp),"su "+(Math.round(nP*10)/10).toLocaleString("it-IT")+(nP===1?" periodo":" periodi")]];
