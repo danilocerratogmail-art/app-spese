@@ -1,11 +1,11 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v163. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v180. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
-      let changed=recMigrateDec();if(recMigrateMoto())changed=true;const today=parseYMD(todayStr());
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixAffittoLoc())changed=true;if(fixVarie())changed=true;const today=parseYMD(todayStr());
       recurrences.forEach(r=>{
         if(!r.active)return;
         const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -232,7 +232,46 @@ function calcolaWidget_(DATA) {
       {key:"varie_giulia",label:"Varie Giulia",icon:"📦",macro:"giulia"},
       {key:"coro",label:"Coro",icon:"🎵",macro:"coro"},
       {key:"varie",label:"Varie",icon:"📦",macro:"resto"},
+      {key:"casa_arredo",label:"Casa e arredamento",icon:"🛋️",macro:"resto"},
+      {key:"regali",label:"Regali",icon:"🎁",macro:"resto"},
+      {key:"scuola_lavoro",label:"Scuola e lavoro",icon:"🏫",macro:"resto"},
+      {key:"libri_giornali",label:"Libri e giornali",icon:"📚",macro:"resto"},
+      {key:"pratiche",label:"Pratiche e multe",icon:"📄",macro:"resto"},
+      {key:"animali",label:"Animali",icon:"🐾",macro:"resto"},
+      {key:"software",label:"Software",icon:"💻",macro:"resto"},
     ];
+  function fixMojibake(){let ch=false;const fx=o=>{["merchant","note"].forEach(k=>{if(o&&typeof o[k]==="string"){const v=fixTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true;}}});};
+      expenses.forEach(e=>{fx(e);if(e&&e.loc&&typeof e.loc.label==="string"){const v=fixTxt(e.loc.label);if(v!==e.loc.label){e.loc={...e.loc,label:v};ch=true;}}});recurrences.forEach(fx);return ch;}
+  function fixTxt(s){if(typeof s!=="string")return s;if(!/[ÃÂâ][ \u0080-\u00BF\u2018-\u203A€™]/.test(s)){const z=s.replace(/([àèéìòùÀÈÉÌÒÙ])[’‘]+(?=[\s.,;:!?)]|$)/g,"$1");return z;}
+      const tail=x=>x.replace(/([àèéìòùÀÈÉÌÒÙ])(?:[âÂ][\u0080-\u00BF]*|[’‘])+(?=[\s.,;:!?)]|$)/g,"$1");
+      try{const t=decodeURIComponent(escape(s));if(t&&t!==s&&!/\uFFFD/.test(t))return tail(t);}catch(e){}
+      const M={"Ã ":"à","Ã¨":"è","Ã©":"é","Ã¬":"ì","Ã²":"ò","Ã³":"ó","Ã¹":"ù","Ãˆ":"È","Ã‰":"É","Ã€":"À","â€™":"’","â€˜":"‘","â€œ":"“","â€":"”","â€“":"–","â€”":"—","â‚¬":"€","Â°":"°","Â ":" "};
+      let t=s;Object.keys(M).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(M[k]);});
+      // resti di caratteri spezzati dopo una vocale accentata (es. «Sofàâ» → «Sofà»)
+      return tail(t);}
+  function fixAffittoLoc(){let ch=false,need=false;const c=geoCache();
+      PLACE_RULES.forEach(r=>{const co=r.lat!==undefined?{lat:r.lat,lng:r.lng}:c[r.label];
+        expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub))return;if(r.ids?!r.ids.includes(String(e.id)):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
+          if(!co){if(!e.loc||e.loc.label!==r.label)need=true;return;}
+          if(!e.loc||e.loc.label!==r.label||e.loc.lat!==co.lat||e.loc.lng!==co.lng){expenses[i]={...e,loc:{...(e.loc&&e.loc.time?{time:e.loc.time}:{}),lat:co.lat,lng:co.lng,label:r.label}};ch=true;}});});
+      if(need)setTimeout(geocodePlaces,1500);return ch;}
+  function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
+  var PLACE_RULES=[
+      {re:/cancogni/i,sub:"affitto",label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
+      {re:/ducati\s*carrara/i,label:"Via 20 Settembre 177/E/5 - Carrara (MS)",q:"Viale XX Settembre 177, Carrara, Toscana, Italia"},
+      {re:/poltrone\s*e\s*sof/i,label:"Via Variante Aurelia, 47 – 19038 Sarzana (SP)",q:"Via Variante Aurelia 47, 19038 Sarzana, Italia"},
+      // festa di Giulia del 14/06/2026 (Naboo Beach e autista): solo queste due spese
+      {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]}];
+  function setTimeout(){}
+  async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
+      for(const r of PLACE_RULES){if(r.lat!==undefined||!r.q||c[r.label])continue;
+        for(const q of [].concat(r.q)){try{const res=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=it&accept-language=it&q="+encodeURIComponent(q));
+          if(res.ok){const d=await res.json();if(d&&d[0]){c[r.label]={lat:Math.round(+d[0].lat*1e5)/1e5,lng:Math.round(+d[0].lon*1e5)/1e5};got=true;break;}}}catch(e){}await new Promise(z=>setTimeout(z,1100));}}
+      if(got){try{localStorage.setItem("spese-geo",JSON.stringify(c));}catch(e){}if(fixAffittoLoc())persist();}_geoBusy=false;}
+  function fixVarie(){let ch=false;expenses.forEach((e,i)=>{if(!e)return;const id=String(e.id);
+      if(e.sub==="varie"&&VARIE_MAP[id]){expenses[i]={...e,sub:VARIE_MAP[id]};ch=true;}
+      if(["1795023946120-fu91d"].includes(id)&&e.note==="Ombtello"){expenses[i]={...expenses[i],note:"Ombrello"};ch=true;}});return ch;}
+  var VARIE_MAP={"1782064316068-57nhb":"scuola_lavoro","1782064402568-3fa2a":"scuola_lavoro","1791014682898-1zxsp":"scuola_lavoro","1791016582606-kmdyy":"scuola_lavoro","1791215189937-hhigu":"scuola_lavoro","1792163159307-o7zvh":"scuola_lavoro","1792406929263-sprd8":"scuola_lavoro","1792596626640-hp9ph":"scuola_lavoro","1792676656413-tpn4q":"scuola_lavoro","1796100580570-vckb5":"scuola_lavoro","1797005703783-vvgd1":"scuola_lavoro","1797070920785-s7mkz":"scuola_lavoro","1782470342482-45wxx":"animali","1782492503628-ooogk":"parcheggi","1786296727104-xww2b":"parcheggi","1788947194779-9ctsz":"parcheggi","1790407360265-sjlkv":"parcheggi","1790438833124-8tnau":"parcheggi","1782664310285-hl1fx":"casa_arredo","1783341024245-x2j5t":"casa_arredo","1783409217348-l94b1":"casa_arredo","1786706036136-7rd88":"casa_arredo","1786979521075-q9kod":"casa_arredo","1787815083905-kge7o":"casa_arredo","1789034739435-vybna":"casa_arredo","1789492049994-jhexj":"casa_arredo","1789750782694-4em6h":"casa_arredo","1789981381795-q5g1d":"casa_arredo","1789981627913-z0apl":"casa_arredo","1790080095239-bia3j":"casa_arredo","1791108785695-tzqzq":"casa_arredo","1793874303728-2c71j":"casa_arredo","1794654537645-lzz22":"casa_arredo","1794825956684-78f5p":"casa_arredo","1794836857173-trjwj":"casa_arredo","1795023946120-fu91d":"casa_arredo","1795430969487-kqey0":"casa_arredo","1795887378751-5sk46":"casa_arredo","1783502723584-lugql":"libri_giornali","1789921830636-a6my9":"libri_giornali","1792054228468-2efma":"libri_giornali","1792596610821-8as5q":"libri_giornali","1783930622604-oz8gb":"mostre","1783952761329-mzkjn":"regali","1784053792950-1f83t":"regali","1787674379065-xmw2i":"regali","1790419384814-8msgt":"regali","1784552984608-klyr1":"pratiche","1784553002792-bg0fw":"pratiche","1784650076573-x0yer":"pratiche","1789207192293-7xxrt":"pratiche","1789798282428-6bqbn":"pratiche","1794501227276-1mqgq":"pratiche","1789806892720-bvrsq":"teatro","r-1794283319888-7dal-2026-11-10":"software"};
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; giacHistory = DATA.giacHistory || {};
   processRecurrences();
