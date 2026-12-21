@@ -3209,6 +3209,10 @@
     try{const t=decodeURIComponent(escape(s));if(t&&t!==s&&!/\uFFFD/.test(t))return t;}catch(e){}
     const M={"Ã ":"à","Ã¨":"è","Ã©":"é","Ã¬":"ì","Ã²":"ò","Ã³":"ó","Ã¹":"ù","Ãˆ":"È","Ã‰":"É","Ã€":"À","â€™":"’","â€˜":"‘","â€œ":"“","â€":"”","â€“":"–","â€”":"—","â‚¬":"€","Â°":"°","Â ":" "};
     let t=s;Object.keys(M).sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join(M[k]);});return t;}
+  // v175: ogni canone d'affitto Cancogni ha come luogo la casa (richiesta di Danilo); vale anche per i mesi futuri
+  const CASA_LOC={lat:44.03698,lng:10.14365,label:"Via Cairoli 24 - 54100 Massa (MS)"};
+  function fixAffittoLoc(){let ch=false;expenses.forEach((e,i)=>{if(!e||isIn(e)||e.sub!=="affitto")return;if(!/cancogni/i.test((e.merchant||"")+" "+(e.note||"")))return;
+    if(!e.loc||e.loc.label!==CASA_LOC.label||e.loc.lat!==CASA_LOC.lat||e.loc.lng!==CASA_LOC.lng){expenses[i]={...e,loc:{...CASA_LOC}};ch=true;}});return ch;}
   function fixMojibake(){let ch=false;const fx=o=>{["merchant","note"].forEach(k=>{if(o&&typeof o[k]==="string"){const v=fixTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true;}}});};
     expenses.forEach(e=>{fx(e);if(e&&e.loc&&typeof e.loc.label==="string"){const v=fixTxt(e.loc.label);if(v!==e.loc.label){e.loc={...e.loc,label:v};ch=true;}}});recurrences.forEach(fx);return ch;}
   function recMigrateMoto(){let ch=false;
@@ -3216,7 +3220,7 @@
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
