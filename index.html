@@ -4010,23 +4010,17 @@
           }else tips.push({tone:"tip",ic:"🏪",st:"Il tuo esercente principale",sx:`${esc(topM)}: ${eur.format(valM)} in questo periodo.${second}`});
         }
       }
-      // Trend della somma dei periodi (ultimi periodi COMPLETATI)
+      // v193: tendenza della spesa = ultimi 90 giorni (fino a oggi) contro i 90 giorni prima (regola di Danilo: niente periodi, dato giorno per giorno)
       {
-        let aY=cyS,aM=cmS;
-        if(isCurMonth){const pc=prevCycle(cyS,cmS);aY=pc.y;aM=pc.m;}
-        const totals=[];let yy=aY,mm=aM;
-        for(let i=0;i<6;i++){totals.unshift(sumCycle(yy,mm).o);const p=prevCycle(yy,mm);yy=p.y;mm=p.m;}
-        while(totals.length>1&&totals[0]===0)totals.shift();
-        if(totals.length>=2){
-          const n=totals.length,avg=totals.reduce((a,b)=>a+b,0)/n,half=Math.max(1,Math.floor(n/2));
-          const firstAvg=totals.slice(0,half).reduce((a,b)=>a+b,0)/half;
-          const secondAvg=totals.slice(n-half).reduce((a,b)=>a+b,0)/half;
-          const pct=firstAvg>0?(secondAvg-firstAvg)/firstAvg:0;
-          const listStr=totals.map(v=>eur.format(v)).join(" · ");
-          const base=`Ultimi ${n} periodi completati (uscite registrate): ${listStr}. Media per periodo ${eur.format(avg)}.`;
-          if(pct>0.07)tips.push({tone:"warn",ic:"📈",st:"Spesa in aumento negli ultimi periodi",sx:`${base} Tendenza in crescita (circa +${Math.round(pct*100)}% tra i primi e gli ultimi periodi): tieni d'occhio le categorie che salgono.`});
-          else if(pct<-0.07)tips.push({tone:"good",ic:"📉",st:"Spesa in calo negli ultimi periodi",sx:`${base} Tendenza in calo (circa ${Math.round(pct*100)}%): bene così, stai rientrando.`});
-          else tips.push({tone:"tip",ic:"📊",st:"Spesa stabile negli ultimi periodi",sx:`${base} Tendenza sostanzialmente stabile, senza scostamenti rilevanti.`});
+        const t0=new Date();t0.setHours(0,0,0,0);const dd=n=>{const d=new Date(t0);d.setDate(d.getDate()-n);return ymd(d);};
+        const today=ymd(t0),b1=dd(89),a1=dd(179),a2=dd(90);let A=0,B=0;
+        expenses.forEach(e=>{if(isIn(e)||!e.date||e.date>today||e.date<a1)return;if(e.date>=b1)B+=e.amount;else A+=e.amount;});
+        if(A>0){
+          const pct=(B-A)/A,fmt=s=>parseYMD(s).toLocaleDateString("it-IT",{day:"numeric",month:"short"});
+          const base=`Ultimi 90 giorni (${fmt(b1)} – oggi): ${eur.format(B)}. I 90 giorni prima (${fmt(a1)} – ${fmt(a2)}): ${eur.format(A)}.`;
+          if(pct>0.07)tips.push({tone:"warn",ic:"📈",st:"Spesa in aumento negli ultimi 90 giorni",sx:`${base} Tendenza in crescita (circa +${Math.round(pct*100)}%): tieni d'occhio le categorie che salgono.`});
+          else if(pct<-0.07)tips.push({tone:"good",ic:"📉",st:"Spesa in calo negli ultimi 90 giorni",sx:`${base} Tendenza in calo (circa ${Math.round(pct*100)}%): bene così, stai rientrando.`});
+          else tips.push({tone:"tip",ic:"📊",st:"Spesa stabile negli ultimi 90 giorni",sx:`${base} Tendenza sostanzialmente stabile, senza scostamenti rilevanti.`});
         }
       }
       const macroArr=Object.entries(byMacro).sort((a,b)=>b[1]-a[1]);

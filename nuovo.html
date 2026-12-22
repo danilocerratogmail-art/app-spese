@@ -778,18 +778,26 @@ function drawSubs(){const isSub=k=>["abbonamenti","abbannuali"].includes(macOf(k
   $$("#sbTl .tk").forEach(el=>{el.onmousemove=e=>tip(e,el.title);el.onmouseleave=e=>tip(e)});}
 /* tendenze */
 let tAll=false;
-// v191 (regola di Danilo): tendenza = media degli ultimi 3 periodi, compreso quello in corso (spese registrate + ricorrenti in arrivo fino al 22),
+// v193 (regola di Danilo): tendenza = spesa degli ultimi 90 giorni (fino a oggi) contro i 90 giorni prima, aggiornata ogni giorno.
+// Niente periodi né mesi: a inizio periodo la tendenza non è falsata dalle poche spese. Spese con data futura escluse.
+const DAYN=ds=>Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10))/864e5,T90=DAYN(TODAY);
+const D90={b1:T90-89,a1:T90-179,a2:T90-90};const dsOf=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
+function trend90rows(rows){let A=0,B=0;const ch=[0,0,0,0,0,0];rows.forEach(([ds,a])=>{const n=DAYN(ds);if(n>T90||n<D90.a1)return;if(n>=D90.b1)B+=a;else A+=a;ch[Math.min(5,Math.floor((n-D90.a1)/30))]+=a});
+  const pres=ch.filter(v=>v>0.004).length/6,pct=A>0?Math.round((B-A)/A*100):(B>0?100:0);
+  return{state:pres<.6?"irr":Math.abs(pct)<8?"flat":(pct>0?"up":"down"),pct,ma:A/3,mb:B/3,A,B}}
+function trend90(fn){const rows=[];EX.forEach(e=>{if(!isIn(e)&&fn(e))rows.push([e.date,e.amount])});return trend90rows(rows)}
+// v191 (regola di Danilo, superata dalla v193): tendenza = media degli ultimi 3 periodi, compreso quello in corso (spese registrate + ricorrenti in arrivo fino al 22),
 // contro la media dei 3 periodi prima; ogni periodo nuovo la finestra scorre di uno. Con meno di 6 periodi: metà e metà.
 const TW=n=>Math.min(3,Math.floor(n/2));
 const upFor=fn=>UP.filter(u=>fn(u)).reduce((a,u)=>a+u.amount,0);
 function trendOf(series0,up=0){const series=series0.slice();if(series.length)series[series.length-1]+=up;const n=series.length,h=TW(n);const a=series.slice(n-2*h,n-h),b=series.slice(n-h);const win=series.slice(n-2*h);const pres=win.length?win.filter(v=>v>0).length/win.length:0;const avg=x=>x.length?x.reduce((t,v)=>t+v,0)/x.length:0;const ma=avg(a),mb=avg(b);
   if(pres<.6)return{state:"irr",pct:0,ma,mb};const pct=ma>0?Math.round((mb-ma)/ma*100):(mb>0?100:0);return{state:Math.abs(pct)<8?"flat":(pct>0?"up":"down"),pct,ma,mb}}
 function seriesBy(fn){const S=new Array(PERIODS.length).fill(0);EX.forEach(e=>{if(isIn(e))return;const i=PERIODS.indexOf(cyc(e.date));if(i>=0&&fn(e))S[i]+=e.amount});return S}
-function winText(){const n=PERIODS.length,h=TW(n);if(h<1)return{n,txt:"Servono almeno due periodi per calcolare le tendenze."};const A=cb(PERIODS[0]).s,B=cb(PERIODS[n-1]).last,a1=cb(PERIODS[n-2*h]).s,a2=cb(PERIODS[n-h-1]).last,b1=cb(PERIODS[n-h]).s;return{n,txt:"Media per periodo su "+n+" periodi ("+fd(A)+" – "+fd(B)+"). Tendenza: media degli ultimi "+h+" periodi ("+fd(b1)+" – "+fd(B)+", quello in corso con le spese fino a oggi e le ricorrenti in arrivo) contro i "+h+" prima ("+fd(a1)+" – "+fd(a2)+"); scorre di un periodo ogni 23. ~ = spesa irregolare."}}
+function winText(){const n=PERIODS.length;return{n,txt:"Media per periodo su "+n+" periodi ("+fd(cb(PERIODS[0]).s)+" – "+fd(cb(PERIODS[n-1]).last)+"). Tendenza: spesa degli ultimi 90 giorni ("+fd(new Date(dsOf(D90.b1)+"T00:00:00"))+" – oggi) contro i 90 giorni prima ("+fd(new Date(dsOf(D90.a1)+"T00:00:00"))+" – "+fd(new Date(dsOf(D90.a2)+"T00:00:00"))+"), aggiornata ogni giorno. ~ = spesa irregolare."}}
 function spark(S,col){const mx=Math.max(...S)||1;return '<svg class="sp" viewBox="0 0 120 30" style="width:100%;height:30px"><polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+S.map((v,i)=>(i*120/(S.length-1)).toFixed(1)+","+(28-v/mx*26).toFixed(1)).join(" ")+'"/></svg>'}
 const ARW={up:'<span class="arw up" title="in crescita">↑</span>',down:'<span class="arw dn" title="in calo">↓</span>',flat:'<span class="arw fl" title="stabile">→</span>',irr:'<span class="arw ir" title="irregolare">~</span>'};
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-tk]");if(!t)return;const mk=macOf(t.dataset.tk);try{mOpen[mk]=true;drawMedie()}catch(e){}const r=document.querySelector('#mL [data-mk="'+mk+'"]');if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1600)}});
-function drawTrends(){const subs=[...new Set(EX.filter(e=>!isIn(e)).map(e=>e.sub))];const R=subs.map(k=>{const S=seriesBy(e=>e.sub===k);const t=trendOf(S,upFor(e=>e.sub===k));return{k,S,avg:S.reduce((a,v)=>a+v,0)/S.length,...t}}).filter(x=>x.avg>=5);
+function drawTrends(){const subs=[...new Set(EX.filter(e=>!isIn(e)).map(e=>e.sub))];const R=subs.map(k=>{const S=seriesBy(e=>e.sub===k);const t=trend90(e=>e.sub===k);return{k,S,avg:S.reduce((a,v)=>a+v,0)/S.length,...t}}).filter(x=>x.avg>=5);
   const rank=x=>x.state==="up"?1000+x.pct:x.state==="irr"?0:x.state==="flat"?-1:-1000+x.pct;R.sort((a,b)=>rank(b)-rank(a)||b.avg-a.avg);
   const up=R.filter(x=>x.state==="up"),w=winText(),totAvg=R.reduce((a,x)=>a+x.avg,0);
   $("#tT").innerHTML=up.length?'La spesa sta salendo in <em>'+up.length+(up.length===1?' sottovoce':' sottovoci')+'</em>':'Nessuna sottovoce in crescita';$("#tS").textContent=w.txt;
@@ -798,8 +806,8 @@ function drawTrends(){const subs=[...new Set(EX.filter(e=>!isIn(e)).map(e=>e.sub
   const mxA=T6[0]?T6[0].avg:1,tc=x=>x.state==="up"?css("--bad"):x.state==="down"?css("--ok"):css("--ink2");
   $("#tHd").innerHTML='<div class="thl"><div class="thk">Cosa assorbe di più · '+E(totAvg)+' a periodo in tutto</div>'+T6.map((x,i)=>'<div class="tk6" data-tk="'+x.k+'" data-tip="'+esc(lab(x.k))+' · '+E(x.avg)+' a periodo · '+Math.round(x.avg/totAvg*100)+'% del totale"><span class="r">'+(i+1)+'</span><span class="nm">'+ico(x.k)+' '+esc(lab(x.k))+'</span><div class="bw"><i style="width:'+(x.avg/mxA*100)+'%;background:'+tc(x)+';animation-delay:'+(i*.07)+'s"></i></div><b class="n">'+E(x.avg)+'</b><span class="pc">'+Math.round(x.avg/totAvg*100)+'%</span>'+ARW[x.state]+'</div>').join("")+
     '<div class="tnote">Le prime 6 sottovoci valgono il '+Math.round(T6.reduce((a,x)=>a+x.avg,0)/totAvg*100)+'% della spesa. Colore e freccia: <b class="up">↑ in crescita</b> · <b class="dn">↓ in calo</b> · → stabile · ~ irregolare.</div></div>'+
-    '<div class="thr"><div class="thk">Cresce di più in euro</div>'+gr.map(x=>'<div class="tg"><span class="arw up">↑</span><span class="t">'+ico(x.k)+' '+esc(lab(x.k))+'<small>da '+E(x.ma)+' a '+E(x.mb)+' a periodo</small></span><b class="n up">+'+E(x.de)+'</b></div>').join("")+
-    (dn.length?'<div class="thk" style="margin-top:12px">Scende di più</div>'+dn.map(x=>'<div class="tg"><span class="arw dn">↓</span><span class="t">'+ico(x.k)+' '+esc(lab(x.k))+'<small>da '+E(x.ma)+' a '+E(x.mb)+' a periodo</small></span><b class="n dn">−'+E(-x.de)+'</b></div>').join(""):'')+'</div>';
+    '<div class="thr"><div class="thk">Cresce di più in euro</div>'+gr.map(x=>'<div class="tg"><span class="arw up">↑</span><span class="t">'+ico(x.k)+' '+esc(lab(x.k))+'<small>da '+E(x.ma)+' a '+E(x.mb)+' ogni 30 giorni</small></span><b class="n up">+'+E(x.de)+'</b></div>').join("")+
+    (dn.length?'<div class="thk" style="margin-top:12px">Scende di più</div>'+dn.map(x=>'<div class="tg"><span class="arw dn">↓</span><span class="t">'+ico(x.k)+' '+esc(lab(x.k))+'<small>da '+E(x.ma)+' a '+E(x.mb)+' ogni 30 giorni</small></span><b class="n dn">−'+E(-x.de)+'</b></div>').join(""):'')+'</div>';
   $$("#tHd [data-tip]").forEach(el=>{el.onmousemove=e=>tip(e,el.dataset.tip);el.onmouseleave=e=>tip(e)});
   const L=tAll?R:R.slice(0,8);
   $("#tL").innerHTML=L.map(x=>{const col=x.state==="up"?css("--bad"):x.state==="down"?css("--ok"):css("--mute");const lbl=x.state==="up"?'<b class="up n">+'+x.pct+'%</b>':x.state==="down"?'<b class="dn n">'+x.pct+'%</b>':x.state==="irr"?'<span class="mu">irregolare</span>':'<span class="mu">stabile</span>';
@@ -808,7 +816,7 @@ function drawTrends(){const subs=[...new Set(EX.filter(e=>!isIn(e)).map(e=>e.sub
 /* medie */
 const mOpen={};
 function drawMedie(){const w=winText();$("#mS").textContent=w.txt+" Tocca una categoria per vedere voci e singole spese.";
-  const R=MACROS.map(m=>{const S=seriesBy(e=>macOf(e.sub)===m.key),items=EX.filter(e=>!isIn(e)&&macOf(e.sub)===m.key&&PERIODS.includes(cyc(e.date)));const tot=S.reduce((a,v)=>a+v,0);return{m,S,items,tot,avg:tot/S.length,...trendOf(S,upFor(e=>macOf(e.sub)===m.key))}}).filter(x=>x.avg>.5);
+  const R=MACROS.map(m=>{const S=seriesBy(e=>macOf(e.sub)===m.key),items=EX.filter(e=>!isIn(e)&&macOf(e.sub)===m.key&&PERIODS.includes(cyc(e.date)));const tot=S.reduce((a,v)=>a+v,0);return{m,S,items,tot,avg:tot/S.length,...trend90(e=>macOf(e.sub)===m.key)}}).filter(x=>x.avg>.5);
   const rank=x=>x.state==="up"?1000+x.pct:x.state==="irr"?0:x.state==="flat"?-1:-1000+x.pct;R.sort((a,b)=>rank(b)-rank(a)||b.avg-a.avg);
   $("#mL").innerHTML=R.map(x=>{const col=PAL[x.m.key],op=!!mOpen[x.m.key];const pl='<span class="ch">'+ARW[x.state]+(x.state==="up"?'<b class="up n">+'+x.pct+'%</b>':x.state==="down"?'<b class="dn n">'+x.pct+'%</b>':'<span class="mu">'+(x.state==="irr"?"irregolare":"stabile")+'</span>')+'</span>';
     let h='<div class="mrow'+(op?" open":"")+'" data-mk="'+x.m.key+'"><span class="cv">›</span><span class="nm"><i style="background:'+col+'1f;color:'+col+'">'+x.m.icon+'</i>'+esc(x.m.label)+'</span><span class="av n">'+E(x.avg)+'<small>a periodo</small></span><span style="justify-self:end">'+pl+'</span></div>';
@@ -1033,12 +1041,8 @@ function renderDD(){
   const F=DDR.filter(r=>ddPass(r,null)),tot=F.reduce((a,r)=>a+r.a,0),nP=ddNP(),bud=ddBud();
   const FT=DDR.filter(r=>{if(ddQOn()&&!ddQOk(r.txt,r.e.date))return false;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
   const S=DDP.map(i=>FT.filter(r=>r.p===i).reduce((a,r)=>a+r.a,0));
-  // v191: ultimi 3 periodi (quello in corso con spese fino a oggi + ricorrenti in arrivo della selezione) contro i 3 prima, finestra che scorre
-  const upSel=UP.reduce((a,u)=>{const g=grpOf(u.sub),mr=u.r&&u.r.merchant||"",nt=u.r&&u.r.note||"";const row={p:CUR,y:ddYear(CUR),t:ddTipo(g),v:g.id,s:u.sub,m:ddKey(mr),n:ddKey(nt),txt:ddNorm([mr,nt,lab(u.sub),g.label,String(u.amount.toFixed(2)).replace(".",",")].join(" "))};
-    if(ddQOn()&&!ddQOk(row.txt,u.date))return a;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(row[d])))return a}return a+u.amount},0);
-  const cl=S.slice();if(cl.length&&DDP[DDP.length-1]===CUR)cl[cl.length-1]+=upSel;const h=TW(cl.length);
-  const tr=h<1?null:(()=>{const a=ddAvg(cl.slice(cl.length-2*h,cl.length-h)),b=ddAvg(cl.slice(cl.length-h));return a>0?(b-a)/a:(b>0?1:0)})();
-  const trLab=h<1?"":(perLab(DDP[DDP.length-h])+" … in corso vs "+perLab(DDP[DDP.length-2*h])+" … "+perLab(DDP[DDP.length-h-1]));
+  // v193: ultimi 90 giorni (fino a oggi) contro i 90 prima, sulle spese della selezione (filtri non di tempo e ricerca)
+  const t90=trend90rows(FT.map(r=>[r.e.date,r.a])),tr=t90.A>0||t90.B>0?(t90.A>0?(t90.B-t90.A)/t90.A:1):null;
   const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",sgn=x=>(x>0?"+":"")+E(x);
   const mp=nP>0?tot/nP:0;
   // entrate: dipendono solo da anno e periodo (lo stipendio anticipato conta nel periodo che paga, come nel Cruscotto)
@@ -1057,7 +1061,7 @@ function renderDD(){
   if(bud!==null){const sc=mp-bud;K.push(["Budget mensile",E(bud),DDF.v!==undefined?(DDF.v.length>1?"delle "+DDF.v.length+" voci":"della voce"):(DDF.t!==undefined?(DDF.t.length>1?"dei gruppi scelti":"del gruppo"):"di tutte le voci")]);K.push(["Scostamento medio",sgn(sc),bud>0?pct(sc/bud)+" sul budget":"",sc>0?"var(--bad)":"var(--ok)"])}
   else{K.push(["Budget","—","esiste solo per voci e gruppi","var(--mute)"]);K.push(["Spesa media",F.length?E(tot/F.length):"—","per singola spesa"])}
   K.push(["Periodo in corso",E(S[S.length-1]),fd(cb(CUR).s)+" – "+fd(TODAY)]);
-  K.push(["Tendenza",tr===null?"—":(Math.abs(tr)<.1?"→ stabile":(tr>0?"↑ in salita":"↓ in discesa")),tr===null?"servono 2 periodi":pct(tr)+": ultimi "+h+" periodi vs i "+h+" prima",tr===null||Math.abs(tr)<.1?"":(tr>0?"var(--bad)":"var(--ok)")]);
+  K.push(["Tendenza",tr===null?"—":(Math.abs(tr)<.1?"→ stabile":(tr>0?"↑ in salita":"↓ in discesa")),tr===null?"nessuna spesa negli ultimi 180 giorni":pct(tr)+": ultimi 90 giorni vs i 90 prima",tr===null||Math.abs(tr)<.1?"":(tr>0?"var(--bad)":"var(--ok)")]);
   const big=F.slice().sort((a,b)=>b.a-a.a)[0];K.push(["Spesa più alta",big?E(big.a):"—",big?(fd(big.e.date)+" · "+(big.mn||big.nn||lab(big.s))).slice(0,40):""]);
   $("#ddKp").innerHTML=K.map(k=>'<div><small>'+k[0]+'</small><b class="n"'+(k[3]?' style="color:'+k[3]+'"':'')+'>'+k[1]+'</b><em>'+esc(k[2])+'</em></div>').join("");
   // mappe
