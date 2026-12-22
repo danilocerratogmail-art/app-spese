@@ -3262,7 +3262,9 @@
   function fixMerchRules(){let ch=false;const fx=(arr,isRec)=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=merchRuleFor(e.sub);if(m&&e.merchant!==m){arr[i]={...e,merchant:m};ch=true}});
     fx(expenses);fx(recurrences,true);
     // v187: caffè al bar da 1,30 a 3,60 € senza esercente = Arcobar (richiesta di Danilo); esclusi quelli con posizione fuori Massa (autostrada, Lucca, Sarzana…)
-    expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});return ch}
+    expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});
+    // v197: bar e sigarette con posizione in Via Ventisette Aprile (Massa) = Arcobar (richiesta di Danilo), qualunque importo
+    expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&(e.sub==="bar"||e.sub==="sigarette")&&!String(e.merchant||"").trim()&&e.loc&&/(ventisette|xxvii)\s+aprile/i.test(e.loc.label||"")){expenses[i]={...e,merchant:"Arcobar"};ch=true}});return ch}
   function fixVarie(){let ch=false;expenses.forEach((e,i)=>{if(!e)return;const id=String(e.id);
     if(e.sub==="varie"&&VARIE_MAP[id]){expenses[i]={...e,sub:VARIE_MAP[id]};ch=true;}
     if(["1795023946120-fu91d"].includes(id)&&e.note==="Ombtello"){expenses[i]={...expenses[i],note:"Ombrello"};ch=true;}});return ch;}

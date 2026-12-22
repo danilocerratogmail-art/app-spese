@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v187. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v197. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}
@@ -252,13 +252,15 @@ function calcolaWidget_(DATA) {
       return tail(t);}
   function fixAffittoLoc(){let ch=false,need=false;const c=geoCache();
       PLACE_RULES.forEach(r=>{const co=r.lat!==undefined?{lat:r.lat,lng:r.lng}:c[r.label];
-        expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub))return;if(r.ids?!r.ids.includes(String(e.id)):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
+        expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub))return;if(r.ids?!r.ids.includes(String(e.id)):r.lre?!(e.loc&&r.lre.test(e.loc.label||"")):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
           if(!co){if(!e.loc||e.loc.label!==r.label)need=true;return;}
           if(!e.loc||e.loc.label!==r.label||e.loc.lat!==co.lat||e.loc.lng!==co.lng){expenses[i]={...e,loc:{...(e.loc&&e.loc.time?{time:e.loc.time}:{}),lat:co.lat,lng:co.lng,label:r.label}};ch=true;}});});
       if(need)setTimeout(geocodePlaces,1500);return ch;}
   function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
   var PLACE_RULES=[
       {re:/cancogni/i,sub:"affitto",label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
+      // v196: le spese con posizione «Massa, Via Cairoli» (presa dal telefono) prendono l'indirizzo completo di casa (richiesta di Danilo)
+      {lre:/^\s*massa,\s*via cairoli\s*$/i,label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
       {re:/ducati\s*carrara/i,label:"Via 20 Settembre 177/E/5 - Carrara (MS)",q:"Viale XX Settembre 177, Carrara, Toscana, Italia"},
       {re:/poltrone\s*e\s*sof/i,label:"Via Variante Aurelia, 47 – 19038 Sarzana (SP)",q:"Via Variante Aurelia 47, 19038 Sarzana, Italia"},
       // festa di Giulia del 14/06/2026 (Naboo Beach e autista): solo queste due spese
@@ -278,7 +280,9 @@ function calcolaWidget_(DATA) {
   function fixMerchRules(){let ch=false;const fx=(arr,isRec)=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=merchRuleFor(e.sub);if(m&&e.merchant!==m){arr[i]={...e,merchant:m};ch=true}});
       fx(expenses);fx(recurrences,true);
       // v187: caffè al bar da 1,30 a 3,60 € senza esercente = Arcobar (richiesta di Danilo); esclusi quelli con posizione fuori Massa (autostrada, Lucca, Sarzana…)
-      expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});return ch}
+      expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});
+      // v197: bar e sigarette con posizione in Via Ventisette Aprile (Massa) = Arcobar (richiesta di Danilo), qualunque importo
+      expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&(e.sub==="bar"||e.sub==="sigarette")&&!String(e.merchant||"").trim()&&e.loc&&/(ventisette|xxvii)\s+aprile/i.test(e.loc.label||"")){expenses[i]={...e,merchant:"Arcobar"};ch=true}});return ch}
   function merchRuleFor(sub){if(MERCH_SUB[sub])return MERCH_SUB[sub];const sb=SUBS.find(x=>x.key===sub);return sb&&MERCH_RULES[sb.macro]||null}
   var MERCH_RULES={telefoni:"Vodafone",affitto:"Cancogni",luce:"Fastweb",paghetta:"Giulia",coro:"Le Voci Del 48"};
   var MERCH_SUB={claude:"Anthropic"};
