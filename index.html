@@ -3490,14 +3490,16 @@
     el.className="bud-hint "+(g.acc?"":(newT>B?"over":(newT>B*.8?"":"ok")));el.innerHTML=t;}catch(e){el.classList.add("hidden");}}
   // v143: riepilogo minimo per il widget dell'iPhone (solo cifre: nessun movimento, nome o saldo)
   let _wgT=null;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload()};}
   // (v154) voci libere per il widget «Voci libere»: speso nel periodo (ricorrenti in arrivo comprese) e budget
   function liberePayload(f){try{
     // (v156) per il widget «Oggi per voce»: p = speso registrato nel periodo prima di oggi, t = speso oggi
-    const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),td=todayStr(),P={},T={};
-    expenses.forEach(x=>{if(isIn(x)||!x.date||x.date<s0||x.date>td)return;const g=bGrpOf(x.sub);if(x.date===td)T[g.id]=(T[g.id]||0)+x.amount;else P[g.id]=(P[g.id]||0)+x.amount;});
+    const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),td=todayStr(),P={},T={},Q={};
+    // (v202) q = speso negli ultimi 14 giorni (oggi compreso), per la freccia del widget «Ritmo del periodo»
+    const tq=parseYMD(td);tq.setDate(tq.getDate()-13);const q0=ymd(tq);
+    expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;const g=bGrpOf(x.sub);if(x.date>=q0)Q[g.id]=(Q[g.id]||0)+x.amount;if(x.date<s0)return;if(x.date===td)T[g.id]=(T[g.id]||0)+x.amount;else P[g.id]=(P[g.id]||0)+x.amount;});
     const r2=v=>Math.round((v||0)*100)/100;
-    return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id])}));}catch(e){return null;}}
+    return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id]),q:r2(Q[g.id])}));}catch(e){return null;}}
   // (v154) giacenza a fine periodo per il widget: oggi, al 22 (stesso calcolo della rotta del Cruscotto), uscite ed entrate in arrivo, ultime foto di fine periodo
   function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0;const items=[];
     const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
