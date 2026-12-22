@@ -573,6 +573,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     </section>
     <section class="card c12 sec rv" id="s-ddbil" data-name="Bilancio">
       <h2>Spese, entrate e avanzo, periodo per periodo</h2><div class="sub" id="ddBilS"></div>
+      <div class="ddsort"><button id="ddBilX" class="ddxls" aria-label="Esporta in Excel spese, entrate e avanzo per periodo">⬇ Excel</button></div>
       <div id="ddBil" style="margin-top:14px;display:flex;flex-direction:column;gap:16px"></div>
     </section>
   </div>
@@ -1110,8 +1111,10 @@ function ddTrend(FT,bud){const s=$("#ddTr");s.innerHTML="";const W=Math.max(560,
   $("#ddTrS").textContent="Linea verde: per ogni giorno, la spesa dei 90 giorni fino a quel giorno divisa per 3 (quanto spendi ogni 30 giorni). Tratteggio: tendenza da 90 giorni fa ("+fd(dsOf(past))+") a oggi, cioè ultimi 90 giorni contro i 90 prima"+(bud!==null&&bud>0?" · rosso: budget mensile":"")+"."}
 // v195: tre card per ogni periodo (uscite, entrate, avanzo o disavanzo), dal più recente al più vecchio; ogni periodo nuovo aggiunge la sua riga da solo.
 // Tutte le voci (non seguono le scelte su voci, esercenti o ricerca); seguono solo anno e periodo scelti. Entrate come nel Cruscotto (stipendio anticipato nel periodo che paga).
+let ddBilL=[];
 function ddBilancio(){const P=DDP.filter(p=>ddIn("y",ddYear(p))&&ddIn("p",p)).slice().reverse();
   const out=new Map(),inc=new Map();DDR.forEach(r=>out.set(r.p,(out.get(r.p)||0)+r.a));EX.forEach(e=>{if(isIn(e)&&e.date<=TODAY){const p=cycFlow(e);inc.set(p,(inc.get(p)||0)+e.amount)}});
+  ddBilL=P.map(p=>({p,o:out.get(p)||0,i:inc.get(p)||0}));$("#ddBilX").disabled=!P.length;
   const nc=Object.keys(DDF).some(d=>d!=="y"&&d!=="p")||ddQOn();
   $("#ddBilS").textContent="Dal periodo più recente al più vecchio. Uscite ed entrate registrate fino a oggi, tutte le voci"+(nc?" (non seguono le scelte su voci, esercenti o ricerca)":"")+".";
   $("#ddBil").innerHTML=P.length?P.map(p=>{const o=out.get(p)||0,i=inc.get(p)||0,d=i-o,now=p===CUR;
@@ -1184,6 +1187,20 @@ function ddExport(){if(!ddLastL||!ddLastL.F.length){toast("Nessuna spesa da espo
     const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download=name;doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     toast("Excel pronto: "+F.length+(F.length===1?" spesa":" spese"))}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
 $("#ddXls").onclick=ddExport;
+// v198: esporta in Excel la tabella «Spese, entrate e avanzo, periodo per periodo» (stesso ordine: dal più recente)
+$("#ddBilX").onclick=()=>{if(!ddBilL.length){toast("Nessun periodo da esportare");return}
+  const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),r2=v=>Math.round(v*100)/100;
+  ddLoadXlsx(X=>{try{
+    const rows=[["Periodo","Dal","Al","Spese (€)","Entrate (€)","Avanzo / disavanzo (€)","% delle entrate","Note"]];
+    ddBilL.forEach(b=>{const c=cb(b.p),d=b.i-b.o;rows.push([perLab(b.p),xd(iso(c.s)),xd(iso(c.last)),r2(b.o),r2(b.i),r2(d),b.i>0?d/b.i:"",b.p===CUR?"in corso, fino a oggi":""])});
+    const n=ddBilL.length;rows.push([]);rows.push(["Totale","","",{f:"SUM(D2:D"+(n+1)+")"},{f:"SUM(E2:E"+(n+1)+")"},{f:"SUM(F2:F"+(n+1)+")"},{f:"IF(E"+(n+3)+"=0,\"\",F"+(n+3)+"/E"+(n+3)+")"},""]);
+    const ws=X.utils.aoa_to_sheet(rows);
+    for(let i=2;i<=n+3;i++){["B","C"].forEach(k=>{if(ws[k+i]&&i<=n+1)ws[k+i].z="dd/mm/yyyy"});["D","E","F"].forEach(k=>{if(ws[k+i])ws[k+i].z="#,##0.00"});if(ws["G"+i])ws["G"+i].z="0%"}
+    ws["!cols"]=[{wch:18},{wch:11},{wch:11},{wch:13},{wch:13},{wch:20},{wch:15},{wch:20}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Per periodo");
+    const buf=X.write(wb,{bookType:"xlsx",type:"array"}),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download="Spese entrate avanzo per periodo "+TODAY+".xlsx";doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("Excel pronto: "+n+(n===1?" periodo":" periodi"))}catch(e){console.error(e);toast("Esportazione non riuscita")}})};
 {let qT=null;$("#ddQ").addEventListener("input",ev=>{clearTimeout(qT);qT=setTimeout(()=>{{const q=ddParseQ(ev.target.value);ddQt=q.W;ddQd=q.D}ddSeen();renderDD()},250)});
   $("#ddQ").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();ev.target.blur()}})}
 $("#ddReset").onclick=()=>{DDF={};ddAdd={};ddQt=[];ddQd=[];$("#ddQ").value="";renderDD();toast("Tutte le scelte tolte")};
