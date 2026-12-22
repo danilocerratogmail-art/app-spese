@@ -1077,7 +1077,7 @@ function renderDD(){
   ddDimMap($("#ddM4"),"m",{name:r=>r.mn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddDimMap($("#ddM5"),"n",{name:r=>r.nn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddCharts(S,bud);
-  try{ddTrend(S,bud)}catch(e){console.error(e)}
+  try{ddTrend(FT,bud)}catch(e){console.error(e)}
   ddList(F,tot);
   try{ddDrawMap(F)}catch(e){console.error(e)}
   ddBarTop()}
@@ -1133,38 +1133,38 @@ function ddCharts(S,bud){
   $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v&&DDF.v.includes(x.g.id)?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
   $$("#ddC4 button").forEach(b=>b.onclick=()=>{ddToggle("v",b.dataset.v,!!ddAdd.v);ddSeen();renderDD()})}
 // v184: elenco delle singole spese della selezione, ordinabile, ogni spesa si apre in modifica
-// v189: andamento della selezione periodo per periodo con linea di tendenza (minimi quadrati sui periodi chiusi), stile «Giacenza nel tempo»
-function ddTrend(S,bud){const s=$("#ddTr");s.innerHTML="";const W=Math.max(560,Math.min(1100,(s.clientWidth||640))),H=280,L=52,R=20,T=34,B=30;s.setAttribute("viewBox","0 0 "+W+" "+H);
-  const P=DDP.slice(-12),V=P.map(i=>S[DDP.indexOf(i)]),cl=P.map((p,k)=>({p,k,v:V[k]})).filter(o=>o.p<CUR),NF=3;
-  let a=0,b=0;const n=cl.length;if(n>=2){const mx_=cl.reduce((t,o)=>t+o.k,0)/n,my=cl.reduce((t,o)=>t+o.v,0)/n,sxx=cl.reduce((t,o)=>t+(o.k-mx_)**2,0);b=sxx?cl.reduce((t,o)=>t+(o.k-mx_)*(o.v-my),0)/sxx:0;a=my-b*mx_}
-  const tr=k=>a+b*k,K=P.length+NF-1,fut=[];for(let k=P.length;k<=K;k++)fut.push(k);
-  const vals=V.concat(n>=2?[tr(0),tr(K)]:[]).concat(bud!==null?[bud]:[]),top=Math.max(...vals,1),stp=top>20000?5000:top>8000?2000:top>3000?1000:top>1200?500:top>500?200:top>200?100:50;
-  const mx=Math.ceil(top*1.08/stp)*stp,mn=Math.min(0,Math.floor(Math.min(...vals)/stp)*stp);
-  const X=k=>L+k/(K||1)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
-  for(let g=mn;g<=mx+.001;g+=stp){mk("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:css("--line"),"stroke-dasharray":g===0?"":"2 4"},s);tx(s,L-8,Y(g)+4,g?(g>=1000?(g/1000).toLocaleString("it-IT")+"k":String(g)):"0",{"text-anchor":"end","font-weight":600})}
-  if(bud!==null&&bud>0){mk("line",{x1:L,x2:W-R,y1:Y(bud),y2:Y(bud),stroke:"#C2412D","stroke-width":1.5,"stroke-dasharray":"2 5",opacity:.7},s);tx(s,W-R,Y(bud)-6,"budget "+E(bud),{"text-anchor":"end",fill:"#C2412D","font-size":11.5,"font-weight":700})}
-  const ck=P.map((p,k)=>k).filter(k=>P[k]<CUR),cur=P.indexOf(CUR);
-  if(ck.length){const dP=ck.map((k,i)=>(i?"L":"M")+X(k)+" "+Y(V[k])).join(" ");
-    const gr=mk("linearGradient",{id:"ddgg",x1:0,x2:0,y1:0,y2:1},mk("defs",{},s));mk("stop",{offset:0,"stop-color":css("--ok"),"stop-opacity":.28},gr);mk("stop",{offset:1,"stop-color":css("--ok"),"stop-opacity":0},gr);
-    mk("path",{d:dP+" L"+X(ck[ck.length-1])+" "+Y(Math.max(mn,0))+" L"+X(ck[0])+" "+Y(Math.max(mn,0))+" Z",fill:"url(#ddgg)"},s);
-    const ln=mk("path",{d:dP,fill:"none",stroke:css("--ok"),"stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round"},s);
-    try{const Lg=ln.getTotalLength();ln.style.strokeDasharray=Lg;ln.style.strokeDashoffset=Lg;ln.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,1,.3,1)";requestAnimationFrame(()=>requestAnimationFrame(()=>ln.style.strokeDashoffset=0))}catch(e){}
-    if(cur>=0)mk("path",{d:"M"+X(ck[ck.length-1])+" "+Y(V[ck[ck.length-1]])+" L"+X(cur)+" "+Y(V[cur]),fill:"none",stroke:css("--ok"),"stroke-width":2,"stroke-dasharray":"5 6"},s)}
-  // linea di tendenza: dai periodi chiusi, prolungata di 3 periodi
-  if(n>=2){mk("line",{x1:X(0),y1:Y(tr(0)),x2:X(K),y2:Y(tr(K)),stroke:css("--ink"),"stroke-width":2,"stroke-dasharray":"8 6",opacity:.75},s);
-    fut.forEach(k=>mk("circle",{cx:X(k),cy:Y(tr(k)),r:4,fill:css("--card"),stroke:css("--mute"),"stroke-width":2},s));
-    tx(s,X(K),Y(tr(K))-12,"tendenza "+E(Math.max(0,tr(K))),{"text-anchor":"end",fill:css("--ink2"),"font-size":12.5,"font-weight":800})}
-  const isP=i=>DDF.p!==undefined&&DDF.p.includes(String(i)),dimP=i=>!ddIn("p",i)||!ddIn("y",ddYear(i));
-  P.forEach((p,k)=>{const now=p===CUR,c=mk("circle",{cx:X(k),cy:Y(V[k]),r:now?7:(isP(p)?6:4),fill:now?css("--card"):css("--ok"),stroke:css("--ok"),"stroke-width":now?3.5:2,opacity:dimP(p)?.35:1},s);
-    const h=mk("circle",{cx:X(k),cy:Y(V[k]),r:14,fill:"transparent",style:"cursor:pointer"},s);h.onmousemove=e=>tip(e,perLab(p)+(now?" (in corso, fino a oggi)":"")+" · "+E(V[k])+(n>=2&&!now?"<br>tendenza "+E(tr(k)):""));h.onmouseleave=e=>tip(e)});
-  const lbl=k=>{const d=cb(P[0]+k).last;return MM[d.getMonth()]+(d.getMonth()===0?" "+String(d.getFullYear()).slice(2):"")};
-  for(let k=0;k<=K;k++)tx(s,X(k),H-8,lbl(k),{"text-anchor":"middle","font-weight":k===cur?800:600,fill:k>cur&&cur>=0?css("--mute"):css("--ink2")});
-  const mi=ck.length?ck.reduce((x,k)=>V[k]>V[x]?k:x,ck[0]):-1;if(mi>=0&&mi!==cur)tx(s,X(mi),Y(V[mi])-14,E(V[mi]),{"text-anchor":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
-  if(cur>=0)tx(s,X(cur),Y(V[cur])-16,"in corso "+E(V[cur]),{"text-anchor":cur===K?"end":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
-  // titolo e spiegazione
-  const avg=n?cl.reduce((t,o)=>t+o.v,0)/n:0,rel=avg>0?b/avg:0;
-  $("#ddTrT").innerHTML=n<2?"Andamento della selezione":(Math.abs(rel)<.03?'Spesa <span class="g">stabile</span>, periodo dopo periodo':(b>0?'La spesa sale di <em>'+E(b)+'</em> a periodo':'La spesa scende di <span class="g">'+E(-b)+'</span> a periodo'));
-  $("#ddTrS").textContent=n<2?"Servono almeno due periodi chiusi per la tendenza.":"Verde: periodi chiusi (mese in cui finiscono) · cerchio vuoto: periodo in corso, fino a oggi · tratteggio: tendenza degli ultimi "+n+" periodi chiusi (media "+E(avg)+"), prolungata di "+NF+(bud!==null&&bud>0?" · rosso: budget":"")+"."}
+// v194: andamento della selezione giorno per giorno sulla regola dei 90 giorni.
+// Linea = spesa degli ultimi 90 giorni ÷ 3 (cioè ogni 30 giorni), calcolata per ogni giorno; tratteggio = tendenza dal valore di 90 giorni fa a oggi
+// (è esattamente il confronto «ultimi 90 giorni contro i 90 prima» del riquadro Tendenza).
+function ddTrend(FT,bud){const s=$("#ddTr");s.innerHTML="";const W=Math.max(560,Math.min(1100,(s.clientWidth||640))),H=280,L=52,R=20,T=34,B=30;s.setAttribute("viewBox","0 0 "+W+" "+H);
+  const D0=DDR.length?Math.min(...DDR.map(r=>DAYN(r.e.date))):T90,day=new Map();FT.forEach(r=>{const n=DAYN(r.e.date);if(n<=T90)day.set(n,(day.get(n)||0)+r.a)});
+  const first=D0+89;
+  if(first>T90){$("#ddTrT").textContent="Andamento della selezione";$("#ddTrS").textContent="Servono almeno 90 giorni di spese per disegnare l'andamento.";return}
+  const cum=[];let c=0;for(let n=D0-1;n<=T90;n++){c+=day.get(n)||0;cum.push(c)}const at=n=>cum[n-(D0-1)];
+  const P=[];for(let n=first;n<=T90;n++)P.push({n,v:(at(n)-at(n-90))/3});
+  const past=T90-90,pv=past>=first?P[past-first].v:null,now=P[P.length-1].v;
+  const vals=P.map(o=>o.v).concat(bud!==null&&bud>0?[bud]:[]),top=Math.max(...vals,1),stp=top>20000?5000:top>8000?2000:top>3000?1000:top>1200?500:top>500?200:top>200?100:50,mx=Math.ceil(top*1.12/stp)*stp;
+  const X=n=>L+(n-first)/Math.max(1,T90-first)*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
+  for(let g=0;g<=mx+.001;g+=stp){mk("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:css("--line"),"stroke-dasharray":g===0?"":"2 4"},s);tx(s,L-8,Y(g)+4,g?(g>=1000?(g/1000).toLocaleString("it-IT")+"k":String(g)):"0",{"text-anchor":"end","font-weight":600})}
+  if(bud!==null&&bud>0){mk("line",{x1:L,x2:W-R,y1:Y(bud),y2:Y(bud),stroke:"#C2412D","stroke-width":1.5,"stroke-dasharray":"2 5",opacity:.7},s);tx(s,L+6,Y(bud)-6,"budget "+E(bud)+" al mese",{fill:"#C2412D","font-size":11.5,"font-weight":700})}
+  const dP=P.map((o,i)=>(i?"L":"M")+X(o.n).toFixed(1)+" "+Y(o.v).toFixed(1)).join(" ");
+  const gr=mk("linearGradient",{id:"ddgg",x1:0,x2:0,y1:0,y2:1},mk("defs",{},s));mk("stop",{offset:0,"stop-color":css("--ok"),"stop-opacity":.28},gr);mk("stop",{offset:1,"stop-color":css("--ok"),"stop-opacity":0},gr);
+  mk("path",{d:dP+" L"+X(T90)+" "+Y(0)+" L"+X(first)+" "+Y(0)+" Z",fill:"url(#ddgg)"},s);
+  const ln=mk("path",{d:dP,fill:"none",stroke:css("--ok"),"stroke-width":3,"stroke-linejoin":"round","stroke-linecap":"round"},s);
+  try{const Lg=ln.getTotalLength();ln.style.strokeDasharray=Lg;ln.style.strokeDashoffset=Lg;ln.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,1,.3,1)";requestAnimationFrame(()=>requestAnimationFrame(()=>ln.style.strokeDashoffset=0))}catch(e){}
+  // mesi sull'asse
+  for(let n=first;n<=T90;n++){const d=new Date(n*864e5);if(d.getUTCDate()===1){mk("line",{x1:X(n),x2:X(n),y1:H-B,y2:H-B+4,stroke:css("--mute")},s);tx(s,X(n),H-8,MM[d.getUTCMonth()]+(d.getUTCMonth()===0?" "+String(d.getUTCFullYear()).slice(2):""),{"text-anchor":"middle","font-weight":600})}}
+  // tendenza: da 90 giorni fa a oggi
+  const up=pv!==null&&now>pv*1.08,dn=pv!==null&&now<pv*.92,tc=up?css("--bad"):dn?css("--ok"):css("--ink2");
+  if(pv!==null){mk("line",{x1:X(past),y1:Y(pv),x2:X(T90),y2:Y(now),stroke:tc,"stroke-width":2.2,"stroke-dasharray":"8 6"},s);
+    mk("circle",{cx:X(past),cy:Y(pv),r:6,fill:css("--card"),stroke:css("--ink2"),"stroke-width":2.5},s);tx(s,X(past),Y(pv)-14,"90 giorni fa "+E(pv),{"text-anchor":"middle",fill:css("--ink2"),"font-size":12.5,"font-weight":800})}
+  mk("circle",{cx:X(T90),cy:Y(now),r:7,fill:css("--card"),stroke:css("--ok"),"stroke-width":3.5},s);tx(s,X(T90),Y(now)-16,"oggi "+E(now),{"text-anchor":"end",fill:css("--ink"),"font-size":13,"font-weight":800});
+  const hit=mk("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent",style:"cursor:crosshair"},s);
+  hit.onmousemove=e=>{const bb=s.getBoundingClientRect(),xx=(e.clientX-bb.left)*W/bb.width,n=Math.max(first,Math.min(T90,Math.round(first+(xx-L)/(W-L-R)*(T90-first)))),o=P[n-first];tip(e,fd(dsOf(n))+": "+E(o.v)+" ogni 30 giorni<br><small>(spesa dei 90 giorni fino a quel giorno ÷ 3)</small>")};hit.onmouseleave=e=>tip(e);
+  // titolo
+  const pc=pv>0?(now-pv)/pv:null;
+  $("#ddTrT").innerHTML=pc===null?"Andamento della selezione":(Math.abs(pc)<.08?'Spesa <span class="g">stabile</span> negli ultimi 90 giorni':(pc>0?'La spesa sale del <em>'+Math.round(pc*100)+'%</em> negli ultimi 90 giorni':'La spesa scende del <span class="g">'+Math.round(-pc*100)+'%</span> negli ultimi 90 giorni'));
+  $("#ddTrS").textContent="Linea verde: per ogni giorno, la spesa dei 90 giorni fino a quel giorno divisa per 3 (quanto spendi ogni 30 giorni). Tratteggio: tendenza da 90 giorni fa ("+fd(dsOf(past))+") a oggi, cioè ultimi 90 giorni contro i 90 prima"+(bud!==null&&bud>0?" · rosso: budget mensile":"")+"."}
 let ddLastL=null;
 function ddList(F,tot){ddLastL={F,tot};$("#ddXls").disabled=!F.length;const o=ddLsO,L=F.slice().sort(o==="d"?(a,b)=>a.e.date<b.e.date?1:(a.e.date>b.e.date?-1:b.a-a.a):(o==="a"?(a,b)=>b.a-a.a:(a,b)=>a.a-b.a));
   $("#ddLsS").textContent=L.length?(L.length+(L.length===1?" spesa":" spese")+" · "+E2(tot)+(L.length>1?" · in media "+E2(tot/L.length)+" l'una":"")+". Tocca una spesa per modificarla."):"Nessuna spesa in questa scelta.";

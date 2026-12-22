@@ -2410,8 +2410,7 @@
   function dRangeLabel(idxA,idxB){const a=dIdxYM(idxA),b=dIdxYM(idxB);const s=cycleBoundsYM(a.y,a.m).start;const e=new Date(cycleBoundsYM(b.y,b.m).endExcl.getTime()-86400000);const yr=s.getFullYear()!==e.getFullYear();const f=d=>d.toLocaleDateString("it-IT",yr?{day:"numeric",month:"short",year:"numeric"}:{day:"numeric",month:"short"});return f(s)+" – "+f(e);}
   // testo esplicativo della finestra con mesi esatti (stessa logica di dTrendSeries per le due metà)
   function dWindowText(){const L=dPeriodList(),n=L.length;const tot="Media per periodo su "+n+" period"+(n===1?"o":"i")+" ("+dRangeLabel(L[0],L[n-1])+")";
-    if(n<4)return tot+", ordinata per incremento (tendenza dal 4° periodo). ~ = cadenza irregolare.";
-    const h=Math.floor(n/2);return tot+", ordinata per incremento (seconda metà "+dRangeLabel(L[n-h],L[n-1])+" vs prima metà "+dRangeLabel(L[0],L[h-1])+", mediana). ~ = cadenza irregolare.";}
+    return tot+", ordinata per tendenza: ultimi 90 giorni contro i 90 giorni prima, aggiornata ogni giorno. ~ = cadenza irregolare.";}
   // tendenza robusta su una serie per periodo (oldest..current):
   //  - voci a cadenza non mensile (presenti in <60% dei periodi) => "irregolare" (nessuna freccia ingannevole)
   //  - altrimenti confronto della MEDIANA della seconda metà vs prima metà (resiste alle singole bollette grosse)
@@ -2425,6 +2424,13 @@
     if(fa>0.5){pct=Math.round((sa-fa)/fa*100);if(pct>=8)state="up";else if(pct<=-8)state="down";}else if(sa>0.5){state="up";pct=100;}
     return {state:state,pct:pct};
   }
+  // v194: anche il vecchio cruscotto usa la regola dei 90 giorni (ultimi 90 giorni fino a oggi contro i 90 prima)
+  function d90(match){const t0=new Date();t0.setHours(0,0,0,0);const dd=n=>{const d=new Date(t0);d.setDate(d.getDate()-n);return ymd(d);};
+    const today=ymd(t0),b1=dd(89),a1=dd(179);let A=0,B=0;const ch=[0,0,0,0,0,0];
+    expenses.forEach(e=>{if(isIn(e)||!e.date||e.date>today||e.date<a1||!match(e))return;if(e.date>=b1)B+=e.amount;else A+=e.amount;const k=Math.min(5,Math.floor((parseYMD(e.date)-parseYMD(a1))/864e5/30));ch[k]+=e.amount;});
+    if(ch.filter(v=>v>0.5).length<4)return {state:"irr",pct:0};
+    let state="flat",pct=0;if(A>0.5){pct=Math.round((B-A)/A*100);if(pct>=8)state="up";else if(pct<=-8)state="down";}else if(B>0.5){state="up";pct=100;}
+    return {state:state,pct:pct};}
   function dTrendRank(m){return (m.trend==="irr"||m.state==="irr")?0:(typeof m.pct==="number"?m.pct:0);}
   function dCategoryAverages(){
     const periods=dPeriodList();const idxPos={};periods.forEach((idx,i)=>idxPos[idx]=i);const nP=periods.length;
@@ -2433,7 +2439,7 @@
       const s=ALL_CATS[e.sub]||{macro:"varie"};const ml=(MACRO_MAP[s.macro]||{label:"Varie",color:"#8FA394"});const key=s.macro;
       if(!byMacro[key])byMacro[key]={key:key,label:ml.label,color:ml.color||"#8FA394",icon:(ml.icon||"•"),series:new Array(nP).fill(0),items:[]};
       byMacro[key].series[idxPos[idx]]+=e.amount;byMacro[key].items.push(e);});
-    return Object.values(byMacro).map(m=>{const tot=m.series.reduce((a,v)=>a+v,0);const avg=tot/nP;const tr=dTrendSeries(m.series);
+    return Object.values(byMacro).map(m=>{const tot=m.series.reduce((a,v)=>a+v,0);const avg=tot/nP;const tr=d90(e=>(ALL_CATS[e.sub]||{macro:"varie"}).macro===m.key);
       return {key:m.key,label:m.label,color:m.color,icon:m.icon,avg:avg,trend:tr.state,pct:tr.pct,series:m.series,items:m.items,periods:periods,tot:tot};}).filter(m=>m.avg>0.5).sort((a,b)=>(dTrendRank(b)-dTrendRank(a))||(b.avg-a.avg));
   }
   // ===== MEDIE MENSILI PER VOCE =====
@@ -2461,7 +2467,7 @@
     const series=new Array(nP).fill(0);
     expenses.forEach(e=>{if(isIn(e)||!e.date)return;const idx=dCycleIdxOf(e.date);if((idx in idxPos)&&match(e))series[idxPos[idx]]+=e.amount;});
     periods.forEach(idx=>{const ym=dIdxYM(idx);recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,ym.y,ym.m).forEach(o=>{if(expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))return;if(match({sub:o.sub,amount:o.amount,date:o.date,type:o.type}))series[idxPos[idx]]+=o.amount;});});});
-    const total=series.reduce((a,v)=>a+v,0);const avg=total/nP;const tr=dTrendSeries(series);
+    const total=series.reduce((a,v)=>a+v,0);const avg=total/nP;const tr=d90(match);
     return {avg:avg,state:tr.state,pct:tr.pct,total:total};
   }
   function dRenderVoices(){
