@@ -537,7 +537,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <!-- ===================================== DATA DISCOVERY (v169) ===================================== -->
 <main class="view" id="dd">
   <div class="lead"><div><div class="k">Data Discovery</div><h1>Dove vanno i soldi, <em>voce per voce</em></h1><p id="ddIntro">Tocca un riquadro qualsiasi: tutte le tabelle, la cifra complessiva e i grafici si riferiscono a quella scelta, e quello che non c'entra sparisce. Tocca di nuovo per togliere la scelta, oppure Reset.</p></div></div>
-  <div class="ddbar" id="ddBar"><div class="ddsel" id="ddSel"></div><button class="ddreset" id="ddReset">↺ Reset</button><div class="ddq"><input id="ddQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca esercente, nota, voce o importo…" aria-label="Cerca nelle spese"><span id="ddQn"></span></div></div>
+  <div class="ddbar" id="ddBar"><div class="ddsel" id="ddSel"></div><button class="ddreset" id="ddReset">↺ Reset</button><div class="ddq"><input id="ddQ" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca testo, importo o data (14/06, giugno)…" aria-label="Cerca nelle spese"><span id="ddQn"></span></div></div>
   <div class="grid">
     <section class="card c12 sec rv" id="s-ddt" data-name="Totale">
       <div class="k" style="font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)">Cifra complessiva della selezione</div>
@@ -944,8 +944,35 @@ let ddAdd={},ddLsO="d",ddLsN=12;
 // righe: una per spesa in uscita fino a oggi, nei periodi dal primo stipendio
 // v190: ricerca libera (tutte le parole, senza accenti né maiuscole) su esercente, nota, sottovoce, voce e importo
 const ddNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");let ddQt=[];
+// v192: nella ricerca anche le date: 14/06, 14/6/2026, 2026-06-14, 14 giugno (2026), giugno (2026), 2026, oggi, ieri,
+// e intervalli «dal 14/06 al 20/06» o «14/06 - 20/06». Le altre parole restano ricerca nel testo.
+const DD_MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+const ddMese=w=>w.length>=3?DD_MESI.findIndex(m=>m.startsWith(w)):-1;
+let ddQd=[];
+function ddParseQ(str){const T=ddNorm(str).replace(/[–—]/g," - ").split(/\s+/).filter(Boolean),W=[],D=[];
+  const td=TODAY.split("-").map(Number);
+  const rd=i=>{const t=T[i];if(!t)return null;let m;
+    if(t==="oggi")return{y:td[0],m:td[1],d:td[2],len:1};
+    if(t==="ieri"){const x=new Date(td[0],td[1]-1,td[2]-1);return{y:x.getFullYear(),m:x.getMonth()+1,d:x.getDate(),len:1}}
+    if((m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)))return{y:+m[1],m:+m[2],d:+m[3],len:1};
+    if((m=t.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{4}|\d{2}))?$/))){const d=+m[1],mo=+m[2];if(mo>=1&&mo<=12&&d>=1&&d<=31)return{y:m[3]?(m[3].length===2?2000+ +m[3]:+m[3]):null,m:mo,d,len:1}}
+    if(/^\d{1,2}$/.test(t)&&T[i+1]&&ddMese(T[i+1])>=0){const d=+t;if(d>=1&&d<=31){const y=T[i+2]&&/^20\d{2}$/.test(T[i+2])?+T[i+2]:null;return{y,m:ddMese(T[i+1])+1,d,len:y?3:2}}}
+    if(ddMese(t)>=0){const y=T[i+1]&&/^20\d{2}$/.test(T[i+1])?+T[i+1]:null;return{y,m:ddMese(t)+1,d:null,len:y?2:1}}
+    if(/^20\d{2}$/.test(t))return{y:+t,m:null,d:null,len:1};
+    return null};
+  const one=a=>ds=>{const[y,m,d]=ds.split("-").map(Number);return(a.y==null||a.y===y)&&(a.m==null||a.m===m)&&(a.d==null||a.d===d)};
+  const range=(a,b)=>ds=>{const[y,m,d]=ds.split("-").map(Number),k=y*10000+m*100+d;
+    const lo=(a.y??y)*10000+(a.m??1)*100+(a.d??1),hi=(b.y??y)*10000+(b.m??12)*100+(b.d??31);return lo<=hi?k>=lo&&k<=hi:(k>=lo||k<=hi)};
+  let i=0;while(i<T.length){const t=T[i];
+    if(t==="dal"||t==="da"){const a=rd(i+1);if(a){const j=i+1+a.len;if(T[j]==="al"||T[j]==="a"){const b=rd(j+1);if(b){D.push(range(a,b));i=j+1+b.len;continue}}}}
+    const a=rd(i);if(a){const j=i+a.len;if(T[j]==="-"||T[j]==="al"){const b=rd(j+1);if(b){D.push(range(a,b));i=j+1+b.len;continue}}D.push(one(a));i=j;continue}
+    if(t!=="-")W.push(t);i++}
+  return{W,D}}
+const ddQOn=()=>ddQt.length>0||ddQd.length>0;
+const ddQOk=(txt,date)=>ddQt.every(w=>txt.includes(w))&&ddQd.every(f=>f(date));
+
 const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim(),txt:ddNorm([e.merchant,e.note,lab(e.sub),g.label,String(e.amount.toFixed(2)).replace(".",","),String(e.amount)].join(" "))}});
-const ddPass=(r,skip)=>{if(ddQt.length&&!ddQt.every(w=>r.txt.includes(w)))return false;for(const d in DDF){if(d===skip)continue;if(!DDF[d].includes(String(r[d])))return false}return true};
+const ddPass=(r,skip)=>{if(ddQOn()&&!ddQOk(r.txt,r.e.date))return false;for(const d in DDF){if(d===skip)continue;if(!DDF[d].includes(String(r[d])))return false}return true};
 const ddAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function ddInk(h){const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.25?"#14130F":"#fff"}
 function ddCol(r){if(!isFinite(r))return["#8E2A1A","#fff"];if(r<=.8)return["#1F7A4D","#fff"];if(r<=.95)return["#9CC3A9","#14130F"];if(r<=1.05)return["#D9D2C3","#14130F"];if(r<=1.5)return["#EBA897","#14130F"];if(r<=3)return["#D0634B","#14130F"];return["#8E2A1A","#fff"]}
@@ -956,7 +983,7 @@ function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.size,0)||1,k=W*
 // periodi ammessi dai filtri di tempo (il periodo in corso conta per la parte già passata)
 function ddNP(){return DDP.filter(i=>ddIn("y",ddYear(i))&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
 // budget mensile della selezione (null se la scelta scende sotto la voce)
-function ddBud(){if(ddQt.length||DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;
+function ddBud(){if(ddQOn()||DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;
   if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddIn("t",ddTipo(g)));return G.length?G.reduce((a,g)=>a+B(g),0):null}
   if(DDF.t!==undefined)return BG.filter(g=>ddIn("t",ddTipo(g))).reduce((a,g)=>a+B(g),0);return planSum()}
 // una mappa per una dimensione
@@ -1000,15 +1027,15 @@ function renderDD(){
   try{$("#ddIntro").style.display=localStorage.getItem("nx-dd-intro")?"none":""}catch(e){}
   $$("#dd [data-dim]").forEach(x=>x.style.setProperty("--dc",DDC[x.dataset.dim]));
   $("#ddSel").innerHTML=ks.length?ks.map(d=>DDF[d].map(k=>'<button data-d="'+d+'" data-k="'+esc(k)+'" style="--dc:'+DDC[d]+'" aria-label="Togli '+esc(lab2(d,k))+'"><small>'+DDDIM[d]+'</small> '+esc(lab2(d,k))+' ✕</button>').join("")).join(""):'<span>'+(ddQt.length?"Filtro: solo la ricerca":"Nessuna scelta: stai guardando tutte le spese dal "+fd(cb(DDP[0]).s)+".")+'</span>';
-  $$("#ddSel button").forEach(b=>b.onclick=()=>{ddToggle(b.dataset.d,b.dataset.k);if(!DDF[b.dataset.d])ddAdd[b.dataset.d]=false;renderDD()});$("#ddReset").disabled=!ks.length&&!ddQt.length;
-  {const nq=ddQt.length?DDR.filter(r=>ddPass(r)).length:0;$("#ddQn").textContent=ddQt.length?(nq+(nq===1?" spesa":" spese")):""}
+  $$("#ddSel button").forEach(b=>b.onclick=()=>{ddToggle(b.dataset.d,b.dataset.k);if(!DDF[b.dataset.d])ddAdd[b.dataset.d]=false;renderDD()});$("#ddReset").disabled=!ks.length&&!ddQOn();
+  {const nq=ddQOn()?DDR.filter(r=>ddPass(r)).length:0;$("#ddQn").textContent=ddQOn()?((ddQd.length?"📅 ":"")+nq+(nq===1?" spesa":" spese")):""}
   // filtro completo
   const F=DDR.filter(r=>ddPass(r,null)),tot=F.reduce((a,r)=>a+r.a,0),nP=ddNP(),bud=ddBud();
-  const FT=DDR.filter(r=>{if(ddQt.length&&!ddQt.every(w=>r.txt.includes(w)))return false;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
+  const FT=DDR.filter(r=>{if(ddQOn()&&!ddQOk(r.txt,r.e.date))return false;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
   const S=DDP.map(i=>FT.filter(r=>r.p===i).reduce((a,r)=>a+r.a,0));
   // v191: ultimi 3 periodi (quello in corso con spese fino a oggi + ricorrenti in arrivo della selezione) contro i 3 prima, finestra che scorre
   const upSel=UP.reduce((a,u)=>{const g=grpOf(u.sub),mr=u.r&&u.r.merchant||"",nt=u.r&&u.r.note||"";const row={p:CUR,y:ddYear(CUR),t:ddTipo(g),v:g.id,s:u.sub,m:ddKey(mr),n:ddKey(nt),txt:ddNorm([mr,nt,lab(u.sub),g.label,String(u.amount.toFixed(2)).replace(".",",")].join(" "))};
-    if(ddQt.length&&!ddQt.every(w=>row.txt.includes(w)))return a;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(row[d])))return a}return a+u.amount},0);
+    if(ddQOn()&&!ddQOk(row.txt,u.date))return a;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(row[d])))return a}return a+u.amount},0);
   const cl=S.slice();if(cl.length&&DDP[DDP.length-1]===CUR)cl[cl.length-1]+=upSel;const h=TW(cl.length);
   const tr=h<1?null:(()=>{const a=ddAvg(cl.slice(cl.length-2*h,cl.length-h)),b=ddAvg(cl.slice(cl.length-h));return a>0?(b-a)/a:(b>0?1:0)})();
   const trLab=h<1?"":(perLab(DDP[DDP.length-h])+" … in corso vs "+perLab(DDP[DDP.length-2*h])+" … "+perLab(DDP[DDP.length-h-1]));
@@ -1199,9 +1226,9 @@ function ddExport(){if(!ddLastL||!ddLastL.F.length){toast("Nessuna spesa da espo
     const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download=name;doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     toast("Excel pronto: "+F.length+(F.length===1?" spesa":" spese"))}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
 $("#ddXls").onclick=ddExport;
-{let qT=null;$("#ddQ").addEventListener("input",ev=>{clearTimeout(qT);qT=setTimeout(()=>{ddQt=ddNorm(ev.target.value).split(/\s+/).filter(Boolean);ddSeen();renderDD()},250)});
+{let qT=null;$("#ddQ").addEventListener("input",ev=>{clearTimeout(qT);qT=setTimeout(()=>{{const q=ddParseQ(ev.target.value);ddQt=q.W;ddQd=q.D}ddSeen();renderDD()},250)});
   $("#ddQ").addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();ev.target.blur()}})}
-$("#ddReset").onclick=()=>{DDF={};ddAdd={};ddQt=[];$("#ddQ").value="";renderDD();toast("Tutte le scelte tolte")};
+$("#ddReset").onclick=()=>{DDF={};ddAdd={};ddQt=[];ddQd=[];$("#ddQ").value="";renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
 function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else{drawHero(true)}reveal()}
