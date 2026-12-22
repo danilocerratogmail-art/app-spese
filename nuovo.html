@@ -363,6 +363,10 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .ddmore{margin-top:10px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;min-height:36px}
 #dd .sec{scroll-margin-top:170px}
 .tm button.off{border-color:var(--card)}.tm button.off:hover{filter:none}
+.ddbr h3{font-size:15px;font-weight:800;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}.ddbr h3 small{font-weight:700;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.ddb3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ddb3 div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-width:0}
+.ddb3 span{display:block;font-size:12.5px;font-weight:700;color:var(--ink2)}.ddb3 b{display:block;font-size:22px;font-weight:800;margin-top:4px;white-space:nowrap;font-variant-numeric:tabular-nums}.ddb3 em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
+@media(max-width:760px){.ddb3{gap:6px}.ddb3 div{padding:10px 9px}.ddb3 b{font-size:16px}.ddb3 span{font-size:11.5px}}
 .ddk4{grid-template-columns:repeat(4,minmax(0,1fr))}.ddk4 div{background:var(--card);border:1px solid var(--line)}.ddk4 b{font-size:26px}
 @media(max-width:760px){.ddk4{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk4 b{font-size:21px}.ddk{grid-template-columns:repeat(2,minmax(0,1fr))}.ddk b{font-size:19px}}
 
@@ -567,22 +571,9 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div id="ddMapBox" style="height:380px;margin-top:14px;border-radius:14px;overflow:hidden;background:var(--soft2);position:relative;z-index:0"></div>
       <div id="ddMapL" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
     </section>
-    <section class="card c6 sec rv" id="s-ddc1" data-name="Budget e spesa">
-      <h2>Budget del periodo e spesa effettiva</h2><div class="sub" id="ddC1s"></div>
-      <div class="ddleg" style="margin-top:12px"><span><i style="background:var(--soft2);border:1px solid var(--mute)"></i><span id="ddC1r">budget</span></span><span><i style="background:var(--ink)"></i>spesa dentro</span><span><i style="background:#D0634B"></i>spesa oltre</span></div>
-      <svg id="ddC1" style="width:100%;height:240px;margin-top:8px" role="img" aria-label="Budget e spesa per periodo"></svg>
-    </section>
-    <section class="card c6 sec rv" id="s-ddc2" data-name="Scostamenti">
-      <h2>Scostamento, periodo per periodo</h2><div class="sub" id="ddC2s"></div>
-      <svg id="ddC2" style="width:100%;height:240px;margin-top:20px" role="img" aria-label="Scostamento per periodo"></svg>
-    </section>
-    <section class="card c6 sec rv" id="s-ddc3" data-name="Giorno per giorno">
-      <h2 id="ddC3t"></h2><div class="sub" id="ddC3s"></div>
-      <svg id="ddC3" style="width:100%;height:240px;margin-top:8px" role="img" aria-label="Spesa cumulata giorno per giorno"></svg>
-    </section>
-    <section class="card c6 sec rv" id="s-ddc4" data-name="Classifica">
-      <h2>Dove sfori e dove risparmi</h2><div class="sub" id="ddC4s"></div>
-      <div id="ddC4" style="margin-top:12px;display:flex;flex-direction:column;gap:8px"></div>
+    <section class="card c12 sec rv" id="s-ddbil" data-name="Bilancio">
+      <h2>Spese, entrate e avanzo, periodo per periodo</h2><div class="sub" id="ddBilS"></div>
+      <div id="ddBil" style="margin-top:14px;display:flex;flex-direction:column;gap:16px"></div>
     </section>
   </div>
 </main>
@@ -1076,7 +1067,7 @@ function renderDD(){
   $("#ddS4").textContent=cov("m");$("#ddS5").textContent=cov("n");
   ddDimMap($("#ddM4"),"m",{name:r=>r.mn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
   ddDimMap($("#ddM5"),"n",{name:r=>r.nn,h:W=>Math.round(Math.min(340,Math.max(220,W*.6))),max:30});
-  ddCharts(S,bud);
+  ddBilancio();
   try{ddTrend(FT,bud)}catch(e){console.error(e)}
   ddList(F,tot);
   try{ddDrawMap(F)}catch(e){console.error(e)}
@@ -1084,54 +1075,6 @@ function renderDD(){
 // budget per periodo da usare nei colori di anni e periodi (null se la scelta non ha budget)
 function ddBudFor(){return ddBud()}
 function ddBarTop(){try{$("#ddBar").style.top=($(".top").offsetHeight||0)+"px"}catch(e){}}
-function ddCharts(S,bud){
-  const P=DDP.slice(-12),SS=P.map(i=>S[DDP.indexOf(i)]),closed=P.map((p,k)=>p<CUR?SS[k]:null).filter(x=>x!==null),avg=ddAvg(closed);
-  const ref=bud!==null?bud:avg,refN=bud!==null?"budget":"media",refs=P.map(i=>ref*(i===CUR?TFRAC:1));
-  const selP=DDF.p!==undefined?Math.max(...DDF.p.map(Number)):null,isP=i=>DDF.p!==undefined&&DDF.p.includes(String(i));
-  const fk=x=>{const a=Math.abs(x);return(x<0?"−":"")+(a>=1000?(Math.round(a/100)/10).toLocaleString("it-IT")+"k":String(Math.round(a)))};
-  const lb=i=>MM[cb(i).s.getMonth()]+(cb(i).s.getMonth()===0||i===P[0]?" "+String(ddYear(i)).slice(2):"");
-  const dim=i=>!ddIn("p",i)||!ddIn("y",ddYear(i));
-  $("#ddC1r").textContent=refN;
-  $("#ddC1s").textContent="Spesa della selezione periodo per periodo e "+(bud!==null?"budget mensile":"sua media (la selezione non ha un budget)")+". Nel periodo in corso il riferimento è quello maturato fino a oggi.";
-  let s=$("#ddC1");s.innerHTML="";let W=Math.max(320,s.clientWidth||600),H=240,L=46,R=8,T=16,Bt=28;s.setAttribute("viewBox","0 0 "+W+" "+H);
-  let mx=Math.max(...SS,...refs,1)*1.08,cw=(W-L-R)/P.length,y=v=>T+(H-T-Bt)*(1-v/mx);
-  for(let k=0;k<=3;k++){const v=mx/1.08*k/3;mk("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:css("--line")},s);tx(s,L-6,y(v)+4,fk(v),{"text-anchor":"end","font-size":11,"font-weight":600})}
-  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(26,cw*.36),op=dim(i)?.25:(i===CUR?.6:1);
-    if(isP(i))mk("rect",{x:x0+2,y:T-6,width:cw-4,height:H-T-Bt+6,fill:css("--soft"),rx:6},s);
-    mk("rect",{x:x0+cw/2-bw-1,y:y(refs[k]),width:bw,height:Math.max(1,y(0)-y(refs[k])),fill:css("--soft2"),stroke:css("--mute"),"stroke-width":1,rx:3,opacity:dim(i)?.35:1},s);
-    mk("rect",{x:x0+cw/2+1,y:y(SS[k]),width:bw,height:Math.max(1,y(0)-y(SS[k])),fill:SS[k]>refs[k]?"#D0634B":css("--ink"),rx:3,opacity:op},s);
-    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":isP(i)?800:600,fill:isP(i)?css("--ink"):css("--mute")});
-    const g=mk("rect",{x:x0,y:T,width:cw,height:H-T-Bt,fill:"transparent"},s);g.addEventListener("mousemove",ev=>tip(ev,'<b>'+perLab(i)+'</b><br>'+refN+' '+E2(refs[k])+'<br>spesa '+E2(SS[k])+'<br>'+(SS[k]-refs[k]>0?'oltre ':'sotto ')+E2(Math.abs(SS[k]-refs[k]))));g.addEventListener("mouseleave",()=>tip(null))});
-  const D=SS.map((x,k)=>x-refs[k]),tc=D.filter((_,k)=>P[k]<CUR).reduce((a,x)=>a+x,0);
-  $("#ddC2s").textContent="Spesa meno "+refN+". Sopra la linea = oltre, sotto = risparmio. Periodi chiusi mostrati: "+(tc>0?"oltre di ":"sotto di ")+E(Math.abs(tc))+".";
-  s=$("#ddC2");s.innerHTML="";W=Math.max(320,s.clientWidth||600);s.setAttribute("viewBox","0 0 "+W+" "+H);
-  const am=Math.max(...D.map(Math.abs),1)*1.15,mid=(H-Bt)/2+4,yy=v=>mid-v/am*((H-Bt)/2-8);cw=(W-L-R)/P.length;
-  mk("line",{x1:L,x2:W-R,y1:mid,y2:mid,stroke:css("--ink"),"stroke-width":1.5},s);tx(s,L-6,mid+4,"0",{"text-anchor":"end","font-size":11});
-  P.forEach((i,k)=>{const x0=L+k*cw,bw=Math.min(34,cw*.6),d=D[k];if(isP(i))mk("rect",{x:x0+2,y:6,width:cw-4,height:H-Bt-4,fill:css("--soft"),rx:6},s);
-    mk("rect",{x:x0+(cw-bw)/2,y:Math.min(yy(d),mid),width:bw,height:Math.max(1,Math.abs(yy(d)-mid)),fill:d>0?"#D0634B":"#1F7A4D",rx:3,opacity:dim(i)?.25:(i===CUR?.6:1)},s);
-    if(cw>34)tx(s,x0+cw/2,d>0?yy(d)-5:yy(d)+13,(d>0?"+":"")+fk(d),{"text-anchor":"middle","font-size":10.5,fill:css("--ink2")});
-    tx(s,x0+cw/2,H-10,lb(i)+(i===CUR?"*":""),{"text-anchor":"middle","font-size":11,"font-weight":isP(i)?800:600,fill:isP(i)?css("--ink"):css("--mute")})});
-  // giorno per giorno: periodo scelto o in corso
-  const PP=selP!==null?selP:CUR,pb=cb(PP),N=Math.round((pb.e-pb.s)/864e5),cum=new Array(N).fill(0);
-  DDR.forEach(r=>{if(r.p!==PP)return;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return}const dd=Math.round((pd(r.e.date)-pb.s)/864e5);if(dd>=0&&dd<N)cum[dd]+=r.a});
-  for(let d=1;d<N;d++)cum[d]+=cum[d-1];const upto=PP===CUR?DAY:N;
-  $("#ddC3t").textContent="Giorno per giorno · "+perLab(PP);
-  $("#ddC3s").textContent="Spesa accumulata e ritmo del "+refN+" (linea tratteggiata). "+(PP===CUR?"Oggi: "+E(cum[upto-1])+" contro "+E(ref*DAY/N)+".":"Fine periodo: "+E(cum[N-1])+" su "+E(ref)+".");
-  s=$("#ddC3");s.innerHTML="";W=Math.max(320,s.clientWidth||600);s.setAttribute("viewBox","0 0 "+W+" "+H);
-  mx=Math.max(cum[upto-1],ref,1)*1.1;const xs=d=>L+(W-L-R)*d/(N-1||1);y=v=>T+(H-T-Bt)*(1-v/mx);
-  for(let k=0;k<=3;k++){const vv=mx/1.1*k/3;mk("line",{x1:L,x2:W-R,y1:y(vv),y2:y(vv),stroke:css("--line")},s);tx(s,L-6,y(vv)+4,fk(vv),{"text-anchor":"end","font-size":11,"font-weight":600})}
-  if(ref>0)mk("line",{x1:xs(0),y1:y(ref/N),x2:xs(N-1),y2:y(ref),stroke:css("--mute"),"stroke-width":2,"stroke-dasharray":"6 5"},s);
-  const pts=[];for(let d=0;d<upto;d++)pts.push(xs(d).toFixed(1)+","+y(cum[d]).toFixed(1));const over=ref>0&&cum[upto-1]>ref*upto/N;
-  mk("polyline",{points:pts.join(" "),fill:"none",stroke:over?"#C2412D":css("--ink"),"stroke-width":2.5,"stroke-linejoin":"round"},s);
-  mk("circle",{cx:xs(upto-1),cy:y(cum[upto-1]),r:4.5,fill:over?"#C2412D":css("--ink")},s);
-  [0,Math.floor((N-1)/2),N-1].forEach(d=>{const dt=new Date(pb.s);dt.setDate(dt.getDate()+d);tx(s,xs(d),H-10,fd(dt),{"text-anchor":d===0?"start":(d===N-1?"end":"middle"),"font-size":11})});
-  // classifica: voci possibili nella selezione, media per periodo rispetto al budget
-  const nP=ddNP(),by={};DDR.forEach(r=>{if(!ddPass(r,"v"))return;by[r.v]=(by[r.v]||0)+r.a});
-  const RK=Object.keys(by).map(id=>{const g=BG.find(x=>x.id===id);if(!g)return null;const m=nP>0?by[id]/nP:0;return{g,m,d:m-B(g)}}).filter(Boolean).sort((a,b)=>b.d-a.d);
-  $("#ddC4s").textContent="Media per periodo della selezione, voce per voce, rispetto al budget della voce. Tocca una voce per sceglierla."+(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined?" Attenzione: con sottovoce, esercente o nota scelti, confronti solo una parte della voce.":"");
-  const am4=Math.max(...RK.map(x=>Math.abs(x.d)),1);
-  $("#ddC4").innerHTML=RK.map(x=>'<button data-v="'+x.g.id+'" style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 86px;gap:10px;align-items:center;border:0;background:'+(DDF.v&&DDF.v.includes(x.g.id)?"var(--soft)":"none")+';padding:6px 8px;border-radius:10px;cursor:pointer;text-align:left"><span style="font-weight:700;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(x.g.label)+'</span><span style="position:relative;height:12px;background:var(--soft2);border-radius:6px"><i style="position:absolute;top:0;bottom:0;left:50%;width:1.5px;background:var(--mute)"></i><i style="position:absolute;top:2px;bottom:2px;border-radius:4px;background:'+(x.d>0?"#D0634B":"#1F7A4D")+';'+(x.d>0?"left:50%":"right:50%")+';width:'+(Math.abs(x.d)/am4*50).toFixed(1)+'%"></i></span><b class="n" style="font-size:13.5px;text-align:right;color:'+(x.d>0?"var(--bad)":"var(--ok)")+'">'+(x.d>0?"+":"")+E(x.d)+'</b></button>').join("")||'<p class="sub">Nessuna voce.</p>';
-  $$("#ddC4 button").forEach(b=>b.onclick=()=>{ddToggle("v",b.dataset.v,!!ddAdd.v);ddSeen();renderDD()})}
 // v184: elenco delle singole spese della selezione, ordinabile, ogni spesa si apre in modifica
 // v194: andamento della selezione giorno per giorno sulla regola dei 90 giorni.
 // Linea = spesa degli ultimi 90 giorni ÷ 3 (cioè ogni 30 giorni), calcolata per ogni giorno; tratteggio = tendenza dal valore di 90 giorni fa a oggi
@@ -1165,6 +1108,17 @@ function ddTrend(FT,bud){const s=$("#ddTr");s.innerHTML="";const W=Math.max(560,
   const pc=pv>0?(now-pv)/pv:null;
   $("#ddTrT").innerHTML=pc===null?"Andamento della selezione":(Math.abs(pc)<.08?'Spesa <span class="g">stabile</span> negli ultimi 90 giorni':(pc>0?'La spesa sale del <em>'+Math.round(pc*100)+'%</em> negli ultimi 90 giorni':'La spesa scende del <span class="g">'+Math.round(-pc*100)+'%</span> negli ultimi 90 giorni'));
   $("#ddTrS").textContent="Linea verde: per ogni giorno, la spesa dei 90 giorni fino a quel giorno divisa per 3 (quanto spendi ogni 30 giorni). Tratteggio: tendenza da 90 giorni fa ("+fd(dsOf(past))+") a oggi, cioè ultimi 90 giorni contro i 90 prima"+(bud!==null&&bud>0?" · rosso: budget mensile":"")+"."}
+// v195: tre card per ogni periodo (uscite, entrate, avanzo o disavanzo), dal più recente al più vecchio; ogni periodo nuovo aggiunge la sua riga da solo.
+// Tutte le voci (non seguono le scelte su voci, esercenti o ricerca); seguono solo anno e periodo scelti. Entrate come nel Cruscotto (stipendio anticipato nel periodo che paga).
+function ddBilancio(){const P=DDP.filter(p=>ddIn("y",ddYear(p))&&ddIn("p",p)).slice().reverse();
+  const out=new Map(),inc=new Map();DDR.forEach(r=>out.set(r.p,(out.get(r.p)||0)+r.a));EX.forEach(e=>{if(isIn(e)&&e.date<=TODAY){const p=cycFlow(e);inc.set(p,(inc.get(p)||0)+e.amount)}});
+  const nc=Object.keys(DDF).some(d=>d!=="y"&&d!=="p")||ddQOn();
+  $("#ddBilS").textContent="Dal periodo più recente al più vecchio. Uscite ed entrate registrate fino a oggi, tutte le voci"+(nc?" (non seguono le scelte su voci, esercenti o ricerca)":"")+".";
+  $("#ddBil").innerHTML=P.length?P.map(p=>{const o=out.get(p)||0,i=inc.get(p)||0,d=i-o,now=p===CUR;
+    return '<div class="ddbr"><h3>'+perLab(p)+(now?' <small>in corso, fino a oggi</small>':'')+'</h3><div class="ddb3">'+
+      '<div><span>Spese</span><b style="color:var(--bad)">'+E(o)+'</b></div>'+
+      '<div><span>Entrate</span><b style="color:var(--ok)">'+E(i)+'</b></div>'+
+      '<div><span>'+(d>=0?"Avanzo":"Disavanzo")+'</span><b style="color:'+(d>=0?"var(--ok)":"var(--bad)")+'">'+(d>=0?"+":"−")+E(Math.abs(d))+'</b>'+(i>0?'<em>'+(d>=0?"":"−")+Math.round(Math.abs(d)/i*100)+'% delle entrate</em>':'')+'</div></div></div>'}).join(""):'<p class="sub">Nessun periodo per questa scelta.</p>'}
 let ddLastL=null;
 function ddList(F,tot){ddLastL={F,tot};$("#ddXls").disabled=!F.length;const o=ddLsO,L=F.slice().sort(o==="d"?(a,b)=>a.e.date<b.e.date?1:(a.e.date>b.e.date?-1:b.a-a.a):(o==="a"?(a,b)=>b.a-a.a:(a,b)=>a.a-b.a));
   $("#ddLsS").textContent=L.length?(L.length+(L.length===1?" spesa":" spese")+" · "+E2(tot)+(L.length>1?" · in media "+E2(tot/L.length)+" l'una":"")+". Tocca una spesa per modificarla."):"Nessuna spesa in questa scelta.";
