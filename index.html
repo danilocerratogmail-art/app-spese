@@ -91,6 +91,22 @@
   .d4it{display:flex;gap:14px;align-items:center;font-size:18px;font-weight:600;margin-bottom:16px}
   .d4it>span{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:18px}
   .d4it small{display:block;font-size:14px;font-weight:500;opacity:.82;margin-top:2px}
+  .trend-splash.d5{background:#F4F1EA!important;align-items:stretch;justify-content:flex-start;text-align:left;padding:0;animation:none!important}
+  .d5w{position:relative;z-index:2;width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 16px calc(env(safe-area-inset-bottom) + 18px);color:#14130F;overflow-y:auto;max-height:100%}
+  .d5t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a574f}
+  .d5hero{background:#1F7A4D;color:#fff;border-radius:18px;padding:16px 18px;margin-top:12px}.d5hero.over{background:#C2412D}
+  .d5hh{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.06em}
+  .d5k{font-family:'Fraunces',serif;font-size:21px;margin-top:4px}.d5n{font-family:'Fraunces',serif;font-weight:600;font-size:58px;line-height:1;font-variant-numeric:tabular-nums}
+  .d5hb{height:8px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:12px;overflow:hidden}.d5hb i{display:block;height:8px;border-radius:4px;background:#A6F4C5}.d5hero.over .d5hb i{background:#FFD3CA}
+  .d5hl{display:flex;justify-content:space-between;font-size:12.5px;margin-top:6px;opacity:.85}
+  .d5g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+  .d5c{background:#fff;border-radius:14px;padding:12px;border:.5px solid rgba(20,19,15,.12)}
+  .d5h{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.04em;color:#5a574f}
+  .d5i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.d5hi{width:36px;height:36px;background:rgba(255,255,255,.16)}
+  .d5v{font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}.d5s{font-size:12.5px;color:#5a574f;line-height:1.35}
+  .d5b{height:5px;border-radius:3px;background:rgba(20,19,15,.08);margin-top:8px;overflow:hidden}.d5b i{display:block;height:5px;border-radius:3px}
+  .d5x{text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5a574f;margin-top:16px}
+  .trend-splash.show .d5hero{animation:tsRise .5s .1s both}.trend-splash.show .d5c{animation:tsRise .5s .3s both}
   .d4hint{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:0}
   .trend-splash.show .d4hint{animation:tsFadeHint .6s 1.1s both}
   .trend-splash.show .d4k{animation:tsRise .5s .1s both}.trend-splash.show .d4num{animation:tsRise .55s .2s both}.trend-splash.show .d4eu,.trend-splash.show .d4sep,.trend-splash.show .d4it{animation:tsRise .5s .4s both}
@@ -3166,22 +3182,34 @@
     if(!k)return;
     const f=k.f,over=k.diff<0,state=over?"warn":"good",n0={format:v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,".")},e0=v=>"€ "+n0.format(Math.round(v));
     el.classList.remove("good","bad","warn","d4ok","d4over");el.classList.add(state,over?"d4over":"d4ok");
-    let sig="";try{const sg=sigToday(f);if(sg)sig=`<div class="d4it"><span>${sg.ok?"🚬":"🚭"}</span><div>${sg.ok?"Oggi puoi comprare le sigarette":"Oggi niente sigarette"}${sg.ok?"":`<small>di nuovo dal ${sg.next}</small>`}</div></div>`;}catch(e){}
-    // (v204) voci libere: quanto puoi ancora spendere fino al 22; alimentari e carburante: quanto resta nella settimana (stesso calcolo dei widget)
-    let ric="";try{const q=ricPeriodo();if(q)ric=`<div class="d4it"><span>🔁</span><div>Ricorrenti del periodo: ${eur.format(q.tot)}<small>${q.up>0.004?eur.format(q.up)+" ancora da pagare fino al 22":"tutte già pagate"}</small></div></div>`;}catch(e){}
-    let lib="",wk="";try{const r=f.lim-f.sp,fe=parseYMD(f.e0),fl=fe.getDate()+" "+MESI3[fe.getMonth()];
-      lib=`<div class="d4it"><span>💶</span><div>${r>=0?"Voci libere: "+eur.format(r):"Voci libere: oltre di "+eur.format(-r)}<small>${r>=0?"puoi ancora spendere fino al "+fl:"sul budget di "+eur.format(f.lim)+" fino al "+fl}</small></div></div>`;}catch(e){}
-    try{const av=avvisiPayload(f);[["alimentari","🛒","Alimentari"],["carburante","⛽","Carburante"]].forEach(([id,ic,nm])=>{const a=av[id];if(!a)return;
-      wk+=`<div class="d4it"><span>${ic}</span><div>${nm}: ${a.resta>=0?eur.format(a.resta):"oltre di "+eur.format(-a.resta)}<small>${a.resta>=0?"puoi spendere questa settimana":"questa settimana"}</small></div></div>`;});}catch(e){}
-    const stipTxt=f.stip?stipLbl(f.stip):"—",stipSub=f.payEnd?(f.days===1?"stipendio domani":"prossimo stipendio, fra "+f.days+" giorni"):"prossimo stipendio";
-    el.innerHTML=`<div class="d4">
-      <div class="d4k">Sei in ${over?"disavanzo":"avanzo"} di</div>
-      <div class="d4num" id="d4Num">0</div>
-      <div class="d4eu">EURO RISPETTO ALLO STIPENDIO · SPESE ${e0(k.sp)} · STIPENDIO ${e0(k.stip)}</div>
-      <div class="d4sep"></div>
-      ${ric}${lib}${wk}${sig}
-      <div class="d4it"><span>📅</span><div>${stipTxt}<small>${stipSub}</small></div></div>
-    </div><div class="d4hint">tocca per chiudere</div>`;
+    // (v206) schermata di apertura a card, nello stile della Data Discovery (fondo carta, card bianche, icona colorata per card)
+    const IC={up:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',down:'<path d="M3 7l6 6 4-4 8 8"/><path d="M14 17h7v-7"/>',
+      rep:'<path d="M4 12V9a3 3 0 0 1 3-3h13"/><path d="M17 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H4"/><path d="M7 21l-3-3 3-3"/>',
+      wal:'<path d="M17 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/>',
+      cart:'<circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17H6V3H4"/><path d="M6 5l14 1-1 7H6"/>',
+      gas:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M4 11h10"/>',
+      smk:'<path d="M3 13h15v4H3z"/><path d="M8 13v4"/><path d="M16 5c0 2 2 2 2 4"/>',nosmk:'<path d="M3 13h15v4H3z"/><path d="M8 13v4"/><path d="M3 3l18 18"/>',
+      cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/><path d="M8 15h2v2H8z"/>'};
+    const svg=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+    const mm=v=>Math.abs(v)<100?eur.format(v):e0(v),G="#1F7A4D",Rd="#C2412D";
+    const card=(lab,ic,col,val,vcol,sub,bar)=>`<div class="d5c"><div class="d5h">${lab}<span class="d5i" style="background:${col}">${svg(ic)}</span></div><div class="d5v"${vcol?` style="color:${vcol}"`:""}>${val}</div><div class="d5s">${sub}</div>${bar==null?"":`<div class="d5b"><i style="width:${Math.max(2,Math.min(100,bar*100)).toFixed(0)}%;background:${bar>1?Rd:G}"></i></div>`}</div>`;
+    let cards="";
+    try{const q=ricPeriodo();if(q)cards+=card("RICORRENTI","rep","#5B2A7A",e0(q.tot),"",q.up>0.004?(q.up>=q.tot-0.004?"tutte da pagare fino al 22":mm(q.up)+" da pagare fino al 22"):"tutte già pagate");}catch(e){}
+    try{const r=f.lim-f.sp,fe=parseYMD(f.e0),fl=fe.getDate()+" "+MESI3[fe.getMonth()];cards+=card("VOCI LIBERE","wal","#0E5E66",r>=0?mm(r):"−"+mm(-r),r>=0?G:Rd,r>=0?"puoi spendere fino al "+fl:"oltre il budget di "+e0(f.lim));}catch(e){}
+    try{const av=avvisiPayload(f);[["alimentari","cart","#1F5A2E","ALIMENTARI"],["carburante","gas","#1E3F94","CARBURANTE"]].forEach(([id,ic,col,nm])=>{const a=av[id];if(!a)return;
+      cards+=card(nm,ic,col,a.resta>=0?mm(a.resta):"−"+mm(-a.resta),a.resta>=0?G:Rd,a.resta>=0?"restano questa settimana":"oltre, questa settimana",a.wk>0?a.sp/a.wk:(a.sp>0?2:0));});}catch(e){}
+    try{const sg=sigToday(f);if(sg)cards+=card("SIGARETTE",sg.ok?"smk":"nosmk","#7A1E3C",sg.ok?"Oggi sì":"Oggi no",sg.ok?G:Rd,sg.ok?"puoi comprare un pacchetto":"di nuovo dal "+sg.next);}catch(e){}
+    const stipTxt=f.stip?stipLbl(f.stip):"—",stipSub=f.payEnd?(f.days===1?"domani":"fra "+f.days+" giorni"):"prossimo";
+    cards+=card("STIPENDIO","cal","#3B2A8C",stipTxt,"",stipSub);
+    let top="";try{const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),st=new Date(bb.start),td=parseYMD(todayStr()),fe=parseYMD(f.e0),N=Math.round((fe-st)/864e5)+1,d=Math.round((td-st)/864e5)+1;
+      top=td.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+" · giorno "+d+" di "+N;}catch(e){}
+    const share=k.stip>0?Math.min(1,k.sp/k.stip):0;
+    el.classList.add("d5");
+    el.innerHTML=`<div class="d5w"><div class="d5t">${top}</div>
+      <div class="d5hero${over?" over":""}"><div class="d5hh">RISPETTO ALLO STIPENDIO<span class="d5i d5hi">${svg(over?"down":"up",22)}</span></div>
+        <div class="d5k">Sei in ${over?"disavanzo":"avanzo"} di</div><div class="d5n">€ <span id="d4Num">0</span></div>
+        <div class="d5hb"><i style="width:${(share*100).toFixed(0)}%"></i></div><div class="d5hl"><span>spese ${e0(k.sp)}</span><span>stipendio ${e0(k.stip)}</span></div></div>
+      <div class="d5g">${cards}</div><div class="d5x">tocca per chiudere</div></div>`;
     el.classList.remove("hidden");requestAnimationFrame(()=>el.classList.add("show"));
     playTrendSound(state);
     const target=Math.abs(Math.round(k.diff)),num=$("d4Num"),t0=performance.now();
@@ -3533,7 +3561,7 @@
       const weekToday=G.reduce((a,v,i)=>a+(i<=idx&&mon+i>=S?v:0),0),carry=quota*(firstIn-S)-(used-weekToday);
       const weekPer=quota*(lastIn-firstIn+1)+carry,weekNew=cross?qn*(sun-E):0;
       const shown=mon<S?G.reduce((a,v,i)=>a+(mon+i>=S?v:0),0):spent,week=mon<S?weekPer:weekPer+weekNew,r=Math.round((week-shown)*100)/100;
-      out[id]={resta:r,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
+      out[id]={resta:r,sp:Math.round(shown*100)/100,wk:Math.round(week*100)/100,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
     const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
     return out;}catch(e){return {};}}
   function weekPayload(f){try{const td=parseYMD(todayStr()),mon=new Date(td.getFullYear(),td.getMonth(),td.getDate()-((td.getDay()+6)%7));

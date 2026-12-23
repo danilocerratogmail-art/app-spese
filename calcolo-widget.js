@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v203. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v206. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f)};}
@@ -298,7 +298,7 @@ function calcolaWidget_(DATA) {
         const weekToday=G.reduce((a,v,i)=>a+(i<=idx&&mon+i>=S?v:0),0),carry=quota*(firstIn-S)-(used-weekToday);
         const weekPer=quota*(lastIn-firstIn+1)+carry,weekNew=cross?qn*(sun-E):0;
         const shown=mon<S?G.reduce((a,v,i)=>a+(mon+i>=S?v:0),0):spent,week=mon<S?weekPer:weekPer+weekNew,r=Math.round((week-shown)*100)/100;
-        out[id]={resta:r,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
+        out[id]={resta:r,sp:Math.round(shown*100)/100,wk:Math.round(week*100)/100,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
       const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
       return out;}catch(e){return {};}}
   function sigToday(f){const g=BUD_GROUPS.find(x=>x.id==="sigarette");if(!g)return null;const B=bVal(g);if(!(B>0))return null;

@@ -476,7 +476,7 @@ function calcolaWidget_(DATA) {
         const weekToday=G.reduce((a,v,i)=>a+(i<=idx&&mon+i>=S?v:0),0),carry=quota*(firstIn-S)-(used-weekToday);
         const weekPer=quota*(lastIn-firstIn+1)+carry,weekNew=cross?qn*(sun-E):0;
         const shown=mon<S?G.reduce((a,v,i)=>a+(mon+i>=S?v:0),0):spent,week=mon<S?weekPer:weekPer+weekNew,r=Math.round((week-shown)*100)/100;
-        out[id]={resta:r,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
+        out[id]={resta:r,sp:Math.round(shown*100)/100,wk:Math.round(week*100)/100,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
       const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
       return out;}catch(e){return {};}}
   function sigToday(f){const g=BUD_GROUPS.find(x=>x.id==="sigarette");if(!g)return null;const B=bVal(g);if(!(B>0))return null;
