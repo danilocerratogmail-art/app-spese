@@ -2205,7 +2205,7 @@
   let formType="out", formSub=null, selMacro=DEF_MACRO;
   let mode="local", storageOK=true;
   let db=null, auth=null, userRef=null, user=null, unsub=null, unsubExp=null, saveTimer=null, settingsTimer=null, pendingSave=false;
-  let syncedMap=new Map(), settingsDirty=false, settingsLoaded=false, expLoaded=false;
+  let syncedMap=new Map(), settingsDirty=false, settingsLoaded=false, expLoaded=false, settingsReal=false;
   let payAlias={}, payDone=[], payKey="", payUrl="", _payCtx=null, _payQ=[], _payQAt=0;
 
   const CACHE_KEY="spese-cache-v4";
@@ -3557,6 +3557,36 @@
     scan(k=>k===n);if(!tot)scan(k=>k.startsWith(n)||n.startsWith(k)&&k.length>=4);
     if(!tot)return null;const sub=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return ALL_CATS[sub]&&ALL_CATS[sub].macro!=="entrate"?{sub,n:cnt[sub],tot}:null;}
 
+
+  // (v213) ripristino delle impostazioni (ricorrenti, giacenza, budget…) dall'ultimo backup Dropbox che le contiene; le spese non si toccano
+  let _recovAsked=false;window.__recover=()=>{_recovAsked=false;recurrences=[];return settingsRecoverOffer();};
+  async function settingsRecoverOffer(){if(_recovAsked||recurrences.length||!dbxConnected())return;_recovAsked=true;
+    try{const tok=await dropboxToken();
+      const r=await fetch("https://api.dropboxapi.com/2/files/list_folder",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({path:DBX_FOLDER})});
+      if(!r.ok)return;const L=((await r.json()).entries||[]).filter(e=>e[".tag"]==="file"&&/^backup spese .*\.json$/i.test(e.name)).sort((a,b)=>a.server_modified<b.server_modified?1:-1);
+      for(const f of L.slice(0,6)){
+        const d=await fetch("https://content.dropboxapi.com/2/files/download",{method:"POST",headers:{Authorization:"Bearer "+tok,"Dropbox-API-Arg":JSON.stringify({path:f.path_lower})}});
+        if(!d.ok)continue;let b;try{b=JSON.parse(await d.text());}catch(e){continue;}
+        if(!b||!Array.isArray(b.recurrences)||!b.recurrences.length)continue;
+        const when=new Date(f.server_modified).toLocaleString("it-IT",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+        if(!confirm("Le impostazioni dell'app risultano vuote (ricorrenti, giacenza, budget).\n\nRipristino dal backup Dropbox del "+when+" ("+b.recurrences.length+" ricorrenti)?\n\nLe spese registrate non vengono toccate."))return;
+        recurrences=b.recurrences;
+        if(typeof b.budgetDefault==="number")budgetDefault=b.budgetDefault;
+        if(b.budgetOverrides&&typeof b.budgetOverrides==="object")budgetOverrides=b.budgetOverrides;
+        if(b.categoryLimits&&typeof b.categoryLimits==="object")categoryLimits=b.categoryLimits;
+        if(Array.isArray(b.hiddenPanels))hiddenPanels=b.hiddenPanels;
+        if(b.panelTabs&&typeof b.panelTabs==="object")panelTabs=b.panelTabs;
+        if(Array.isArray(b.panelOrder))panelOrder=b.panelOrder;
+        if(typeof b.cycleStart==="number")cycleStart=b.cycleStart;
+        if(typeof b.pinHash==="string"&&b.pinHash)pinHash=b.pinHash;
+        if(typeof b.pinLockOn==="boolean")pinLockOn=b.pinLockOn;
+        if(typeof b.webauthnCredId==="string")webauthnCredId=b.webauthnCredId;
+        if(b.giacAnchor&&typeof b.giacAnchor.amount==="number")giacAnchor=b.giacAnchor;
+        if(b.giacHistory&&typeof b.giacHistory==="object")giacHistory=Object.assign({},b.giacHistory,giacHistory);
+        if(b.budgetPlan&&typeof b.budgetPlan==="object")budgetPlan=b.budgetPlan;
+        processRecurrences();persist();
+        alert("Impostazioni ripristinate ✓ ("+b.recurrences.length+" ricorrenti).");return;}
+    }catch(e){console.error("ripristino",e);}}
   // ===== (v211) Pagamenti Apple Pay: luogo del pagamento, nomi del Wallet imparati, pagamenti da registrare =====
   function payLoadSettings(o){if(!o)return;
     if(o.payAlias&&typeof o.payAlias==="object")payAlias=o.payAlias;
@@ -4793,6 +4823,7 @@
   }
   async function saveSettings(){
     if(!(mode==="cloud"&&userRef)||!settingsDirty)return;
+    if(!settingsReal){clearTimeout(settingsTimer);settingsTimer=setTimeout(saveSettings,1500);return;}
     clearTimeout(settingsTimer);settingsTimer=null;
     try{await setDoc(userRef,{recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},payAlias:payAlias||{},payDone:payDone||[],payKey:payKey||"",payUrl:payUrl||"",expMigrated:true,updatedAt:serverTimestamp()});settingsDirty=false;setSync("ok","Sincronizzato");}
     catch(e){console.error(e);setSync("err","Errore sync");}
@@ -5735,7 +5766,7 @@
     userRef=doc(db,"spese",user.uid);setSync("saving","Sincronizzazione…");
     if(unsub){unsub();unsub=null;}
     if(unsubExp){unsubExp();unsubExp=null;}
-    settingsLoaded=false;expLoaded=false;syncedMap=new Map();
+    settingsLoaded=false;settingsReal=false;expLoaded=false;syncedMap=new Map();
     // Migrazione una-tantum: sposta le spese dal vecchio formato (array nel documento) alla sottoraccolta "movimenti"
     try{
       const col=expCol();
@@ -5773,7 +5804,11 @@
         if(data.giacHistory&&typeof data.giacHistory==="object")giacHistory=Object.assign({},giacHistory,data.giacHistory);
         payLoadSettings(data);
       }
+      // (v213) si scrive il documento delle impostazioni solo dopo averlo letto davvero (o dopo che il server ha detto che non esiste):
+      // un'apertura «vergine» (es. dentro Comandi Rapidi) non deve più sovrascriverlo con ricorrenti vuote
+      if((snap.exists()&&!md.hasPendingWrites)||(!md.fromCache&&!snap.exists()))settingsReal=true;
       settingsLoaded=true;if(!md.fromCache){try{bvMigrate();}catch(e){}}reconcile();
+      if(!md.fromCache&&snap.exists()&&!recurrences.length)setTimeout(settingsRecoverOffer,1500);
       if(_dashOpen)try{renderDash();}catch(e){}
       setSync(md.fromCache?"":"ok",md.fromCache?"Offline":"Sincronizzato");maybeLock();
     },err=>{console.error(err);setSync("err","Errore sync");});
