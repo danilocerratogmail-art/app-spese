@@ -2009,7 +2009,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, collection, addDoc, onSnapshot, setDoc, getDoc, getDocs, deleteDoc, writeBatch, serverTimestamp, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, doc, collection, addDoc, onSnapshot, setDoc, getDoc, getDocFromServer, getDocs, deleteDoc, writeBatch, serverTimestamp, enableIndexedDbPersistence } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   /* ===== CONFIG (vuota = modalità locale finché non attivi la sync) ===== */
   let firebaseConfig = {
@@ -2211,7 +2211,7 @@
   let formType="out", formSub=null, selMacro=DEF_MACRO;
   let mode="local", storageOK=true;
   let db=null, auth=null, userRef=null, user=null, unsub=null, unsubExp=null, saveTimer=null, settingsTimer=null, pendingSave=false;
-  let syncedMap=new Map(), settingsDirty=false, settingsLoaded=false, expLoaded=false, settingsReal=false;
+  let syncedMap=new Map(), settingsDirty=false, settingsLoaded=false, expLoaded=false, settingsReal=false, settingsFresh=false, lastSrv={}, lastSrvTs=null;
   let payAlias={}, payDone=[], payKey="", payUrl="", _payCtx=null, _payQ=[], _payQAt=0;
 
   const CACHE_KEY="spese-cache-v4";
@@ -4827,11 +4827,22 @@
       settingsTimer=setTimeout(saveSettings,300);
     }
   }
+  // JSON con le chiavi in ordine: Firestore può restituire le mappe in un altro ordine
+  function stableStr(v){if(v===undefined)v=null;if(v===null||typeof v!=="object")return JSON.stringify(v);if(Array.isArray(v))return "["+v.map(stableStr).join(",")+"]";return "{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stableStr(v[k])).join(",")+"}";}
+  const SET_FIELDS=["recurrences","budgetDefault","budgetOverrides","lastReportSent","hiddenPanels","panelTabs","panelOrder","categoryLimits","cycleStart","pinHash","pinLockOn","webauthnCredId","giacAnchor","giacRate","giacHistory","budgetPlan","payAlias","payDone","payKey","payUrl","expMigrated"];
+  // (v219) al risveglio i dati in memoria possono essere vecchi: niente salvataggi finché il server non conferma la versione
+  async function settingsRecheck(){if(!(mode==="cloud"&&userRef))return;settingsFresh=false;
+    try{const sn=await getDocFromServer(userRef);const ts=sn.exists()&&sn.data().updatedAt&&sn.data().updatedAt.toMillis?sn.data().updatedAt.toMillis():null;if(ts===lastSrvTs)settingsFresh=true;}catch(e){}}
   async function saveSettings(){
     if(!(mode==="cloud"&&userRef)||!settingsDirty)return;
-    if(!settingsReal){clearTimeout(settingsTimer);settingsTimer=setTimeout(saveSettings,1500);return;}
+    if(!settingsReal||!settingsFresh){clearTimeout(settingsTimer);settingsTimer=setTimeout(saveSettings,1500);return;}
     clearTimeout(settingsTimer);settingsTimer=null;
-    try{await setDoc(userRef,{recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},payAlias:payAlias||{},payDone:payDone||[],payKey:payKey||"",payUrl:payUrl||"",expMigrated:true,updatedAt:serverTimestamp()});settingsDirty=false;setSync("ok","Sincronizzato");}
+    // (v219) solo i campi che questo dispositivo ha davvero cambiato rispetto all'ultima versione letta dal server (merge):
+    // un dispositivo rimasto indietro non riscrive più ricorrenti, budget o URL cambiati altrove
+    const all={recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},payAlias:payAlias||{},payDone:payDone||[],payKey:payKey||"",payUrl:payUrl||"",expMigrated:true};
+    const part={};SET_FIELDS.forEach(f=>{const js=stableStr(all[f]);if(js!==lastSrv[f])part[f]=all[f];});
+    if(!Object.keys(part).length){settingsDirty=false;setSync("ok","Sincronizzato");return;}
+    try{await setDoc(userRef,{...part,updatedAt:serverTimestamp()},{mergeFields:Object.keys(part).concat("updatedAt")});Object.keys(part).forEach(f=>{lastSrv[f]=stableStr(part[f]);});settingsDirty=false;setSync("ok","Sincronizzato");}
     catch(e){console.error(e);setSync("err","Errore sync");}
   }
   function flushExpenses(){
@@ -5749,7 +5760,7 @@
     $("secSplashMs").addEventListener("change",e=>{try{localStorage.setItem("splashMs",e.target.value);}catch(err){}});
     $("secPinSave").onclick=async()=>{const a=$("secNewPin").value.trim(),b=$("secNewPin2").value.trim();if(!/^\d{6}$/.test(a)){$("secPinMsg").textContent="Il PIN deve essere di 6 cifre.";return;}if(a!==b){$("secPinMsg").textContent="I due PIN non coincidono.";return;}pinHash=await shaPin(a);persist();$("secNewPin").value="";$("secNewPin2").value="";$("secPinMsg").textContent="PIN aggiornato ✓";};
     document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheets();});
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(processRecurrences())persist();}});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden){settingsRecheck();if(processRecurrences())persist();}});
   }
 
   function showScreen(which){
@@ -5772,7 +5783,7 @@
     userRef=doc(db,"spese",user.uid);setSync("saving","Sincronizzazione…");
     if(unsub){unsub();unsub=null;}
     if(unsubExp){unsubExp();unsubExp=null;}
-    settingsLoaded=false;settingsReal=false;expLoaded=false;syncedMap=new Map();
+    settingsLoaded=false;settingsReal=false;settingsFresh=false;lastSrv={};lastSrvTs=null;expLoaded=false;syncedMap=new Map();
     // Migrazione una-tantum: sposta le spese dal vecchio formato (array nel documento) alla sottoraccolta "movimenti"
     try{
       const col=expCol();
@@ -5813,6 +5824,8 @@
       // (v213) si scrive il documento delle impostazioni solo dopo averlo letto davvero (o dopo che il server ha detto che non esiste):
       // un'apertura «vergine» (es. dentro Comandi Rapidi) non deve più sovrascriverlo con ricorrenti vuote
       if((snap.exists()&&!md.hasPendingWrites)||(!md.fromCache&&!snap.exists()))settingsReal=true;
+      // (v219) ultima versione confermata dal server: si salvano solo i campi cambiati rispetto a questa, e solo con dati freschi
+      if(!md.fromCache&&!md.hasPendingWrites){if(snap.exists()){const dt=snap.data();lastSrv={};SET_FIELDS.forEach(f=>{lastSrv[f]=stableStr(dt[f]);});lastSrvTs=dt.updatedAt&&dt.updatedAt.toMillis?dt.updatedAt.toMillis():null;}else{lastSrv={};lastSrvTs=null;}settingsFresh=true;}
       settingsLoaded=true;if(!md.fromCache){try{bvMigrate();}catch(e){}}reconcile();
       if(!md.fromCache&&snap.exists()&&!recurrences.length)setTimeout(settingsRecoverOffer,1500);
       if(_dashOpen)try{renderDash();}catch(e){}
