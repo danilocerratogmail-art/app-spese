@@ -105,6 +105,12 @@
   .d5i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.d5hi{width:36px;height:36px;background:rgba(255,255,255,.16)}
   .d5v{font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}.d5s{font-size:12.5px;color:#5a574f;line-height:1.35}
   .d5b{height:5px;border-radius:3px;background:rgba(20,19,15,.08);margin-top:8px;overflow:hidden}.d5b i{display:block;height:5px;border-radius:3px}
+  .d5lv{border-radius:16px;padding:14px 16px;margin-top:10px;color:#fff}.d5lv.over{background:#F2C230;color:#1D1B16}.d5lv.in{background:#2E8B57}.d5lv.under{background:#1F5A2E}
+  .d5lv .d5sc{fill:#F2C230}.d5lv.in .d5sc{fill:#2E8B57}.d5lv.under .d5sc{fill:#1F5A2E}
+  .d5lh{font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.85}.d5ls{width:100%;display:block;margin-top:10px}
+  .d5le{display:flex;justify-content:space-between;font-size:11.5px;margin-top:4px;opacity:.8}
+  .d5lr{display:flex;align-items:baseline;gap:12px;margin-top:6px}.d5ln{font-family:'Fraunces',serif;font-weight:600;font-size:30px;font-variant-numeric:tabular-nums}.d5lw{font-size:15px;font-weight:700}.d5lw small{display:block;font-size:12.5px;font-weight:500;opacity:.8}
+  .trend-splash.show .d5lv{animation:tsRise .5s .45s both}
   .d5x{text-align:center;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#5a574f;margin-top:16px}
   .trend-splash.show .d5hero{animation:tsRise .5s .1s both}.trend-splash.show .d5c{animation:tsRise .5s .3s both}
   .d4hint{position:absolute;bottom:calc(36px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:0}
@@ -3204,12 +3210,25 @@
     let top="";try{const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),st=new Date(bb.start),td=parseYMD(todayStr()),fe=parseYMD(f.e0),N=Math.round((fe-st)/864e5)+1,d=Math.round((td-st)/864e5)+1;
       top=td.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+" · giorno "+d+" di "+N;}catch(e){}
     const share=k.stip>0?Math.min(1,k.sp/k.stip):0;
+    // (v207) la livella del budget delle voci libere, come il widget: la bolla segue lo scostamento cumulativo (speso − maturato a oggi).
+    // Card gialla se tendi a sforare, verde se sei in bolla, verde scuro se stai sotto budget.
+    let liv="";try{const L=liberePayload(f)||[],lim=L.reduce((a,x)=>a+(+x.b||0),0),sp=L.reduce((a,x)=>a+(x.p||0)+(x.t||0),0);
+      const c=currentCycle(),st=new Date(cycleBoundsYM(c.y,c.m).start),td=parseYMD(todayStr()),fe=parseYMD(f.e0),N=Math.round((fe-st)/864e5)+1,d=Math.max(1,Math.min(N,Math.round((td-st)/864e5)+1));
+      if(lim>0){const mat=lim*d/N,sc=sp-mat,inB=Math.max(5,lim*.02),qs=Math.max(15,lim*.055),off=Math.max(-1,Math.min(1,sc/(lim*.2)));
+        const zone=sc>inB?"over":sc<-inB?"under":"in",word=Math.abs(sc)<=inB?"In bolla":Math.abs(sc)<=qs?"Quasi in bolla":"Fuori bolla";
+        const side=zone==="over"?"verso «corri»":zone==="under"?"verso «risparmi»":"spendi al ritmo giusto",bx=150+off*(98-22);
+        liv=`<div class="d5lv ${zone}"><div class="d5lh">LIVELLA DEL BUDGET · VOCI LIBERE</div>
+          <svg viewBox="0 0 300 50" class="d5ls" role="img" aria-label="Livella: ${word}, ${side}"><rect x="0" y="2" width="300" height="46" rx="8" fill="#1D1B16"/><circle cx="20" cy="25" r="6" class="d5sc"/><circle cx="280" cy="25" r="6" class="d5sc"/>
+          <rect x="52" y="11" width="196" height="28" rx="14" fill="#B9E27A"/><line x1="136" y1="11" x2="136" y2="39" stroke="#1D1B16" stroke-width="2"/><line x1="164" y1="11" x2="164" y2="39" stroke="#1D1B16" stroke-width="2"/>
+          <ellipse cx="${bx.toFixed(1)}" cy="25" rx="20" ry="9" fill="#F4FBE9"/></svg>
+          <div class="d5le"><span>← risparmi</span><span>corri →</span></div>
+          <div class="d5lr"><span class="d5ln">${sc>0.005?"+":sc<-0.005?"−":""}${mm(Math.abs(sc))}</span><span class="d5lw">${word}<small>${side}</small></span></div></div>`;}}catch(e){}
     el.classList.add("d5");
     el.innerHTML=`<div class="d5w"><div class="d5t">${top}</div>
       <div class="d5hero${over?" over":""}"><div class="d5hh">RISPETTO ALLO STIPENDIO<span class="d5i d5hi">${svg(over?"down":"up",22)}</span></div>
         <div class="d5k">Sei in ${over?"disavanzo":"avanzo"} di</div><div class="d5n">€ <span id="d4Num">0</span></div>
         <div class="d5hb"><i style="width:${(share*100).toFixed(0)}%"></i></div><div class="d5hl"><span>spese ${e0(k.sp)}</span><span>stipendio ${e0(k.stip)}</span></div></div>
-      <div class="d5g">${cards}</div><div class="d5x">tocca per chiudere</div></div>`;
+      <div class="d5g">${cards}</div>${liv}<div class="d5x">tocca per chiudere</div></div>`;
     el.classList.remove("hidden");requestAnimationFrame(()=>el.classList.add("show"));
     playTrendSound(state);
     const target=Math.abs(Math.round(k.diff)),num=$("d4Num"),t0=performance.now();
