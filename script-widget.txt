@@ -6,6 +6,10 @@
  * con le stesse regole dell'app e lo sovrascrive su Dropbox: i widget
  * dell'iPhone restano aggiornati anche se non apri l'app.
  *
+ * PAGAMENTI APPLE PAY: Distribuisci → Nuova distribuzione → tipo «App web»,
+ * esegui come «Me», accesso «Chiunque». Copia l'URL dell'app web nell'app
+ * (Impostazioni → «Pagamenti Apple Pay»).
+ *
  * PRIMO AVVIO: in alto scegli la funzione «installa» e premi ▶ Esegui,
  * poi autorizza l'accesso. Per fermarlo: funzione «disinstalla».
  *
@@ -161,20 +165,74 @@ function leggiDati_() {
 }
 
 // ---------- Dropbox ----------
-function caricaDropbox_(testo) {
+function tokenDropbox_() {
   const t = UrlFetchApp.fetch('https://api.dropboxapi.com/oauth2/token', {
     method: 'post', payload: { grant_type: 'refresh_token', refresh_token: CONFIG.dbxRefresh, client_id: CONFIG.dbxAppKey }, muteHttpExceptions: true
   });
   if (t.getResponseCode() !== 200) throw new Error('Dropbox: accesso non riuscito (' + t.getResponseCode() + ')');
-  const tok = JSON.parse(t.getContentText()).access_token;
-  const arg = JSON.stringify({ path: CONFIG.folder + '/widget.json', mode: 'overwrite', autorename: false, mute: true })
-    .replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
+  return JSON.parse(t.getContentText()).access_token;
+}
+function argDbx_(o) {
+  return JSON.stringify(o).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); });
+}
+function scriviDropbox_(tok, nome, testo) {
   const r = UrlFetchApp.fetch('https://content.dropboxapi.com/2/files/upload', {
     method: 'post', contentType: 'application/octet-stream',
-    headers: { Authorization: 'Bearer ' + tok, 'Dropbox-API-Arg': arg },
+    headers: { Authorization: 'Bearer ' + tok, 'Dropbox-API-Arg': argDbx_({ path: CONFIG.folder + '/' + nome, mode: 'overwrite', autorename: false, mute: true }) },
     payload: Utilities.newBlob(testo, 'application/octet-stream').getBytes(), muteHttpExceptions: true
   });
   if (r.getResponseCode() !== 200) throw new Error('Dropbox: caricamento non riuscito (' + r.getResponseCode() + ') ' + r.getContentText().slice(0, 200));
+}
+function leggiDropbox_(tok, nome) {
+  const r = UrlFetchApp.fetch('https://content.dropboxapi.com/2/files/download', {
+    method: 'post', headers: { Authorization: 'Bearer ' + tok, 'Dropbox-API-Arg': argDbx_({ path: CONFIG.folder + '/' + nome }) }, muteHttpExceptions: true
+  });
+  if (r.getResponseCode() === 409) return null; // il file non c'è ancora
+  if (r.getResponseCode() !== 200) throw new Error('Dropbox: lettura non riuscita (' + r.getResponseCode() + ')');
+  return r.getContentText();
+}
+function caricaDropbox_(testo) {
+  scriviDropbox_(tokenDropbox_(), 'widget.json', testo);
+}
+
+// ---------- Pagamenti Apple Pay (Comandi Rapidi) ----------
+// Pubblicato come «App web», riceve ogni pagamento dal comando del Wallet e lo aggiunge a
+// pagamenti-da-registrare.json su Dropbox: l'app lo propone anche se quella volta non si è aperta.
+const FILE_PAGAMENTI = 'pagamenti-da-registrare.json';
+function doGet(e) {
+  const q = (e && e.parameter) || {};
+  const out = function (t) { return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.TEXT); };
+  if (!CONFIG.payKey || q.k !== CONFIG.payKey) return out('chiave non valida');
+  const taglia = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); };
+  const voce = {
+    id: taglia(q.pid, 40) || String(Date.now()),
+    t: Date.now(),
+    imp: taglia(q.importo, 30),
+    neg: taglia(q.negozio, 80),
+    lat: taglia(q.lat, 20),
+    lng: taglia(q.lng, 20)
+  };
+  if (!voce.imp && !voce.neg) return out('niente da salvare');
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return out('occupato, riprova');
+  try {
+    const tok = tokenDropbox_();
+    let d = null;
+    try { d = JSON.parse(leggiDropbox_(tok, FILE_PAGAMENTI) || 'null'); } catch (x) { d = null; }
+    let items = (d && Array.isArray(d.items)) ? d.items : [];
+    if (items.some(function (x) { return x && x.id === voce.id; })) return out('ok (già salvato)');
+    const limite = Date.now() - 45 * 864e5;
+    items = items.filter(function (x) { return x && x.t > limite; });
+    items.push(voce);
+    items = items.slice(-200);
+    scriviDropbox_(tok, FILE_PAGAMENTI, JSON.stringify({ v: 1, ts: Date.now(), items: items }));
+    return out('ok');
+  } catch (x) {
+    console.error('Pagamento non salvato: ' + (x && x.message || x));
+    return out('errore: ' + (x && x.message || x));
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 // ---------- Calcolo di riserva: copiato tale e quale dall'app (non modificare) ----------

@@ -396,6 +396,23 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
   .msug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
   .msug:empty{display:none}
+  .payq{margin:0 0 12px;background:#FBF3E2;border:1px solid #A86F0E;border-radius:14px;padding:12px 14px;color:var(--ink)}
+  .payq h3{margin:0 0 4px;font-size:15px;color:#6B4708;display:flex;gap:6px;align-items:center}
+  .payq .pr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EAD9B5;font-size:14px}
+  .payq .pr small{display:block;color:var(--ink-faint);font-size:12px}
+  .payq .pr .maybe{color:#8A5A0A;font-weight:600}
+  .payq .pb{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+  .payq .pb b{font-variant-numeric:tabular-nums}
+  .payq .pb span{display:flex;gap:6px}
+  .payq button{font:inherit;font-size:13px;border-radius:8px;padding:5px 10px;border:1px solid #C9C2B2;background:var(--paper-2);color:var(--ink-soft);min-height:32px}
+  .payq button.go{background:var(--green);border-color:var(--green);color:#fff}
+  .paybox{margin-top:2px}
+  .paybox .ph{font-size:13px;font-weight:700;color:var(--green);margin:0}
+  .paybox .ph.n{color:var(--ink-soft);font-weight:600}
+  .paybox .pn{font-size:12px;color:var(--ink-faint);margin:3px 0 0}
+  .paytxt{font-size:13.5px;color:var(--ink-soft);line-height:1.45;margin:6px 0}
+  .paytxt li{margin-bottom:4px}
+  .paylab{font-size:12.5px;font-weight:700;color:var(--ink-faint);margin:10px 0 4px;display:block}
   .msug .mt{font-size:12px;color:var(--ink-faint);font-weight:600;width:100%}
   .msug button{border:1px solid #D9D3C4;background:#FFFDF8;color:#14130F;border-radius:18px;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:36px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .msug button small{font-weight:500;color:var(--ink-faint);margin-left:4px}
@@ -552,6 +569,7 @@
     <p class="sub" id="accountLine"></p>
   </header>
 
+  <div id="payQueue" class="payq hidden" aria-live="polite"></div>
   <button type="button" id="freeHero" class="fhero hidden" aria-label="Apri il budget"></button>
 
   <div id="reportBanner" class="banner hidden">
@@ -933,6 +951,7 @@
     <button class="tool-btn hidden" id="dbxUnlink">Scollega Dropbox</button>
     <button class="tool-btn hidden" id="dbxNightCfg">🌙 Backup notturno: copia configurazione</button>
     <button class="tool-btn hidden" id="wdgScriptBtn">📲 Widget sempre aggiornati: copia lo script</button>
+    <button class="tool-btn hidden" id="payCfgBtn">💳 Pagamenti Apple Pay</button>
     <button class="tool-btn" id="securityBtn">🔒 Sicurezza (PIN / Face ID)</button>
     <button class="tool-btn" id="allTimeBtn">Σ Totale complessivo</button>
     <button class="tool-btn hidden" id="syncSetupBtn">☁️ Attiva sync Google</button>
@@ -1839,6 +1858,7 @@
     <div class="field"><label for="fDate">Data</label><input id="fDate" type="date"></div>
     <div class="field"><label for="fMerchant">Esercente (facolt.)</label><input id="fMerchant" type="text" placeholder="es. Esselunga" autocomplete="off" aria-describedby="fMerchSugT"><small id="fMerchHint" class="merch-hint hidden"></small></div>
     <div id="fMerchSug" class="msug" role="group" aria-label="Esercenti suggeriti" style="grid-column:1/-1;margin-top:-4px"></div>
+    <div id="fPayBox" class="paybox hidden" style="grid-column:1/-1"></div>
     <div class="field hidden" id="fLocWrap" style="grid-column:1/-1"><label for="fLoc">Luogo (facolt.)</label>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><input id="fLoc" type="text" placeholder="es. Via Roma 10, Massa" autocomplete="off" style="flex:1 1 200px;min-width:0">
       <button type="button" class="tool-btn" id="fLocFind">🔎 Cerca</button><button type="button" class="tool-btn" id="fLocHere">📍 Qui</button><button type="button" class="tool-btn" id="fLocDel" aria-label="Togli il luogo">✕</button></div>
@@ -1881,6 +1901,24 @@
 
 <!-- report sheet rimosso: il report è ora in prima pagina -->
 
+<div class="sheet" id="paySheet">
+  <div class="grabber"></div>
+  <h2>Pagamenti Apple Pay</h2>
+  <p class="paytxt">Il comando del Wallet manda ogni pagamento allo script Google, che lo mette in «pagamenti-da-registrare» su Dropbox. Così l'app te lo propone anche quando quella volta non si è aperta.</p>
+  <ol class="paytxt">
+    <li>Copia di nuovo lo script (tasto «📲 Widget sempre aggiornati») e incollalo al posto del vecchio in script.google.com.</li>
+    <li>Lì: Distribuisci → Nuova distribuzione → tipo «App web», esegui come «Me», accesso «Chiunque». Copia l'URL che finisce con /exec.</li>
+    <li>Incollalo qui sotto e premi «Prova».</li>
+  </ol>
+  <label class="paylab" for="payUrlInp">URL dell'app web dello script</label>
+  <input id="payUrlInp" type="url" class="sec-inp" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="tool-btn" id="paySaveBtn">Salva e prova</button></div>
+  <div id="payTestMsg" class="paytxt" aria-live="polite"></div>
+  <div class="paylab" style="margin-top:12px">Per il comando sull'iPhone</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="tool-btn" id="payCopyScript">Copia indirizzo dello script</button><button type="button" class="tool-btn" id="payCopyApp">Copia indirizzo dell'app</button></div>
+  <div id="payAliasInfo" class="paytxt"></div>
+  <button type="button" class="tool-btn" id="payClose" style="margin-top:10px">Chiudi</button>
+</div>
 <div class="sheet" id="securitySheet">
   <div class="grabber"></div>
   <h2>Sicurezza</h2>
@@ -2168,11 +2206,12 @@
   let mode="local", storageOK=true;
   let db=null, auth=null, userRef=null, user=null, unsub=null, unsubExp=null, saveTimer=null, settingsTimer=null, pendingSave=false;
   let syncedMap=new Map(), settingsDirty=false, settingsLoaded=false, expLoaded=false;
+  let payAlias={}, payDone=[], payKey="", payUrl="", _payCtx=null, _payQ=[], _payQAt=0;
 
   const CACHE_KEY="spese-cache-v4";
   function detectStorage(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");storageOK=true;}catch(e){storageOK=false;}}
-  function cacheLocal(){if(!storageOK)return;try{localStorage.setItem(CACHE_KEY,JSON.stringify({expenses,recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,giacRate,giacHistory,budgetPlan}));}catch(e){}}
-  function loadCache(){if(!storageOK)return;try{const r=localStorage.getItem(CACHE_KEY);if(r){const o=JSON.parse(r);expenses=o.expenses||[];recurrences=o.recurrences||[];budgetDefault=(typeof o.budgetDefault==="number")?o.budgetDefault:((typeof o.budget==="number"&&o.budget>0)?o.budget:1500);budgetOverrides=o.budgetOverrides||{};lastReportSent=o.lastReportSent||"";hiddenPanels=Array.isArray(o.hiddenPanels)?o.hiddenPanels:[];panelTabs=(o.panelTabs&&typeof o.panelTabs==="object")?o.panelTabs:{};panelOrder=Array.isArray(o.panelOrder)?o.panelOrder:[];categoryLimits=(o.categoryLimits&&typeof o.categoryLimits==="object")?o.categoryLimits:{};budgetPlan=(o.budgetPlan&&typeof o.budgetPlan==="object")?o.budgetPlan:{};cycleStart=(typeof o.cycleStart==="number"&&o.cycleStart>=1&&o.cycleStart<=28)?o.cycleStart:23;pinHash=(typeof o.pinHash==="string"&&o.pinHash)?o.pinHash:DEFAULT_PIN_HASH;pinLockOn=(typeof o.pinLockOn==="boolean")?o.pinLockOn:true;webauthnCredId=(typeof o.webauthnCredId==="string")?o.webauthnCredId:"";giacAnchor=(o.giacAnchor&&typeof o.giacAnchor==="object")?o.giacAnchor:null;giacRate=(typeof o.giacRate==="number")?o.giacRate:null;giacHistory=(o.giacHistory&&typeof o.giacHistory==="object")?o.giacHistory:{};}}catch(e){}}
+  function cacheLocal(){if(!storageOK)return;try{localStorage.setItem(CACHE_KEY,JSON.stringify({expenses,recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,giacRate,giacHistory,budgetPlan,payAlias,payDone,payKey,payUrl}));}catch(e){}}
+  function loadCache(){if(!storageOK)return;try{const r=localStorage.getItem(CACHE_KEY);if(r){const o=JSON.parse(r);expenses=o.expenses||[];recurrences=o.recurrences||[];budgetDefault=(typeof o.budgetDefault==="number")?o.budgetDefault:((typeof o.budget==="number"&&o.budget>0)?o.budget:1500);budgetOverrides=o.budgetOverrides||{};lastReportSent=o.lastReportSent||"";hiddenPanels=Array.isArray(o.hiddenPanels)?o.hiddenPanels:[];panelTabs=(o.panelTabs&&typeof o.panelTabs==="object")?o.panelTabs:{};panelOrder=Array.isArray(o.panelOrder)?o.panelOrder:[];categoryLimits=(o.categoryLimits&&typeof o.categoryLimits==="object")?o.categoryLimits:{};budgetPlan=(o.budgetPlan&&typeof o.budgetPlan==="object")?o.budgetPlan:{};payLoadSettings(o);cycleStart=(typeof o.cycleStart==="number"&&o.cycleStart>=1&&o.cycleStart<=28)?o.cycleStart:23;pinHash=(typeof o.pinHash==="string"&&o.pinHash)?o.pinHash:DEFAULT_PIN_HASH;pinLockOn=(typeof o.pinLockOn==="boolean")?o.pinLockOn:true;webauthnCredId=(typeof o.webauthnCredId==="string")?o.webauthnCredId:"";giacAnchor=(o.giacAnchor&&typeof o.giacAnchor==="object")?o.giacAnchor:null;giacRate=(typeof o.giacRate==="number")?o.giacRate:null;giacHistory=(o.giacHistory&&typeof o.giacHistory==="object")?o.giacHistory:{};}}catch(e){}}
   // (v161) importi: «12,50», «1.234,56», ma anche «12.5» (tastiera inglese) e «1,234.56». Prima «12.5» diventava 125.
   function parseAmount(s){if(s==null||s==="")return NaN;let t=String(s).replace(/[\s\u00a0€]/g,"");if(!/^[-+]?[\d.,]+$/.test(t))return NaN;
     const lc=t.lastIndexOf(","),ld=t.lastIndexOf(".");
@@ -2233,7 +2272,7 @@
   function parsePayParams(){
     try{
       const q=new URLSearchParams(location.search);
-      const imp=q.get("importo")||q.get("amount"), neg=q.get("negozio")||q.get("merchant");
+      const imp=q.get("importo")||q.get("amount"), neg=q.get("negozio")||q.get("merchant"), pLat=parseCoord(q.get("lat")), pLng=parseCoord(q.get("lng")), pid=(q.get("pid")||"").slice(0,40);
       if(imp||neg){
         let s=String(imp||"").replace(/[^\d.,-]/g,""), amt=NaN;
         if(s){
@@ -2241,7 +2280,7 @@
           else if(!/\.\d{1,2}$/.test(s)) s=s.replace(/\./g,"");
           amt=parseFloat(s);
         }
-        _payPrefill={amt:(isFinite(amt)&&amt>0)?Math.round(amt*100)/100:null,merchant:(neg||"").trim()};
+        _payPrefill={amt:(isFinite(amt)&&amt>0)?Math.round(amt*100)/100:null,merchant:(neg||"").trim(),lat:pLat,lng:pLng,pid,t:Date.now()};
         history.replaceState({},"",location.pathname);
       }
     }catch(_){}
@@ -2254,9 +2293,7 @@
     if(!appEl||appEl.classList.contains("hidden"))return;
     if($("sheet").classList.contains("open"))return;
     const p=_payPrefill;_payPrefill=null;
-    openSheet(null);
-    if(p.amt)$("fAmount").value=String(p.amt).replace(".",",");
-    if(p.merchant){$("fMerchant").value=p.merchant;applyMerchantGuess();}
+    openPayPrefill(p);
   }
   function lockHide(){pinUnlocked=true;_faceAuto=false;const ls=$("lockScreen");if(ls)ls.classList.add("hidden");const fb0=$("fab");if(fb0&&!$("app").classList.contains("hidden"))fb0.classList.remove("hidden");setTimeout(tryOpenPrefill,200);}
   function maybeLock(){if(pinLockOn&&!pinUnlocked)lockShow();else lockHide();}
@@ -3519,6 +3556,96 @@
     const scan=pred=>{expenses.forEach(e=>{if(isIn(e)||e.recurrenceId)return;const k=normM(e.merchant)||normM(e.note);if(k&&pred(k)){cnt[e.sub]=(cnt[e.sub]||0)+1;tot++;}});};
     scan(k=>k===n);if(!tot)scan(k=>k.startsWith(n)||n.startsWith(k)&&k.length>=4);
     if(!tot)return null;const sub=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return ALL_CATS[sub]&&ALL_CATS[sub].macro!=="entrate"?{sub,n:cnt[sub],tot}:null;}
+
+  // ===== (v211) Pagamenti Apple Pay: luogo del pagamento, nomi del Wallet imparati, pagamenti da registrare =====
+  function payLoadSettings(o){if(!o)return;
+    if(o.payAlias&&typeof o.payAlias==="object")payAlias=o.payAlias;
+    if(Array.isArray(o.payDone))payDone=o.payDone.filter(x=>typeof x==="string");
+    if(typeof o.payKey==="string"&&o.payKey)payKey=o.payKey;
+    if(typeof o.payUrl==="string")payUrl=o.payUrl;}
+  function payEnsureKey(){if(!payKey){const b=crypto.getRandomValues(new Uint8Array(18));payKey=Array.from(b,x=>"abcdefghijkmnpqrstuvwxyz23456789"[x%32]).join("");persist();}return payKey;}
+  function parseCoord(v){if(v==null||v==="")return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)&&Math.abs(n)<=180?n:null;}
+  function distM(a,b){const r=Math.PI/180,x=(b.lng-a.lng)*r*Math.cos((a.lat+b.lat)/2*r),y=(b.lat-a.lat)*r;return 6371000*Math.hypot(x,y);}
+  const PAY_ONLINE=new Set(["amazon"]);
+  const PAY_ONLINE_M=/amazon|anthropic|claude|netflix|apple|icloud|google|paypal|spotify|netlify|dropbox|microsoft|revolut|telepass|ebay|aliexpress|temu/i;
+  // spese registrate entro r metri: raggruppate per esercente (o per categoria se senza esercente)
+  function nearbyGuess(lat,lng,r){r=r||100;if(lat==null||lng==null)return null;const here={lat,lng};
+    const near=expenses.filter(e=>!isIn(e)&&!e.recurrenceId&&e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number"&&!PAY_ONLINE.has(e.sub)&&!PAY_ONLINE_M.test(e.merchant||"")&&ALL_CATS[e.sub]&&distM(here,e.loc)<=r);
+    const G=new Map();
+    near.forEach(e=>{const m=(e.merchant||"").trim(),k=m?"m:"+normM(m):"s:"+e.sub;let o=G.get(k);if(!o){o={k,m,n:0,subs:{},last:""};G.set(k,o);}o.n++;o.subs[e.sub]=(o.subs[e.sub]||0)+1;if((e.date||"")>=o.last){o.last=e.date||"";if(m)o.m=m;}});
+    const items=[...G.values()].map(o=>({...o,sub:Object.keys(o.subs).sort((a,b)=>o.subs[b]-o.subs[a])[0]})).sort((a,b)=>(b.n-a.n)||(a.last<b.last?1:-1));
+    const t=items[0],top=(t&&t.n>=3&&t.n/near.length>=0.6)?t:null;
+    return {n:near.length,items,top};}
+  function paySetSub(sub){const c=ALL_CATS[sub];if(!c||c.macro==="entrate")return;formSub=sub;selMacro=c.macro;renderCatPicker();}
+  function openPayPrefill(p){
+    openSheet(null);
+    const ctx={pid:p.pid||"",neg:(p.merchant||"").trim(),lat:p.lat,lng:p.lng,t:p.t||Date.now()};
+    if(p.amt)$("fAmount").value=p.amt.toFixed(2).replace(".",",");
+    if(p.date)$("fDate").value=p.date;
+    const al=ctx.neg?payAlias[normM(ctx.neg)]:null;
+    const ng=nearbyGuess(ctx.lat,ctx.lng);ctx.near=ng;
+    let merch=ctx.neg,sub=null;
+    if(al&&al.m){merch=al.m;sub=al.sub;ctx.how="alias";}
+    else if(ng&&ng.top){if(ng.top.m)merch=ng.top.m;sub=ng.top.sub;ctx.how="near";}
+    $("fMerchant").value=merch||"";
+    if(merch)applyMerchantGuess();
+    if(sub)paySetSub(sub);
+    _payCtx=ctx;renderPayBox();setTimeout(renderMerchSug,0);
+  }
+  function renderPayBox(){const box=$("fPayBox");if(!box)return;const c=_payCtx;
+    if(!c||formType!=="out"){box.classList.add("hidden");box.innerHTML="";return;}
+    const ng=c.near;let h="";const cl=s=>{const x=ALL_CATS[s];return x?x.label:s;};
+    if(c.how==="alias"){const al=payAlias[normM(c.neg)];h+='<p class="ph">✓ «'+esc(c.neg)+'» è «'+esc(al.m)+'» · '+esc(cl(al.sub))+'</p>';}
+    else if(ng&&ng.top){h+='<p class="ph">📍 Qui di solito: '+esc(ng.top.m||cl(ng.top.sub))+(ng.top.m?" · "+esc(cl(ng.top.sub)):"")+' ('+ng.top.n+(ng.top.n===1?" spesa":" spese")+' entro 100 m)</p>';
+      if(c.neg&&ng.top.m&&normM(c.neg)!==normM(ng.top.m))h+='<p class="pn">Wallet ha scritto «'+esc(c.neg)+'»: se salvi, da ora lo traduco in «'+esc(ng.top.m)+'».</p>';}
+    else if(ng&&ng.n)h+='<p class="ph n">📍 Qui vicino hai speso in tanti posti: scegli tu.</p>';
+    else if(ng)h+='<p class="ph n">📍 Nessuna spesa registrata qui vicino: è un posto nuovo.</p>';
+    else h+='<p class="ph n">Posizione del pagamento non ricevuta: la prendo dal telefono quando salvi.</p>';
+    if(c.neg&&c.how!=="alias"&&!(ng&&ng.top&&ng.top.m))h+='<p class="pn">Se cambi il nome, da ora «'+esc(c.neg)+'» diventerà quello che scegli.</p>';
+    const ch=ng?ng.items.slice(0,6):[];
+    if(ch.length)h+='<div class="msug" style="margin-top:6px"><span class="mt">Qui vicino:</span>'+ch.map((o,i)=>'<button type="button" data-pn="'+i+'">'+esc(o.m||cl(o.sub))+'<small>'+o.n+'</small></button>').join("")+'</div>';
+    box.innerHTML=h;box.classList.remove("hidden");
+    box.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>{const o=ch[+b.dataset.pn];if(!o)return;if(o.m){$("fMerchant").value=o.m;applyMerchantGuess();}else{$("fMerchant").value="";$("fMerchHint").classList.add("hidden");}paySetSub(o.sub);_catTouched=true;renderMerchSug();});}
+  function payLearn(c,merchant,sub){if(!c||!c.neg||!merchant)return;const k=normM(c.neg);if(k.length<2)return;
+    payAlias={...payAlias,[k]:{m:merchant,sub,t:Date.now()}};
+    const ks=Object.keys(payAlias);if(ks.length>300){ks.sort((a,b)=>(payAlias[a].t||0)-(payAlias[b].t||0)).slice(0,ks.length-300).forEach(x=>delete payAlias[x]);}}
+  function payStoreLoc(id,c){const i=expenses.findIndex(e=>e.id===id);if(i<0)return;
+    const lat=Math.round(c.lat*1e5)/1e5,lng=Math.round(c.lng*1e5)/1e5,d=new Date(c.t||Date.now()),time=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+    expenses[i]={...expenses[i],loc:{lat,lng,time}};persist();
+    reverseGeocode(lat,lng).then(label=>{if(!label)return;const j=expenses.findIndex(e=>e.id===id);if(j>=0){expenses[j]={...expenses[j],loc:{...expenses[j].loc,label}};persist();}}).catch(()=>{});}
+  // pagamenti arrivati dal comando del Wallet (file su Dropbox scritto dallo script Google)
+  async function payQueueLoad(force){if(!dbxConnected())return;if(!force&&Date.now()-_payQAt<60000)return;_payQAt=Date.now();
+    try{const tok=await dropboxToken();
+      const r=await fetch("https://content.dropboxapi.com/2/files/download",{method:"POST",headers:{Authorization:"Bearer "+tok,"Dropbox-API-Arg":JSON.stringify({path:DBX_FOLDER+"/pagamenti-da-registrare.json"})}});
+      if(r.status===409){_payQ=[];renderPayQueue();return;}if(!r.ok)return;
+      const d=JSON.parse(await r.text());_payQ=Array.isArray(d&&d.items)?d.items.filter(x=>x&&typeof x.id==="string"):[];renderPayQueue();}catch(e){}}
+  function payPending(){const lim=Date.now()-45*864e5,done=new Set(payDone),linked=new Set(expenses.filter(e=>e.payId).map(e=>e.payId));
+    const L=_payQ.filter(x=>x.t>lim&&!done.has(x.id)&&!linked.has(x.id)&&!/^test-/.test(x.id)).map(x=>{const a=parseAmount(String(x.imp||"").replace(/[^\d.,-]/g,""));return {...x,amt:(isFinite(a)&&a>0)?Math.round(a*100)/100:null,date:ymd(new Date(x.t))};}).sort((a,b)=>a.t-b.t);
+    // ogni spesa già registrata «copre» al massimo un pagamento: è solo un indizio, togli tu il pagamento
+    const used=new Set();
+    L.forEach(x=>{if(x.amt==null)return;const e=expenses.find(e=>!e.payId&&!isIn(e)&&!used.has(e.id)&&e.date===x.date&&Math.abs(e.amount-x.amt)<0.005);if(e){used.add(e.id);x.maybe=e;}});
+    return L;}
+  function renderPayQueue(){const box=$("payQueue");if(!box)return;const L=payPending();
+    if(!L.length){box.classList.add("hidden");box.innerHTML="";return;}
+    const fe=n=>"€ "+n.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const day=x=>{const d=new Date(x.t),t=String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");return (x.date===todayStr()?"Oggi":d.toLocaleDateString("it-IT",{day:"numeric",month:"short"}))+" "+t;};
+    const sh=L.slice(-5).reverse();
+    let h='<h3>💳 '+(L.length===1?"Hai 1 pagamento da registrare":"Hai "+L.length+" pagamenti da registrare")+'</h3>';
+    h+=sh.map(x=>'<div class="pr"><div>'+esc(day(x))+' · '+esc(x.neg||"Pagamento")+(x.maybe?'<small class="maybe">Forse già registrato ('+fe(x.maybe.amount)+(x.maybe.merchant?" · "+esc(x.maybe.merchant):(ALL_CATS[x.maybe.sub]?" · "+esc(ALL_CATS[x.maybe.sub].label):""))+')</small>':"")+'</div><div class="pb"><b>'+(x.amt!=null?fe(x.amt):esc(x.imp||""))+'</b><span><button type="button" class="go" data-preg="'+esc(x.id)+'">Registra</button><button type="button" data-pdone="'+esc(x.id)+'">Già fatto</button></span></div></div>').join("");
+    if(L.length>sh.length)h+='<div class="pr"><small>e altri '+(L.length-sh.length)+' più vecchi</small></div>';
+    box.innerHTML=h;box.classList.remove("hidden");
+    box.querySelectorAll("[data-preg]").forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===b.dataset.preg);if(x)openPayPrefill({amt:x.amt,merchant:x.neg,lat:parseCoord(x.lat),lng:parseCoord(x.lng),pid:x.id,t:x.t,date:x.date});});
+    box.querySelectorAll("[data-pdone]").forEach(b=>b.onclick=()=>{payDone=[...payDone.filter(y=>y!==b.dataset.pdone),b.dataset.pdone].slice(-300);persist();});}
+  function payScriptUrl(){return (payUrl||"").trim();}
+  function renderPaySheet(){payEnsureKey();$("payUrlInp").value=payUrl||"";const n=Object.keys(payAlias).length;
+    $("payAliasInfo").textContent=n?("Nomi del Wallet già imparati: "+n+"."):"";}
+  async function payTest(){const u=payScriptUrl(),m=$("payTestMsg");
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)){m.textContent="L'URL deve iniziare con https://script.google.com/macros/s/ e finire con /exec.";return;}
+    if(!dbxConnected()){m.textContent="Prima collega Dropbox.";return;}
+    const id="test-"+Date.now();m.textContent="Mando un pagamento di prova…";
+    try{await fetch(u+"?k="+encodeURIComponent(payKey)+"&pid="+id+"&importo=0,01&negozio=Prova",{mode:"no-cors"});}catch(e){}
+    for(let i=0;i<6;i++){await new Promise(r=>setTimeout(r,2500));await payQueueLoad(true);if(_payQ.some(x=>x.id===id)){m.textContent="✓ Funziona: lo script ha ricevuto il pagamento di prova e l'ha scritto su Dropbox.";return;}}
+    m.textContent="Lo script non ha risposto. Controlla di aver ricopiato lo script nuovo, di averlo distribuito come «App web» con accesso «Chiunque» e che l'URL sia quello giusto.";}
   // v168: esercenti suggeriti mentre scrivi (dai movimenti passati), con la possibilità di inserirne uno nuovo
   function merchantIndex(){const M=new Map();expenses.forEach(e=>{if(isIn(e)||!e.merchant)return;const k=normM(e.merchant);if(!k)return;let o=M.get(k);if(!o){o={k,name:e.merchant.trim(),n:0,last:"",subs:{}};M.set(k,o);}o.n++;o.subs[e.sub]=(o.subs[e.sub]||0)+1;if((e.date||"")>=o.last){o.last=e.date||"";o.name=e.merchant.trim();}});return [...M.values()];}
   function renderMerchSug(){const box=$("fMerchSug");if(!box)return;
@@ -3606,6 +3733,7 @@
     }catch(e){console.warn("widget",e);}},8000);}
   function render(){
     try{renderFreeHero();}catch(e){}
+    try{renderPayQueue();}catch(e){}
     widgetPushSoon();
     if(_dashOpen)try{renderDash();}catch(e){}
     // aggiunta rapida: lista fissa di sottocategorie
@@ -4454,7 +4582,7 @@
   }
   function applyTypeUI(){document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.t===formType));}
 
-  function openSheet(exp){_catTouched=false;try{$("fMerchHint").classList.add("hidden");}catch(e){}
+  function openSheet(exp){_catTouched=false;_payCtx=null;try{renderPayBox();}catch(e){}try{$("fMerchHint").classList.add("hidden");}catch(e){}
     editingId=exp?exp.id:null;editingRecId=null;
     $("sheetTitle").textContent=exp?"Modifica voce":"Nuova voce";
     $("saveBtn").textContent=exp?"Salva modifiche":"Aggiungi";
@@ -4496,7 +4624,7 @@
     setTimeout(()=>$("fAmount").focus(),150);
   }
   function quickAdd(sub){openSheet(null);formType="out";applyTypeUI();const c=ALL_CATS[sub];if(c){selMacro=c.macro;formSub=sub;_catTouched=true;}renderCatPicker();}
-  function closeSheets(){$("scrim").classList.remove("open");$("sheet").classList.remove("open");$("recurSheet").classList.remove("open");$("importSheet").classList.remove("open");$("securitySheet").classList.remove("open");editingId=null;editingRecId=null;}
+  function closeSheets(){$("scrim").classList.remove("open");$("sheet").classList.remove("open");$("recurSheet").classList.remove("open");$("importSheet").classList.remove("open");$("securitySheet").classList.remove("open");{const ps=$("paySheet");if(ps)ps.classList.remove("open");}editingId=null;editingRecId=null;}
 
   // ---- Posizione automatica sulle nuove spese ----
   function captureLocation(expId){
@@ -4644,10 +4772,12 @@
     }
     // nuova voce singola
     const nid=Date.now()+"-"+Math.random().toString(36).slice(2,7);
-    expenses.push({id:nid,amount:amt,sub,date,note,merchant,type});
+    const pc=_payCtx;
+    expenses.push({id:nid,amount:amt,sub,date,note,merchant,type,...(pc&&pc.pid?{payId:pc.pid}:{})});
+    if(pc&&type==="out")payLearn(pc,merchant,sub);
     const nd2=parseYMD(date);const cc=cycleOfDate(nd2);cursor=new Date(cc.y,cc.m,1);showAllTime=false;
     closeSheets();persist();
-    captureLocation(nid);
+    if(pc&&pc.lat!=null&&pc.lng!=null)payStoreLoc(nid,pc);else captureLocation(nid);
   }
   function delExp(id){pushUndo();_undoMsg="Movimento eliminato";expenses=expenses.filter(x=>x.id!==id);persist();}
 
@@ -4664,7 +4794,7 @@
   async function saveSettings(){
     if(!(mode==="cloud"&&userRef)||!settingsDirty)return;
     clearTimeout(settingsTimer);settingsTimer=null;
-    try{await setDoc(userRef,{recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},expMigrated:true,updatedAt:serverTimestamp()});settingsDirty=false;setSync("ok","Sincronizzato");}
+    try{await setDoc(userRef,{recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},payAlias:payAlias||{},payDone:payDone||[],payKey:payKey||"",payUrl:payUrl||"",expMigrated:true,updatedAt:serverTimestamp()});settingsDirty=false;setSync("ok","Sincronizzato");}
     catch(e){console.error(e);setSync("err","Errore sync");}
   }
   function flushExpenses(){
@@ -5235,7 +5365,7 @@
       b.textContent="☁️ Backup Dropbox ora";
       let last="";try{last=localStorage.getItem("dbxLastBackup")||"";}catch(e){}
       if(s)s.textContent="Dropbox collegato ✓ · ultimo backup: "+(last===todayStr()?"oggi":(last||"mai"));
-      if(u)u.classList.remove("hidden");{const n=$("dbxNightCfg");if(n)n.classList.remove("hidden");const w=$("wdgScriptBtn");if(w)w.classList.remove("hidden");}
+      if(u)u.classList.remove("hidden");{const n=$("dbxNightCfg");if(n)n.classList.remove("hidden");const w=$("wdgScriptBtn");if(w)w.classList.remove("hidden");const pb=$("payCfgBtn");if(pb)pb.classList.remove("hidden");}
     }else{
       b.textContent="☁️ Collega Dropbox";
       if(s)s.textContent="Dropbox non collegato.";
@@ -5398,7 +5528,7 @@
     // (v162) script Google che ogni 15 minuti ricalcola widget.json da Firestore e lo scrive su Dropbox: widget aggiornati anche senza aprire l'app
     $("wdgScriptBtn").onclick=()=>{
       if(!dbxConnected()||!user){alert("Prima accedi con Google e collega Dropbox.");return;}
-      const cfg={projectId:(firebaseConfig&&firebaseConfig.projectId)||"spese-f8732",apiKey:(firebaseConfig&&firebaseConfig.apiKey)||"",uid:user.uid,fbRefresh:user.refreshToken||"",dbxAppKey:dbxKey(),dbxRefresh:dbxRefresh(),folder:DBX_FOLDER,sito:location.origin};
+      payEnsureKey();const cfg={payKey,projectId:(firebaseConfig&&firebaseConfig.projectId)||"spese-f8732",apiKey:(firebaseConfig&&firebaseConfig.apiKey)||"",uid:user.uid,fbRefresh:user.refreshToken||"",dbxAppKey:dbxKey(),dbxRefresh:dbxRefresh(),folder:DBX_FOLDER,sito:location.origin};
       const p=fetch("script-widget.txt?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error("file non trovato ("+r.status+")");return r.text();})
         .then(t=>{const k="const CONFIG = {/*CONFIG*/};";if(!t.includes(k))throw new Error("file dello script non valido");return t.replace(k,"const CONFIG = "+JSON.stringify(cfg,null,2)+";");});
       const ok=()=>alert("Script copiato ✓\n\n1. Su un computer apri script.google.com → Nuovo progetto.\n2. Cancella tutto e incolla.\n3. In alto scegli «installa» e premi ▶ Esegui, poi autorizza.\n\nDa lì i widget si aggiornano da soli ogni 15 minuti.\nAttenzione: lo script contiene le chiavi del tuo Dropbox, non condividerlo.");
@@ -5567,6 +5697,14 @@
     });
     $("keypad").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){audioCtx();pinEntry(b.getAttribute("data-k"));}});
     $("pinForgot").onclick=()=>{if(confirm("Reimpostare il PIN al valore predefinito 666666?")){pinHash=DEFAULT_PIN_HASH;persist();pinBuf="";renderPinDots();$("pinErr").textContent="PIN riportato a 666666";}};
+    $("payCfgBtn").onclick=()=>{renderPaySheet();$("payTestMsg").textContent="";$("scrim").classList.add("open");$("paySheet").classList.add("open");};
+    $("payClose").onclick=closeSheets;
+    $("paySaveBtn").onclick=()=>{payUrl=$("payUrlInp").value.trim();persist();payTest();};
+    const payCopy=async(t,what)=>{try{await navigator.clipboard.writeText(t);alert(what+" copiato ✓\n\n"+t);}catch(e){prompt("Copia questo indirizzo:",t);}};
+    $("payCopyScript").onclick=()=>{payEnsureKey();const u=payScriptUrl();if(!u){alert("Prima incolla e salva l'URL dell'app web dello script.");return;}payCopy(u+"?k="+payKey+"&","Indirizzo dello script");};
+    $("payCopyApp").onclick=()=>payCopy(location.origin+location.pathname+"?","Indirizzo dell'app");
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden)payQueueLoad();});
+    setTimeout(()=>payQueueLoad(true),2500);
     $("securityBtn").onclick=()=>{renderSecurity();$("secNewPin").value="";$("secNewPin2").value="";$("secPinMsg").textContent="";$("scrim").classList.add("open");$("securitySheet").classList.add("open");};
     $("secClose").onclick=closeSheets;
     $("secLockOn").addEventListener("change",e=>{pinLockOn=e.target.checked;persist();});
@@ -5633,6 +5771,7 @@
         if(data.giacAnchor&&typeof data.giacAnchor==="object"&&typeof data.giacAnchor.amount==="number"&&data.giacAnchor.date)giacAnchor=data.giacAnchor;
         giacRate=(typeof data.giacRate==="number")?data.giacRate:null;
         if(data.giacHistory&&typeof data.giacHistory==="object")giacHistory=Object.assign({},giacHistory,data.giacHistory);
+        payLoadSettings(data);
       }
       settingsLoaded=true;if(!md.fromCache){try{bvMigrate();}catch(e){}}reconcile();
       if(_dashOpen)try{renderDash();}catch(e){}
