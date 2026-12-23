@@ -3553,7 +3553,9 @@
     el.className="bud-hint "+(g.acc?"":(newT>B?"over":(newT>B*.8?"":"ok")));el.innerHTML=t;}catch(e){el.classList.add("hidden");}}
   // v143: riepilogo minimo per il widget dell'iPhone (solo cifre: nessun movimento, nome o saldo)
   let _wgT=null;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f)};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload()};}
+  // (v210) dati della schermata di apertura per il widget «Apertura»: stipendio, spese del periodo (registrate + in arrivo), ricorrenti del periodo
+  function apPayload(){try{const k=splashStipCalc(),q=ricPeriodo(),r2=v=>Math.round(v*100)/100;if(!k)return null;return {stip:r2(k.stip),sp:r2(k.sp),ric:q?r2(q.tot):null,ricUp:q?r2(q.up):null};}catch(e){return null;}}
   // (v154) voci libere per il widget «Voci libere»: speso nel periodo (ricorrenti in arrivo comprese) e budget
   function liberePayload(f){try{
     // (v156) per il widget «Oggi per voce»: p = speso registrato nel periodo prima di oggi, t = speso oggi
@@ -3585,7 +3587,7 @@
       const weekPer=quota*(lastIn-firstIn+1)+carry,weekNew=cross?qn*(sun-E):0;
       const shown=mon<S?G.reduce((a,v,i)=>a+(mon+i>=S?v:0),0):spent,week=mon<S?weekPer:weekPer+weekNew,r=Math.round((week-shown)*100)/100;
       out[id]={resta:r,sp:Math.round(shown*100)/100,wk:Math.round(week*100)/100,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
-    const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
+    const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,next:sg.next,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
     return out;}catch(e){return {};}}
   function weekPayload(f){try{const td=parseYMD(todayStr()),mon=new Date(td.getFullYear(),td.getMonth(),td.getDate()-((td.getDay()+6)%7));
     const dk=k=>ymd(new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+k)),lo=dk(-28),hi=dk(6);const out={inizio:dk(0)};

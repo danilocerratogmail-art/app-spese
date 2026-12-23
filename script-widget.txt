@@ -180,7 +180,7 @@ function caricaDropbox_(testo) {
 // ---------- Calcolo di riserva: copiato tale e quale dall'app (non modificare) ----------
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f)};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
       let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
@@ -477,7 +477,7 @@ function calcolaWidget_(DATA) {
         const weekPer=quota*(lastIn-firstIn+1)+carry,weekNew=cross?qn*(sun-E):0;
         const shown=mon<S?G.reduce((a,v,i)=>a+(mon+i>=S?v:0),0):spent,week=mon<S?weekPer:weekPer+weekNew,r=Math.round((week-shown)*100)/100;
         out[id]={resta:r,sp:Math.round(shown*100)/100,wk:Math.round(week*100)/100,testo:nm[id]+": "+(r>=0?"ti restano "+eur.format(r)+" questa settimana.":"sei oltre di "+eur.format(-r)+" questa settimana.")+" Spesi "+eur.format(shown)+" su "+eur.format(week)+"."};});
-      const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
+      const sg=sigToday(f);if(sg)out.sigarette={ok:sg.ok,next:sg.next,testo:sg.ok?"Sigarette: oggi sì, puoi comprare un pacchetto.":"Sigarette: oggi no. Di nuovo dal "+sg.next+"."};
       return out;}catch(e){return {};}}
   function sigToday(f){const g=BUD_GROUPS.find(x=>x.id==="sigarette");if(!g)return null;const B=bVal(g);if(!(B>0))return null;
       const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),st=parseYMD(ymd(bb.start)),N=Math.round((parseYMD(f.e0)-st)/86400000)+1,e=Math.round((parseYMD(todayStr())-st)/86400000)+1;
@@ -488,6 +488,19 @@ function calcolaWidget_(DATA) {
   var eur={format:v=>{v=Number(v)||0;const a=Math.abs(v),c=Math.round(a*100),i=Math.floor(c/100),d=c%100;return (v<-0.004?"− ":"")+"€\u00a0"+String(i).replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+String(d).padStart(2,"0");}};
   var SIG_PACK=5.5;
   var MESI3=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+  function apPayload(){try{const k=splashStipCalc(),q=ricPeriodo(),r2=v=>Math.round(v*100)/100;if(!k)return null;return {stip:r2(k.stip),sp:r2(k.sp),ric:q?r2(q.tot):null,ricUp:q?r2(q.up):null};}catch(e){return null;}}
+  function splashStipCalc(){
+      const f=freeCalc();if(!f)return null;
+      const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),e0=f.e0;
+      const r=recurrences.find(x=>x.active&&x.type==="in"&&x.sub==="stipendio");const stip=r?r.amount:1750;
+      let sp=expenses.filter(e=>!isIn(e)&&e.date>=s0&&e.date<=t).reduce((a,e)=>a+e.amount,0);
+      try{const g=giacFinePayload();if(g)sp+=g.uscite;}catch(e){}
+      return {f,stip,sp,diff:stip-sp};
+    }
+  function ricPeriodo(){const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),f=freeCalc(),e0=f&&f.e0;if(!e0)return null;let paid=0,up=0;
+      expenses.forEach(e=>{if(isIn(e)||!e.recurrenceId||e.date<s0||e.date>e0)return;if(e.date<=t)paid+=e.amount;else up+=e.amount;});
+      const start=parseYMD(s0);for(let k=-1;k<=2;k++){const dt=new Date(start.getFullYear(),start.getMonth()+k,1);recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,dt.getFullYear(),dt.getMonth()).forEach(o=>{if(o.type!=="in"&&o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))up+=o.amount;});});}
+      return {paid,up,tot:paid+up};}
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; giacHistory = DATA.giacHistory || {};
   processRecurrences();
