@@ -3232,7 +3232,7 @@
       <div class="d5hero${over?" over":""}"><div class="d5hh">RISPETTO ALLO STIPENDIO<span class="d5i d5hi">${svg(over?"down":"up",22)}</span></div>
         <div class="d5k">Sei in ${over?"disavanzo":"avanzo"} di</div><div class="d5n">€ <span id="d4Num">0</span></div>
         <div class="d5hb"><i style="width:${(share*100).toFixed(0)}%"></i></div><div class="d5hl"><span>spese ${e0(k.sp)}</span><span>stipendio ${e0(k.stip)}</span></div></div>
-      <div class="d5g">${cards}</div>${stipRow}${liv}<div class="d5x">tocca per chiudere</div></div>`;
+      <div class="d5g">${cards}</div>${liv}<div class="d5x">tocca per chiudere</div></div>`;
     el.classList.remove("hidden");requestAnimationFrame(()=>el.classList.add("show"));
     playTrendSound(state);
     const target=Math.abs(Math.round(k.diff)),num=$("d4Num"),t0=performance.now();
