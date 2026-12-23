@@ -2272,7 +2272,7 @@
   function parsePayParams(){
     try{
       const q=new URLSearchParams(location.search);
-      const imp=q.get("importo")||q.get("amount"), neg=q.get("negozio")||q.get("merchant"), pLat=parseCoord(q.get("lat")), pLng=parseCoord(q.get("lng")), pid=(q.get("pid")||"").slice(0,40);
+      const imp=q.get("importo")||q.get("amount"), neg=(q.get("negozio")||"").trim()||q.get("nome")||q.get("merchant"), pLat=parseCoord(q.get("lat")), pLng=parseCoord(q.get("lng")), pid=(q.get("pid")||"").slice(0,40);
       if(imp||neg){
         let s=String(imp||"").replace(/[^\d.,-]/g,""), amt=NaN;
         if(s){
