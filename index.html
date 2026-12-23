@@ -3145,6 +3145,11 @@
   let _tsCloseTimer=null;
   // (v155) Schermata di apertura «D4 Tipografico» (scelta di Danilo 20/12): solo stipendio contro spese del periodo (23→22),
   // MAI la tredicesima né altre entrate. Spese = uscite registrate nel periodo + ricorrenti e spese con data futura fino al 22.
+  // (v205) spese ricorrenti del periodo di paga in corso: già addebitate (dal 23 a oggi) + in arrivo fino al 22 (non ancora registrate)
+  function ricPeriodo(){const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),f=freeCalc(),e0=f&&f.e0;if(!e0)return null;let paid=0,up=0;
+    expenses.forEach(e=>{if(isIn(e)||!e.recurrenceId||e.date<s0||e.date>e0)return;if(e.date<=t)paid+=e.amount;else up+=e.amount;});
+    const start=parseYMD(s0);for(let k=-1;k<=2;k++){const dt=new Date(start.getFullYear(),start.getMonth()+k,1);recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,dt.getFullYear(),dt.getMonth()).forEach(o=>{if(o.type!=="in"&&o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))up+=o.amount;});});}
+    return {paid,up,tot:paid+up};}
   function splashStipCalc(){
     const f=freeCalc();if(!f)return null;
     const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),e0=f.e0;
@@ -3163,17 +3168,18 @@
     el.classList.remove("good","bad","warn","d4ok","d4over");el.classList.add(state,over?"d4over":"d4ok");
     let sig="";try{const sg=sigToday(f);if(sg)sig=`<div class="d4it"><span>${sg.ok?"🚬":"🚭"}</span><div>${sg.ok?"Oggi puoi comprare le sigarette":"Oggi niente sigarette"}${sg.ok?"":`<small>di nuovo dal ${sg.next}</small>`}</div></div>`;}catch(e){}
     // (v204) voci libere: quanto puoi ancora spendere fino al 22; alimentari e carburante: quanto resta nella settimana (stesso calcolo dei widget)
+    let ric="";try{const q=ricPeriodo();if(q)ric=`<div class="d4it"><span>🔁</span><div>Ricorrenti del periodo: ${eur.format(q.tot)}<small>${q.up>0.004?eur.format(q.up)+" ancora da pagare fino al 22":"tutte già pagate"}</small></div></div>`;}catch(e){}
     let lib="",wk="";try{const r=f.lim-f.sp,fe=parseYMD(f.e0),fl=fe.getDate()+" "+MESI3[fe.getMonth()];
       lib=`<div class="d4it"><span>💶</span><div>${r>=0?"Voci libere: "+eur.format(r):"Voci libere: oltre di "+eur.format(-r)}<small>${r>=0?"puoi ancora spendere fino al "+fl:"sul budget di "+eur.format(f.lim)+" fino al "+fl}</small></div></div>`;}catch(e){}
     try{const av=avvisiPayload(f);[["alimentari","🛒","Alimentari"],["carburante","⛽","Carburante"]].forEach(([id,ic,nm])=>{const a=av[id];if(!a)return;
       wk+=`<div class="d4it"><span>${ic}</span><div>${nm}: ${a.resta>=0?eur.format(a.resta):"oltre di "+eur.format(-a.resta)}<small>${a.resta>=0?"puoi spendere questa settimana":"questa settimana"}</small></div></div>`;});}catch(e){}
     const stipTxt=f.stip?stipLbl(f.stip):"—",stipSub=f.payEnd?(f.days===1?"stipendio domani":"prossimo stipendio, fra "+f.days+" giorni"):"prossimo stipendio";
     el.innerHTML=`<div class="d4">
-      <div class="d4k">Hai speso<br>${over?"più":"meno"} dello stipendio</div>
+      <div class="d4k">Sei in ${over?"disavanzo":"avanzo"} di</div>
       <div class="d4num" id="d4Num">0</div>
-      <div class="d4eu">EURO ${over?"OLTRE":"SOTTO"} · SPESE ${e0(k.sp)} · STIPENDIO ${e0(k.stip)}</div>
+      <div class="d4eu">EURO RISPETTO ALLO STIPENDIO · SPESE ${e0(k.sp)} · STIPENDIO ${e0(k.stip)}</div>
       <div class="d4sep"></div>
-      ${lib}${wk}${sig}
+      ${ric}${lib}${wk}${sig}
       <div class="d4it"><span>📅</span><div>${stipTxt}<small>${stipSub}</small></div></div>
     </div><div class="d4hint">tocca per chiudere</div>`;
     el.classList.remove("hidden");requestAnimationFrame(()=>el.classList.add("show"));
