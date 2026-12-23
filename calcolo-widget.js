@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v211. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v220. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload()};}
@@ -116,9 +116,11 @@ function calcolaWidget_(DATA) {
       const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),td=todayStr(),P={},T={},Q={};
       // (v202) q = speso negli ultimi 14 giorni (oggi compreso), per la freccia del widget «Ritmo del periodo»
       const tq=parseYMD(td);tq.setDate(tq.getDate()-13);const q0=ymd(tq);
-      expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;const g=bGrpOf(x.sub);if(x.date>=q0)Q[g.id]=(Q[g.id]||0)+x.amount;if(x.date<s0)return;if(x.date===td)T[g.id]=(T[g.id]||0)+x.amount;else P[g.id]=(P[g.id]||0)+x.amount;});
+      // (v220) w = speso nella settimana in corso (da lunedì, ma non prima dell'inizio del periodo) fino a oggi, per il widget «Dove sto risparmiando»
+      const tw=parseYMD(td);tw.setDate(tw.getDate()-((tw.getDay()+6)%7));const w0=ymd(tw)>s0?ymd(tw):s0,W={};
+      expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;const g=bGrpOf(x.sub);if(x.date>=q0)Q[g.id]=(Q[g.id]||0)+x.amount;if(x.date<s0)return;if(x.date>=w0)W[g.id]=(W[g.id]||0)+x.amount;if(x.date===td)T[g.id]=(T[g.id]||0)+x.amount;else P[g.id]=(P[g.id]||0)+x.amount;});
       const r2=v=>Math.round((v||0)*100)/100;
-      return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id]),q:r2(Q[g.id])}));}catch(e){return null;}}
+      return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id]),q:r2(Q[g.id]),w:r2(W[g.id])}));}catch(e){return null;}}
   function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0;const items=[];
       const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
       for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
