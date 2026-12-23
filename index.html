@@ -92,6 +92,12 @@
   .d4it>span{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:18px}
   .d4it small{display:block;font-size:14px;font-weight:500;opacity:.82;margin-top:2px}
   .trend-splash.d5{background:#F4F1EA!important;align-items:stretch;justify-content:flex-start;text-align:left;padding:0;animation:none!important}
+  /* (v214) riflesso che passa sul vetro: dice che è solo la schermata d'ingresso */
+  .d5glass{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  .d5glass::before,.d5glass::after{content:"";position:absolute;top:-25%;height:150%;transform:skewX(-20deg);left:-70%}
+  .d5glass::before{width:38%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.10) 35%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.10) 65%,rgba(255,255,255,0) 100%);animation:d5sheen 3.4s cubic-bezier(.45,.05,.2,1) .5s infinite}
+  .d5glass::after{width:9%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.45),rgba(255,255,255,0));animation:d5sheen 3.4s cubic-bezier(.45,.05,.2,1) .72s infinite}
+  @keyframes d5sheen{0%{left:-70%}60%,100%{left:140%}}
   .d5w{position:relative;z-index:2;width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) 16px calc(env(safe-area-inset-bottom) + 18px);color:#14130F;overflow-y:auto;max-height:100%}
   .d5t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a574f}
   .d5hero{background:#1F7A4D;color:#fff;border-radius:18px;padding:16px 18px;margin-top:12px}.d5hero.over{background:#C2412D}
@@ -3265,7 +3271,7 @@
           <div class="d5le"><span>← risparmi</span><span>corri →</span></div>
           <div class="d5lr"><span class="d5ln">${sc>0.005?"+":sc<-0.005?"−":""}${mm(Math.abs(sc))}</span><span class="d5lw">${word}<small>${side}</small></span></div></div>`;}}catch(e){}
     el.classList.add("d5");
-    el.innerHTML=`<div class="d5w"><div class="d5t">${top}</div>
+    el.innerHTML=`<div class="d5glass" aria-hidden="true"></div><div class="d5w"><div class="d5t">${top}</div>
       <div class="d5hero${over?" over":""}"><div class="d5hh">RISPETTO ALLO STIPENDIO<span class="d5i d5hi">${svg(over?"down":"up",22)}</span></div>
         <div class="d5k">Sei in ${over?"disavanzo":"avanzo"} di</div><div class="d5n">€ <span id="d4Num">0</span></div>
         <div class="d5hb"><i style="width:${(share*100).toFixed(0)}%"></i></div><div class="d5hl"><span>spese ${e0(k.sp)}</span><span>stipendio ${e0(k.stip)}</span></div></div>
