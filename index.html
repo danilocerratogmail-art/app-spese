@@ -105,6 +105,8 @@
   .d5i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;flex:none}.d5hi{width:36px;height:36px;background:rgba(255,255,255,.16)}
   .d5v{font-family:'Fraunces',serif;font-weight:600;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}.d5s{font-size:12.5px;color:#5a574f;line-height:1.35}
   .d5b{height:5px;border-radius:3px;background:rgba(20,19,15,.08);margin-top:8px;overflow:hidden}.d5b i{display:block;height:5px;border-radius:3px}
+  .d5c.red{background:#C2412D;border-color:#C2412D;color:#fff}.d5c.red .d5h,.d5c.red .d5s{color:rgba(255,255,255,.85)}.d5c.red .d5v{color:#fff!important}.d5c.red .d5i{background:rgba(255,255,255,.2)!important}.d5c.red .d5b{background:rgba(255,255,255,.25)}.d5c.red .d5b i{background:#fff!important}
+  .d5row{display:flex;align-items:center;gap:12px;margin-top:10px}.d5row>div{flex:1}.d5vs{font-size:20px;margin-top:2px}.d5vs small{font-family:inherit;font-size:13px;font-weight:500;color:#5a574f;font-family:'Hanken Grotesk',sans-serif}
   .d5lv{border-radius:16px;padding:14px 16px;margin-top:10px;color:#fff}.d5lv.over{background:#F2C230;color:#1D1B16}.d5lv.in{background:#2E8B57}.d5lv.under{background:#1F5A2E}
   .d5lv .d5sc{fill:#F2C230}.d5lv.in .d5sc{fill:#2E8B57}.d5lv.under .d5sc{fill:#1F5A2E}
   .d5lh{font-size:11px;font-weight:700;letter-spacing:.06em;opacity:.85}.d5ls{width:100%;display:block;margin-top:10px}
@@ -3192,21 +3194,23 @@
     const IC={up:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',down:'<path d="M3 7l6 6 4-4 8 8"/><path d="M14 17h7v-7"/>',
       rep:'<path d="M4 12V9a3 3 0 0 1 3-3h13"/><path d="M17 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H4"/><path d="M7 21l-3-3 3-3"/>',
       wal:'<path d="M17 8V5a1 1 0 0 0-1-1H6a2 2 0 0 0 0 4h12a1 1 0 0 1 1 1v3m0 4v3a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V6"/><path d="M20 12v4h-4a2 2 0 0 1 0-4h4"/>',
+      fork:'<path d="M7 3v8a2 2 0 0 0 2 2V21"/><path d="M5 3v6a2 2 0 0 0 2 2"/><path d="M11 3v6a2 2 0 0 1-2 2"/><path d="M17 21V3c-2 1-3 3.5-3 7 0 1.7 1.3 3 3 3"/>',
       cart:'<circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M17 17H6V3H4"/><path d="M6 5l14 1-1 7H6"/>',
       gas:'<path d="M14 11h1a2 2 0 0 1 2 2v3a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"/><path d="M3 20h12"/><path d="M4 11h10"/>',
       smk:'<path d="M3 13h15v4H3z"/><path d="M8 13v4"/><path d="M16 5c0 2 2 2 2 4"/>',nosmk:'<path d="M3 13h15v4H3z"/><path d="M8 13v4"/><path d="M3 3l18 18"/>',
       cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/><path d="M8 15h2v2H8z"/>'};
     const svg=(k,sz=18)=>`<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
     const mm=v=>Math.abs(v)<100?eur.format(v):e0(v),G="#1F7A4D",Rd="#C2412D";
-    const card=(lab,ic,col,val,vcol,sub,bar)=>`<div class="d5c"><div class="d5h">${lab}<span class="d5i" style="background:${col}">${svg(ic)}</span></div><div class="d5v"${vcol?` style="color:${vcol}"`:""}>${val}</div><div class="d5s">${sub}</div>${bar==null?"":`<div class="d5b"><i style="width:${Math.max(2,Math.min(100,bar*100)).toFixed(0)}%;background:${bar>1?Rd:G}"></i></div>`}</div>`;
+    // (v208) card rossa quando la voce non ha più budget (resta negativo, sigarette «oggi no»)
+    const card=(lab,ic,col,val,vcol,sub,bar,red)=>`<div class="d5c${red?" red":""}"><div class="d5h">${lab}<span class="d5i" style="background:${col}">${svg(ic)}</span></div><div class="d5v"${vcol?` style="color:${vcol}"`:""}>${val}</div><div class="d5s">${sub}</div>${bar==null?"":`<div class="d5b"><i style="width:${Math.max(2,Math.min(100,bar*100)).toFixed(0)}%;background:${bar>1?Rd:G}"></i></div>`}</div>`;
     let cards="";
     try{const q=ricPeriodo();if(q)cards+=card("RICORRENTI","rep","#5B2A7A",e0(q.tot),"",q.up>0.004?(q.up>=q.tot-0.004?"tutte da pagare fino al 22":mm(q.up)+" da pagare fino al 22"):"tutte già pagate");}catch(e){}
-    try{const r=f.lim-f.sp,fe=parseYMD(f.e0),fl=fe.getDate()+" "+MESI3[fe.getMonth()];cards+=card("VOCI LIBERE","wal","#0E5E66",r>=0?mm(r):"−"+mm(-r),r>=0?G:Rd,r>=0?"puoi spendere fino al "+fl:"oltre il budget di "+e0(f.lim));}catch(e){}
-    try{const av=avvisiPayload(f);[["alimentari","cart","#1F5A2E","ALIMENTARI"],["carburante","gas","#1E3F94","CARBURANTE"]].forEach(([id,ic,col,nm])=>{const a=av[id];if(!a)return;
-      cards+=card(nm,ic,col,a.resta>=0?mm(a.resta):"−"+mm(-a.resta),a.resta>=0?G:Rd,a.resta>=0?"restano questa settimana":"oltre, questa settimana",a.wk>0?a.sp/a.wk:(a.sp>0?2:0));});}catch(e){}
-    try{const sg=sigToday(f);if(sg)cards+=card("SIGARETTE",sg.ok?"smk":"nosmk","#7A1E3C",sg.ok?"Oggi sì":"Oggi no",sg.ok?G:Rd,sg.ok?"puoi comprare un pacchetto":"di nuovo dal "+sg.next);}catch(e){}
+    try{const r=f.lim-f.sp,fe=parseYMD(f.e0),fl=fe.getDate()+" "+MESI3[fe.getMonth()];cards+=card("VOCI LIBERE","wal","#0E5E66",r>=0?mm(r):"−"+mm(-r),r>=0?G:Rd,r>=0?"puoi spendere fino al "+fl:"oltre il budget di "+e0(f.lim),null,r<0);}catch(e){}
+    try{const av=avvisiPayload(f);[["alimentari","cart","#1F5A2E","ALIMENTARI"],["carburante","gas","#1E3F94","CARBURANTE"],["pranzi","fork","#9A3B12","PRANZI E BAR"]].forEach(([id,ic,col,nm])=>{const a=av[id];if(!a)return;
+      cards+=card(nm,ic,col,a.resta>=0?mm(a.resta):"−"+mm(-a.resta),a.resta>=0?G:Rd,a.resta>=0?"restano in settimana":"oltre, in settimana",a.wk>0?a.sp/a.wk:(a.sp>0?2:0),a.resta<0);});}catch(e){}
+    try{const sg=sigToday(f);if(sg)cards+=card("SIGARETTE",sg.ok?"smk":"nosmk","#7A1E3C",sg.ok?"Oggi sì":"Oggi no",sg.ok?G:Rd,sg.ok?"puoi comprare un pacchetto":"di nuovo dal "+sg.next,null,!sg.ok);}catch(e){}
     const stipTxt=f.stip?stipLbl(f.stip):"—",stipSub=f.payEnd?(f.days===1?"domani":"fra "+f.days+" giorni"):"prossimo";
-    cards+=card("STIPENDIO","cal","#3B2A8C",stipTxt,"",stipSub);
+    const stipRow=`<div class="d5c d5row"><span class="d5i" style="background:#3B2A8C">${svg("cal")}</span><div><div class="d5h">STIPENDIO</div><div class="d5v d5vs">${stipTxt} <small>· ${stipSub}</small></div></div></div>`;
     let top="";try{const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),st=new Date(bb.start),td=parseYMD(todayStr()),fe=parseYMD(f.e0),N=Math.round((fe-st)/864e5)+1,d=Math.round((td-st)/864e5)+1;
       top=td.toLocaleDateString("it-IT",{weekday:"long",day:"numeric",month:"long"})+" · giorno "+d+" di "+N;}catch(e){}
     const share=k.stip>0?Math.min(1,k.sp/k.stip):0;
@@ -3228,7 +3232,7 @@
       <div class="d5hero${over?" over":""}"><div class="d5hh">RISPETTO ALLO STIPENDIO<span class="d5i d5hi">${svg(over?"down":"up",22)}</span></div>
         <div class="d5k">Sei in ${over?"disavanzo":"avanzo"} di</div><div class="d5n">€ <span id="d4Num">0</span></div>
         <div class="d5hb"><i style="width:${(share*100).toFixed(0)}%"></i></div><div class="d5hl"><span>spese ${e0(k.sp)}</span><span>stipendio ${e0(k.stip)}</span></div></div>
-      <div class="d5g">${cards}</div>${liv}<div class="d5x">tocca per chiudere</div></div>`;
+      <div class="d5g">${cards}</div>${stipRow}${liv}<div class="d5x">tocca per chiudere</div></div>`;
     el.classList.remove("hidden");requestAnimationFrame(()=>el.classList.add("show"));
     playTrendSound(state);
     const target=Math.abs(Math.round(k.diff)),num=$("d4Num"),t0=performance.now();
