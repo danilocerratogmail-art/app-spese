@@ -3266,7 +3266,7 @@
         const side=zone==="over"?"verso «corri»":zone==="under"?"verso «risparmi»":"spendi al ritmo giusto",bx=150+off*(98-22);
         // (v216) serie giorno per giorno dello scostamento (speso cumulato − maturato) per il «film del periodo» in loop
         const s0=ymd(st),t0=todayStr(),dd=new Array(d).fill(0);expenses.forEach(e=>{if(isIn(e)||!e.date||e.date<s0||e.date>t0)return;const g=bGrpOf(e.sub);if(g.fixed||g.acc)return;const k=Math.round((parseYMD(e.date)-st)/864e5);if(k>=0&&k<d)dd[k]+=e.amount;});
-        let cu=0;window._livSer={ser:[0].concat(dd.map((a,k)=>{cu+=a;return cu-lim*(k+1)/N;})),lim,inB,qs};
+        let cu=0;window._livSer={ser:dd.map((a,k)=>{cu+=a;return cu-lim*(k+1)/N;}),lim,inB,qs};
         liv=`<div class="d5lv ${zone}"><div class="d5lh">LIVELLA DEL BUDGET · VOCI LIBERE</div>
           <svg viewBox="0 0 300 50" class="d5ls" role="img" aria-label="Livella: ${word}, ${side}"><rect x="0" y="2" width="300" height="46" rx="8" fill="#1D1B16"/><circle cx="20" cy="25" r="6" class="d5sc"/><circle cx="280" cy="25" r="6" class="d5sc"/>
           <rect x="52" y="11" width="196" height="28" rx="14" fill="#B9E27A"/><line x1="136" y1="11" x2="136" y2="39" stroke="#1D1B16" stroke-width="2"/><line x1="164" y1="11" x2="164" y2="39" stroke="#1D1B16" stroke-width="2"/>
@@ -3600,11 +3600,11 @@
 
   // (v216) «film del periodo»: la bolla ripercorre il periodo giorno per giorno, si ferma su oggi e ricomincia (scelta A di Danilo, ritmo sostenuto)
   function livLoop(el){const L=window._livSer;if(!L||!L.ser.length)return;const box=el.querySelector(".d5lv"),bub=el.querySelector(".d5bub"),tr=el.querySelector(".d5tr"),num=el.querySelector(".d5ln"),wd=el.querySelector(".d5lw"),dl=el.querySelector(".d5ld");if(!box||!bub)return;
-    const S=L.ser,n=S.length,X=v=>150+Math.max(-1,Math.min(1,v/(L.lim*.2)))*76,ST=Math.max(130,Math.round(1400/n)),hold=Math.ceil(1300/ST);let i=0;
+    const S=L.ser,n=S.length,X=v=>150+Math.max(-1,Math.min(1,v/(L.lim*.2)))*76,hold=10,ST=130;let i=0;
     const fmt=v=>(v>0.005?"+":v<-0.005?"−":"")+"€\u00a0"+(()=>{const c=Math.round(Math.abs(v)*100);return String(Math.floor(c/100)).replace(/\B(?=(\d{3})+(?!\d))/g,".")+","+String(c%100).padStart(2,"0")})();
     const paint=k=>{const v=S[k],z=v>L.inB?"over":v<-L.inB?"under":"in",w=Math.abs(v)<=L.inB?"In bolla":Math.abs(v)<=L.qs?"Quasi in bolla":"Fuori bolla",sd=z==="over"?"verso «corri»":z==="under"?"verso «risparmi»":"spendi al ritmo giusto";
-      bub.setAttribute("cx",X(v).toFixed(1));box.classList.remove("over","in","under");box.classList.add(z);if(num)num.textContent=fmt(v);if(wd)wd.innerHTML=w+"<small>"+sd+"</small>";if(dl)dl.textContent=(k===0?"inizio periodo":"giorno "+k+(k===n-1?" · oggi":""));};
-    bub.style.transition="cx "+(Math.min(ST,600)*.9/1000)+"s cubic-bezier(.4,1.3,.5,1)";
+      bub.setAttribute("cx",X(v).toFixed(1));box.classList.remove("over","in","under");box.classList.add(z);if(num)num.textContent=fmt(v);if(wd)wd.innerHTML=w+"<small>"+sd+"</small>";if(dl)dl.textContent="giorno "+(k+1)+(k===n-1?" · oggi":"");};
+    bub.style.transition="cx "+(ST*.9/1000)+"s cubic-bezier(.4,1.3,.5,1)";
     if(n<2){paint(0);return;}
     const id=setInterval(()=>{if(!document.body.contains(bub)||!el.classList.contains("show")){clearInterval(id);return;}
       const k=i%(n+hold);if(k===0&&tr)tr.innerHTML="";if(k<n){if(k>0&&tr)tr.insertAdjacentHTML("beforeend",'<circle cx="'+X(S[k-1]).toFixed(1)+'" cy="25" r="2.2" fill="#1D1B16" opacity=".35"/>');paint(k);}i++;},ST);}
