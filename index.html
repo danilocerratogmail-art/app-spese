@@ -3666,7 +3666,7 @@
       if(r.status===409){_payQ=[];renderPayQueue();return;}if(!r.ok)return;
       const d=JSON.parse(await r.text());_payQ=Array.isArray(d&&d.items)?d.items.filter(x=>x&&typeof x.id==="string"):[];renderPayQueue();}catch(e){}}
   function payPending(){const lim=Date.now()-45*864e5,done=new Set(payDone),linked=new Set(expenses.filter(e=>e.payId).map(e=>e.payId));
-    const L=_payQ.filter(x=>x.t>lim&&!done.has(x.id)&&!linked.has(x.id)&&!/^test-/.test(x.id)).map(x=>{const a=parseAmount(String(x.imp||"").replace(/[^\d.,-]/g,""));return {...x,amt:(isFinite(a)&&a>0)?Math.round(a*100)/100:null,date:ymd(new Date(x.t))};}).sort((a,b)=>a.t-b.t);
+    const L=_payQ.filter(x=>x.t>lim&&!done.has(x.id)&&!linked.has(x.id)&&!/^test-/.test(x.id)).map(x=>{const a=parseAmount(String(x.imp||"").replace(/[^\d.,-]/g,""));/* v225: se il Wallet non dà l'esercente, uso il nome o il testo della transazione senza la cifra */const neg=String(x.neg||x.nome||String(x.tx||"").replace(/[-+]?\s*(€|eur)?\s*\d+(?:[.,]\d{1,2})?\s*(€|eur)?/gi," ")).replace(/\s+/g," ").trim();return {...x,neg,amt:(isFinite(a)&&a>0)?Math.round(a*100)/100:null,date:ymd(new Date(x.t))};}).sort((a,b)=>a.t-b.t);
     // ogni spesa già registrata «copre» al massimo un pagamento: è solo un indizio, togli tu il pagamento
     const used=new Set();
     L.forEach(x=>{if(x.amt==null)return;const e=expenses.find(e=>!e.payId&&!isIn(e)&&!used.has(e.id)&&e.date===x.date&&Math.abs(e.amount-x.amt)<0.005);if(e){used.add(e.id);x.maybe=e;}});

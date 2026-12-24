@@ -199,20 +199,33 @@ function caricaDropbox_(testo) {
 // Pubblicato come «App web», riceve ogni pagamento dal comando del Wallet e lo aggiunge a
 // pagamenti-da-registrare.json su Dropbox: l'app lo propone anche se quella volta non si è aperta.
 const FILE_PAGAMENTI = 'pagamenti-da-registrare.json';
-function doGet(e) {
-  const q = (e && e.parameter) || {};
+function doGet(e) { return salvaPagamento_((e && e.parameter) || {}); }
+
+// (v225) Il comando del Wallet manda i dati in POST come JSON: niente problemi con spazi e & nei nomi.
+function doPost(e) {
+  let q = {};
+  try { q = JSON.parse((e && e.postData && e.postData.contents) || '{}') || {}; } catch (x) { q = {}; }
+  const p = (e && e.parameter) || {};
+  if (!q.k && p.k) q.k = p.k;
+  return salvaPagamento_(q);
+}
+
+function salvaPagamento_(q) {
   const out = function (t) { return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.TEXT); };
-  if (!CONFIG.payKey || q.k !== CONFIG.payKey) return out('chiave non valida');
-  const taglia = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); };
+  if (!CONFIG.payKey || String(q.k || '') !== CONFIG.payKey) return out('chiave non valida');
+  const taglia = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n); };
   const voce = {
-    id: taglia(q.pid, 40) || String(Date.now()),
+    id: taglia(q.pid, 40) || ('w-' + Date.now()),
     t: Date.now(),
     imp: taglia(q.importo, 30),
-    neg: taglia(q.negozio, 80),
+    neg: taglia(q.negozio, 80) || taglia(q.nome, 80),
+    nome: taglia(q.nome, 80),
+    tx: taglia(q.tx, 200),
     lat: taglia(q.lat, 20),
     lng: taglia(q.lng, 20)
   };
-  if (!voce.imp && !voce.neg) return out('niente da salvare');
+  // (v225) si salva sempre, anche se il Wallet non ha passato importo o esercente: l'app lo mostra comunque da registrare
+  if (!voce.imp && voce.tx) { const m = voce.tx.match(/-?\d+(?:[.,]\d{1,2})?/); if (m) voce.imp = m[0]; }
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return out('occupato, riprova');
   try {
@@ -220,13 +233,13 @@ function doGet(e) {
     let d = null;
     try { d = JSON.parse(leggiDropbox_(tok, FILE_PAGAMENTI) || 'null'); } catch (x) { d = null; }
     let items = (d && Array.isArray(d.items)) ? d.items : [];
-    if (items.some(function (x) { return x && x.id === voce.id; })) return out('ok (già salvato)');
+    if (items.some(function (x) { return x && x.id === voce.id; })) return out('Già salvato');
     const limite = Date.now() - 45 * 864e5;
     items = items.filter(function (x) { return x && x.t > limite; });
     items.push(voce);
     items = items.slice(-200);
     scriviDropbox_(tok, FILE_PAGAMENTI, JSON.stringify({ v: 1, ts: Date.now(), items: items }));
-    return out('ok');
+    return out('Salvato: ' + (voce.imp ? '€ ' + voce.imp : 'importo mancante') + ' · ' + (voce.neg || 'esercente mancante'));
   } catch (x) {
     console.error('Pagamento non salvato: ' + (x && x.message || x));
     return out('errore: ' + (x && x.message || x));
