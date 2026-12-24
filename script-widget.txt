@@ -492,7 +492,7 @@ function calcolaWidget_(DATA) {
       return tail(t);}
   function fixAffittoLoc(){let ch=false,need=false;const c=geoCache();
       PLACE_RULES.forEach(r=>{const co=r.lat!==undefined?{lat:r.lat,lng:r.lng}:c[r.label];
-        expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub))return;if(r.ids?!r.ids.includes(String(e.id)):r.lre?!(e.loc&&r.lre.test(e.loc.label||"")):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
+        expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub)||(r.not&&r.not.includes(String(e.id))))return;if(r.ids?!r.ids.includes(String(e.id)):r.lre?!(e.loc&&r.lre.test(e.loc.label||"")):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
           if(!co){if(!e.loc||e.loc.label!==r.label)need=true;return;}
           if(!e.loc||e.loc.label!==r.label||e.loc.lat!==co.lat||e.loc.lng!==co.lng){expenses[i]={...e,loc:{...(e.loc&&e.loc.time?{time:e.loc.time}:{}),lat:co.lat,lng:co.lng,label:r.label}};ch=true;}});});
       if(need)setTimeout(geocodePlaces,1500);return ch;}
@@ -506,7 +506,15 @@ function calcolaWidget_(DATA) {
       // festa di Giulia del 14/06/2026 (Naboo Beach e autista): solo queste due spese
       // v187: bar sotto casa (le spese Bar da 1,30 a 3,60 € senza esercente prendono «Arcobar» in fixMerchRules)
       {re:/arcobar/i,label:"Via XXVII Aprile, 2/6, 54100 Massa MS",q:["Via XXVII Aprile 2, 54100 Massa, Italia","Via XXVII Aprile, Massa, Toscana, Italia","Via Ventisette Aprile, Massa, Italia"]},
-      {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]}];
+      {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]},
+      // v221: tutte le spese Esselunga e Conad (esercente o nota) con il punto vendita di Massa indicato da Danilo; coordinate = mediana delle posizioni già salvate lì dal telefono
+      {re:/esselunga/i,label:"Viale Roma 191 - 54100 Massa (MS)",lat:44.02034,lng:10.12531},
+      {re:/\bconad\b/i,not:["1792766146219-e85u4","1793376649636-14w41","1795193434032-of0xs","1796054749773-8xqw1"],label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121},
+      // v222: le 4 spese Conad registrate in Viale Democrazia (ottobre–novembre) restano in quel punto vendita
+      {ids:["1792766146219-e85u4","1793376649636-14w41","1795193434032-of0xs","1796054749773-8xqw1"],label:"Viale Democrazia 3 - 54100 Massa (MS)",lat:44.0346,lng:10.14048},
+      // v223: NaturaSi (ex «Natura Bio») e Puntolino (richiesta di Danilo); coordinate = mediana delle posizioni già salvate in Via Bastione e Piazza Aranci
+      {re:/natura\s*(bio|s[iì])/i,label:"Via Bastione, 43, 54100 Massa MS",lat:44.03606,lng:10.14109},
+      {re:/punto\s*lino/i,label:"Piazza Aranci, 26, 54100 Massa MS",lat:44.03682,lng:10.14177}];
   function setTimeout(){}
   async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
       for(const r of PLACE_RULES){if(r.lat!==undefined||!r.q||c[r.label])continue;
@@ -519,6 +527,8 @@ function calcolaWidget_(DATA) {
   var VARIE_MAP={"1782064316068-57nhb":"scuola_lavoro","1782064402568-3fa2a":"scuola_lavoro","1791014682898-1zxsp":"scuola_lavoro","1791016582606-kmdyy":"scuola_lavoro","1791215189937-hhigu":"scuola_lavoro","1792163159307-o7zvh":"scuola_lavoro","1792406929263-sprd8":"scuola_lavoro","1792596626640-hp9ph":"scuola_lavoro","1792676656413-tpn4q":"scuola_lavoro","1796100580570-vckb5":"scuola_lavoro","1797005703783-vvgd1":"scuola_lavoro","1797070920785-s7mkz":"scuola_lavoro","1782470342482-45wxx":"animali","1782492503628-ooogk":"parcheggi","1786296727104-xww2b":"parcheggi","1788947194779-9ctsz":"parcheggi","1790407360265-sjlkv":"parcheggi","1790438833124-8tnau":"parcheggi","1782664310285-hl1fx":"casa_arredo","1783341024245-x2j5t":"casa_arredo","1783409217348-l94b1":"casa_arredo","1786706036136-7rd88":"casa_arredo","1786979521075-q9kod":"casa_arredo","1787815083905-kge7o":"casa_arredo","1789034739435-vybna":"casa_arredo","1789492049994-jhexj":"casa_arredo","1789750782694-4em6h":"casa_arredo","1789981381795-q5g1d":"casa_arredo","1789981627913-z0apl":"casa_arredo","1790080095239-bia3j":"casa_arredo","1791108785695-tzqzq":"casa_arredo","1793874303728-2c71j":"casa_arredo","1794654537645-lzz22":"casa_arredo","1794825956684-78f5p":"casa_arredo","1794836857173-trjwj":"casa_arredo","1795023946120-fu91d":"casa_arredo","1795430969487-kqey0":"casa_arredo","1795887378751-5sk46":"casa_arredo","1783502723584-lugql":"libri_giornali","1789921830636-a6my9":"libri_giornali","1792054228468-2efma":"libri_giornali","1792596610821-8as5q":"libri_giornali","1783930622604-oz8gb":"mostre","1783952761329-mzkjn":"regali","1784053792950-1f83t":"regali","1787674379065-xmw2i":"regali","1790419384814-8msgt":"regali","1784552984608-klyr1":"pratiche","1784553002792-bg0fw":"pratiche","1784650076573-x0yer":"pratiche","1789207192293-7xxrt":"pratiche","1789798282428-6bqbn":"pratiche","1794501227276-1mqgq":"pratiche","1789806892720-bvrsq":"teatro","r-1794283319888-7dal-2026-11-10":"software","1784133880802-uwz30":"cura_persona","1785160264752-1yaxp":"cura_persona","1780937970521-a4bor":"netlify","1780951820999-grkiu":"liceo_giulia","1784740048813-k7bek":"vacanze","1784991142007-nk44w":"vacanze","1786963840943-i2vqb":"alimentari"};
   function fixMerchRules(){let ch=false;const fx=(arr,isRec)=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=merchRuleFor(e.sub);if(m&&e.merchant!==m){arr[i]={...e,merchant:m};ch=true}});
       fx(expenses);fx(recurrences,true);
+      // v223: «Natura Bio» (esercente o nota) si chiama NaturaSi (richiesta di Danilo), anche nelle spese future
+      const ren=arr=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=String(e.merchant||"");if(/natura\s*bio/i.test(m)||(!m.trim()&&/natura\s*bio/i.test(e.note||""))){arr[i]={...e,merchant:"NaturaSi"};ch=true}});ren(expenses);ren(recurrences);
       // v187: caffè al bar da 1,30 a 3,60 € senza esercente = Arcobar (richiesta di Danilo); esclusi quelli con posizione fuori Massa (autostrada, Lucca, Sarzana…)
       expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});
       // v197: bar e sigarette con posizione in Via Ventisette Aprile (Massa) = Arcobar (richiesta di Danilo), qualunque importo

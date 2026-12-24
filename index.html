@@ -3337,7 +3337,6 @@
     // resti di caratteri spezzati dopo una vocale accentata (es. «Sofàâ» → «Sofà»)
     return tail(t);}
   // v176: luoghi fissi per certi esercenti (richieste di Danilo). Con lat/lng = coordinate note; con q = indirizzo da cercare una volta (poi in memoria)
-  const CONAD_DEMO=["1792766146219-e85u4","1793376649636-14w41","1795193434032-of0xs","1796054749773-8xqw1"];
   const PLACE_RULES=[
     {re:/cancogni/i,sub:"affitto",label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
     // v196: le spese con posizione «Massa, Via Cairoli» (presa dal telefono) prendono l'indirizzo completo di casa (richiesta di Danilo)
@@ -3350,9 +3349,9 @@
     {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]},
     // v221: tutte le spese Esselunga e Conad (esercente o nota) con il punto vendita di Massa indicato da Danilo; coordinate = mediana delle posizioni già salvate lì dal telefono
     {re:/esselunga/i,label:"Viale Roma 191 - 54100 Massa (MS)",lat:44.02034,lng:10.12531},
-    {re:/\bconad\b/i,not:CONAD_DEMO,label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121},
+    {re:/\bconad\b/i,not:["1792766146219-e85u4","1793376649636-14w41","1795193434032-of0xs","1796054749773-8xqw1"],label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121},
     // v222: le 4 spese Conad registrate in Viale Democrazia (ottobre–novembre) restano in quel punto vendita
-    {ids:CONAD_DEMO,label:"Viale Democrazia 3 - 54100 Massa (MS)",lat:44.0346,lng:10.14048},
+    {ids:["1792766146219-e85u4","1793376649636-14w41","1795193434032-of0xs","1796054749773-8xqw1"],label:"Viale Democrazia 3 - 54100 Massa (MS)",lat:44.0346,lng:10.14048},
     // v223: NaturaSi (ex «Natura Bio») e Puntolino (richiesta di Danilo); coordinate = mediana delle posizioni già salvate in Via Bastione e Piazza Aranci
     {re:/natura\s*(bio|s[iì])/i,label:"Via Bastione, 43, 54100 Massa MS",lat:44.03606,lng:10.14109},
     {re:/punto\s*lino/i,label:"Piazza Aranci, 26, 54100 Massa MS",lat:44.03682,lng:10.14177}];
