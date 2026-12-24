@@ -3352,7 +3352,10 @@
     {re:/esselunga/i,label:"Viale Roma 191 - 54100 Massa (MS)",lat:44.02034,lng:10.12531},
     {re:/\bconad\b/i,not:CONAD_DEMO,label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121},
     // v222: le 4 spese Conad registrate in Viale Democrazia (ottobre–novembre) restano in quel punto vendita
-    {ids:CONAD_DEMO,label:"Viale Democrazia 3 - 54100 Massa (MS)",lat:44.0346,lng:10.14048}];
+    {ids:CONAD_DEMO,label:"Viale Democrazia 3 - 54100 Massa (MS)",lat:44.0346,lng:10.14048},
+    // v223: NaturaSi (ex «Natura Bio») e Puntolino (richiesta di Danilo); coordinate = mediana delle posizioni già salvate in Via Bastione e Piazza Aranci
+    {re:/natura\s*(bio|s[iì])/i,label:"Via Bastione, 43, 54100 Massa MS",lat:44.03606,lng:10.14109},
+    {re:/punto\s*lino/i,label:"Piazza Aranci, 26, 54100 Massa MS",lat:44.03682,lng:10.14177}];
   function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
   let _geoBusy=false;
   async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
@@ -3373,6 +3376,8 @@
   function merchRuleFor(sub){if(MERCH_SUB[sub])return MERCH_SUB[sub];const sb=SUBS.find(x=>x.key===sub);return sb&&MERCH_RULES[sb.macro]||null}
   function fixMerchRules(){let ch=false;const fx=(arr,isRec)=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=merchRuleFor(e.sub);if(m&&e.merchant!==m){arr[i]={...e,merchant:m};ch=true}});
     fx(expenses);fx(recurrences,true);
+    // v223: «Natura Bio» (esercente o nota) si chiama NaturaSi (richiesta di Danilo), anche nelle spese future
+    const ren=arr=>arr.forEach((e,i)=>{if(!e||e.type==="in")return;const m=String(e.merchant||"");if(/natura\s*bio/i.test(m)||(!m.trim()&&/natura\s*bio/i.test(e.note||""))){arr[i]={...e,merchant:"NaturaSi"};ch=true}});ren(expenses);ren(recurrences);
     // v187: caffè al bar da 1,30 a 3,60 € senza esercente = Arcobar (richiesta di Danilo); esclusi quelli con posizione fuori Massa (autostrada, Lucca, Sarzana…)
     expenses.forEach((e,i)=>{if(e&&e.type!=="in"&&e.sub==="bar"&&e.amount>=1.3&&e.amount<=3.6&&!String(e.merchant||"").trim()&&(!e.loc||!e.loc.label||/^massa\b/i.test(e.loc.label)||/arcobar|xxvii aprile/i.test(e.loc.label))){expenses[i]={...e,merchant:"Arcobar"};ch=true}});
     // v197: bar e sigarette con posizione in Via Ventisette Aprile (Massa) = Arcobar (richiesta di Danilo), qualunque importo
