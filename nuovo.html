@@ -57,6 +57,9 @@ button{font:inherit;color:inherit}
 .ex{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:grid;place-items:center;font-size:14px;color:var(--ink2)}
 .ex:hover{background:var(--soft2)}
 .sec{scroll-margin-top:130px}
+.ixh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ixn{font-family:Fraunces,serif;font-size:56px;font-weight:600;line-height:1}.ixs{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:14px 0 2px}.ixm{position:relative;height:14px;font-size:11px}.ixm span{position:absolute;transform:translateX(-50%);transition:left .5s}.ixt{position:relative;height:14px;font-size:11px;color:var(--mute)}.ixt span{position:absolute;transform:translateX(-50%)}.ixt span:first-child{transform:none}.ixt span:last-child{transform:translateX(-100%)}
+.ixr{margin-top:14px}.ixr .l{display:flex;justify-content:space-between;font-size:14px;font-weight:700}.ixr .tk{height:8px;border-radius:4px;background:var(--soft2);overflow:hidden;margin-top:5px}.ixr .f{height:100%;border-radius:4px;transition:width .5s}.ixr .nt{font-size:12.5px;color:var(--mute);margin-top:4px}
+.ixsw{display:flex;gap:8px;margin:0 0 12px}.ixsw button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}.ixsw button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;white-space:nowrap}
 .pill.bad{background:var(--badS);color:var(--bad)}.pill.ok{background:var(--okS);color:var(--ok)}.pill.warn{background:var(--warnS);color:var(--warn)}.pill.mute{background:var(--soft2);color:var(--ink2)}.pill.blue{background:var(--blueS);color:var(--blue)}
 .seg2{display:inline-flex;background:var(--soft2);border-radius:10px;padding:3px;gap:2px;margin-top:14px}
@@ -486,6 +489,10 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     <section class="card c12 sec rv" id="s-medie" data-name="Medie"><button class="ex" data-ex>⤢</button>
       <h2>Medie per periodo, per categoria</h2><div class="sub" id="mS"></div>
       <div id="mL" style="margin-top:8px"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-indice" data-name="Indice"><button class="ex" data-ex>⤢</button>
+      <h2>Indice di gestione</h2><div class="sub">Da 0 a 100, si aggiorna ogni giorno. Riferimento: € 1.750 a periodo.</div>
+      <div id="ixB" style="margin-top:12px"></div>
     </section>
   </div>
 </main>
@@ -1241,8 +1248,27 @@ $("#tMore").onclick=()=>{tAll=!tAll;drawTrends()};
 $("#theme").onclick=()=>{document.body.classList.toggle("sera");$("#theme").textContent=document.body.classList.contains("sera")?"☀️":"🌙";redraw()};
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -60px 0px"});
 function reveal(){$$(".rv:not(.in)").forEach(el=>io.observe(el))}
-function redraw(){drawHero();drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
-calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();calcB();buildJump();reveal();
+
+// (v228) Indice di gestione (dati da index.html: indexPayload)
+let IXV="o";
+function drawIndex(){const el=$("#ixB");if(!el)return;const X=D.idx;if(!X){el.innerHTML='<p class="dnone">Indice non disponibile.</p>';return}
+  const sc=IXV==="b"?X.bud:null,T=sc?sc.t:X.t,band=T>=85?["Ottima gestione","ok"]:T>=70?["Buona","ok"]:T>=55?["Attenzione","warn"]:["Fuori controllo","bad"];
+  const proj=sc?sc.proj:X.proj,av=sc?sc.av:X.av,o=proj/X.ref-1,p1=sc?(o<=0?40:Math.max(0,40-o/.025*4)):X.p[0],p2=sc?(av>=0?30:Math.max(0,30*(1+av/500))):X.p[1];
+  const col=(v,m)=>v>=m*.85?"var(--ok)":v>=m*.5?"var(--warn)":"var(--bad)";
+  const row=(lab,v,m,n)=>'<div class="ixr"><div class="l"><span>'+lab+'</span><span>'+Math.round(v)+' / '+m+'</span></div><div class="tk"><div class="f" style="width:'+(v/m*100)+'%;background:'+col(v,m)+'"></div></div><div class="nt">'+n+'</div></div>';
+  const pc=v=>(v>0?"+":"")+Math.round(v*100)+"%";
+  el.innerHTML='<div class="ixsw"><button data-ixv="o" class="'+(IXV==="o"?"on":"")+'">Oggi</button><button data-ixv="b" class="'+(IXV==="b"?"on":"")+'">Se rispetti il budget</button></div>'+
+   '<div class="ixh"><span class="ixn n">'+T+'</span><span style="color:var(--mute);font-weight:700">/ 100</span><span class="pill '+band[1]+'" style="margin-left:auto">'+band[0]+'</span></div>'+
+   '<div class="ixs"><div style="flex:55;background:var(--badS)"></div><div style="flex:15;background:var(--warnS)"></div><div style="flex:15;background:var(--okS)"></div><div style="flex:15;background:var(--ok)"></div></div>'+
+   '<div class="ixm"><span style="left:'+T+'%">▲</span></div><div class="ixt">'+[0,55,70,85,100].map(v=>'<span style="left:'+v+'%">'+v+'</span>').join("")+'</div>'+
+   row("Proiezione a fine periodo",p1,40,sc?'Previsti '+E(proj)+': '+E(X.base)+' fra spese e ricorrenti + voci libere a budget da oggi ('+E(sc.lib)+'). '+(o<=0?'Entro ':'Oltre ')+E(X.ref):'Previsti '+E(proj)+': spese e ricorrenti '+E(X.base)+' + voci libere al ritmo recente ('+E(X.rate)+' al giorno) '+E(X.libRest)+'. '+pc(o)+' su '+E(X.ref))+
+   row("Avanzo del periodo",p2,30,'Entrate del periodo '+E(X.inc)+' − uscite previste '+E(proj)+' = '+(av>=0?'+'+E(av)+' messi da parte':'−'+E(-av)+' dai risparmi'))+
+   row("Tendenza 90 giorni",X.p[2],20,E(X.B)+' negli ultimi 90 giorni contro '+E(X.A)+' nei 90 prima: '+(X.tp>0?"+":X.tp<0?"−":"")+String(Math.abs(X.tp)).replace(".",",")+'%')+
+   row("Costanza",X.p[3],10,X.ok+' degli ultimi '+X.np+' periodi chiusi entro '+E(X.ref)+(X.np?' (tra '+E(X.pmin)+' e '+E(X.pmax)+')':''))+
+   '<p class="dhint" style="margin-top:12px;font-size:12.5px;color:var(--mute)">Fasce: 85–100 ottima · 70–84 buona · 55–69 attenzione · sotto 55 fuori controllo. Giorno '+X.g+' di '+X.N+' del periodo.</p>';
+  el.querySelectorAll("[data-ixv]").forEach(b=>b.onclick=()=>{IXV=b.dataset.ixv;drawIndex()});}
+function redraw(){drawHero();drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
+calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();buildJump();reveal();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
 $("#theme").addEventListener("click",()=>{const t=document.body.classList.contains("sera")?"sera":"giorno";try{localStorage.setItem("nx-theme",t)}catch(e){}try{P.__nxTheme(t)}catch(e){}});
 $("#nxClose").onclick=()=>{try{P.__nxClose()}catch(e){}};

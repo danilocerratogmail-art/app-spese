@@ -3727,8 +3727,31 @@
     el.className="bud-hint "+(g.acc?"":(newT>B?"over":(newT>B*.8?"":"ok")));el.innerHTML=t;}catch(e){el.classList.add("hidden");}}
   // v143: riepilogo minimo per il widget dell'iPhone (solo cifre: nessun movimento, nome o saldo)
   let _wgT=null;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload()};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload()};}
   // (v210) dati della schermata di apertura per il widget «Apertura»: stipendio, spese del periodo (registrate + in arrivo), ricorrenti del periodo
+  // (v228) Indice di gestione 0–100 (proposta approvata da Danilo il 24/12): riferimento € 1.750 a periodo
+  // 1 proiezione a fine periodo (40) · 2 avanzo del periodo (30) · 3 tendenza 90 giorni (20) · 4 costanza ultimi 6 periodi (10)
+  function indexPayload(){try{
+    const f=freeCalc();if(!f)return null;const REF=1750;
+    const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),td=todayStr();
+    const N=Math.round((bb.endExcl-bb.start)/864e5),g=Math.min(N,Math.max(1,Math.round((parseYMD(td)-bb.start)/864e5)+1)),R=N-g;
+    const k=splashStipCalc();if(!k)return null;const base=k.sp;
+    const t30=parseYMD(td);t30.setDate(t30.getDate()-29);const a30=ymd(t30);
+    let libP=0,lib30=0;expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;const gr=bGrpOf(x.sub);if(gr.fixed||gr.acc)return;if(x.date>=s0)libP+=x.amount;if(x.date>=a30)lib30+=x.amount;});
+    const w=g/N,rate=w*(libP/g)+(1-w)*(lib30/30),libRest=rate*R,proj=base+libRest,over=proj/REF-1;
+    const p1=over<=0?40:Math.max(0,40-over/0.025*4);
+    let inc=sumCycle(c.y,c.m).i;try{const gf=giacFinePayload();if(gf&&gf.entrate)inc+=gf.entrate;}catch(e){}
+    if(!inc)inc=k.stip||REF;const av=inc-proj,p2=av>=0?30:Math.max(0,30*(1+av/500));
+    const d0=parseYMD(td),dB=new Date(d0);dB.setDate(dB.getDate()-89);const dA=new Date(d0);dA.setDate(dA.getDate()-179);const sB=ymd(dB),sA=ymd(dA);
+    let A=0,B=0;expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;if(x.date>=sB)B+=x.amount;else if(x.date>=sA)A+=x.amount;});
+    const tp=A>0?B/A-1:0,p3=tp<=0.08?20:Math.max(0,20*(1-(tp-0.08)/0.22));
+    const fr=firstRealCycle();const P=[];let y=c.y,m=c.m;for(let i=0;i<6;i++){const d=new Date(y,m-1,1);y=d.getFullYear();m=d.getMonth();if(fr&&y*12+m<fr.y*12+fr.m)break;P.push(sumCycle(y,m).o);}
+    const ok=P.filter(o=>o<=REF).length,p4=P.length?10*ok/P.length:0;
+    const libBud=f.lim||0,projB=base+libBud*R/N,avB=inc-projB;
+    const sc=(pr,a)=>{const o=pr/REF-1;return Math.round((o<=0?40:Math.max(0,40-o/0.025*4))+(a>=0?30:Math.max(0,30*(1+a/500)))+p3+p4)};
+    const r0=v=>Math.round(v),r1=v=>Math.round(v*10)/10;
+    return {t:r0(p1+p2+p3+p4),p:[r1(p1),r1(p2),r1(p3),r1(p4)],ref:REF,g,N,base:r0(base),rate:r1(rate),libRest:r0(libRest),proj:r0(proj),inc:r0(inc),av:r0(av),A:r0(A),B:r0(B),tp:Math.round(tp*1000)/10,ok,np:P.length,pmin:P.length?r0(Math.min(...P)):0,pmax:P.length?r0(Math.max(...P)):0,bud:{t:sc(projB,avB),proj:r0(projB),av:r0(avB),lib:r0(libBud*R/N)}};
+  }catch(e){return null;}}
   function apPayload(){try{const k=splashStipCalc(),q=ricPeriodo(),r2=v=>Math.round(v*100)/100;if(!k)return null;return {stip:r2(k.stip),sp:r2(k.sp),ric:q?r2(q.tot):null,ricUp:q?r2(q.up):null};}catch(e){return null;}}
   // (v154) voci libere per il widget «Voci libere»: speso nel periodo (ricorrenti in arrivo comprese) e budget
   function liberePayload(f){try{
@@ -5675,7 +5698,7 @@
       f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
     function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
-      return {MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
+      return {idx:(()=>{try{return indexPayload()}catch(e){return null}})(),MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
         ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0]),
         rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0]),
         giacHist:Object.assign({},giacHistory||{}),giac:(g!=null?g:0),today:todayStr(),cycleStart:cycleStart,income:((sim&&sim.incM)||1750)-t13InInc(),t13:t13Monthly(),stip:(()=>{try{return dNextStipendioDate(todayStr());}catch(e){return null;}})(),
