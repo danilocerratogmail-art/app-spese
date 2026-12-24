@@ -3337,6 +3337,7 @@
     // resti di caratteri spezzati dopo una vocale accentata (es. «Sofàâ» → «Sofà»)
     return tail(t);}
   // v176: luoghi fissi per certi esercenti (richieste di Danilo). Con lat/lng = coordinate note; con q = indirizzo da cercare una volta (poi in memoria)
+  const CONAD_DEMO=["1792766146219-e85u4","1793376649636-14w41","1795193434032-of0xs","1796054749773-8xqw1"];
   const PLACE_RULES=[
     {re:/cancogni/i,sub:"affitto",label:"Via Cairoli 24 - 54100 Massa (MS)",lat:44.03698,lng:10.14365},
     // v196: le spese con posizione «Massa, Via Cairoli» (presa dal telefono) prendono l'indirizzo completo di casa (richiesta di Danilo)
@@ -3349,7 +3350,9 @@
     {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]},
     // v221: tutte le spese Esselunga e Conad (esercente o nota) con il punto vendita di Massa indicato da Danilo; coordinate = mediana delle posizioni già salvate lì dal telefono
     {re:/esselunga/i,label:"Viale Roma 191 - 54100 Massa (MS)",lat:44.02034,lng:10.12531},
-    {re:/\bconad\b/i,label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121}];
+    {re:/\bconad\b/i,not:CONAD_DEMO,label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121},
+    // v222: le 4 spese Conad registrate in Viale Democrazia (ottobre–novembre) restano in quel punto vendita
+    {ids:CONAD_DEMO,label:"Viale Democrazia 3 - 54100 Massa (MS)",lat:44.0346,lng:10.14048}];
   function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
   let _geoBusy=false;
   async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
@@ -3359,7 +3362,7 @@
     if(got){try{localStorage.setItem("spese-geo",JSON.stringify(c));}catch(e){}if(fixAffittoLoc())persist();}_geoBusy=false;}
   function fixAffittoLoc(){let ch=false,need=false;const c=geoCache();
     PLACE_RULES.forEach(r=>{const co=r.lat!==undefined?{lat:r.lat,lng:r.lng}:c[r.label];
-      expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub))return;if(r.ids?!r.ids.includes(String(e.id)):r.lre?!(e.loc&&r.lre.test(e.loc.label||"")):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
+      expenses.forEach((e,i)=>{if(!e||isIn(e)||(r.sub&&e.sub!==r.sub)||(r.not&&r.not.includes(String(e.id))))return;if(r.ids?!r.ids.includes(String(e.id)):r.lre?!(e.loc&&r.lre.test(e.loc.label||"")):!r.re.test((e.merchant||"")+" "+(e.note||"")))return;
         if(!co){if(!e.loc||e.loc.label!==r.label)need=true;return;}
         if(!e.loc||e.loc.label!==r.label||e.loc.lat!==co.lat||e.loc.lng!==co.lng){expenses[i]={...e,loc:{...(e.loc&&e.loc.time?{time:e.loc.time}:{}),lat:co.lat,lng:co.lng,label:r.label}};ch=true;}});});
     if(need)setTimeout(geocodePlaces,1500);return ch;}
