@@ -3346,7 +3346,10 @@
     // festa di Giulia del 14/06/2026 (Naboo Beach e autista): solo queste due spese
     // v187: bar sotto casa (le spese Bar da 1,30 a 3,60 € senza esercente prendono «Arcobar» in fixMerchRules)
     {re:/arcobar/i,label:"Via XXVII Aprile, 2/6, 54100 Massa MS",q:["Via XXVII Aprile 2, 54100 Massa, Italia","Via XXVII Aprile, Massa, Toscana, Italia","Via Ventisette Aprile, Massa, Italia"]},
-    {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]}];
+    {ids:["1782064724361-sjaq0","1782064683164-5d69r"],label:"Viale Sibilla, 12, 80078 Lido di Licola NA",q:["Viale Sibilla 12, Licola, Pozzuoli, Napoli, Italia","Viale Sibilla, Licola, Italia","Lido di Licola, Pozzuoli, Italia"]},
+    // v221: tutte le spese Esselunga e Conad (esercente o nota) con il punto vendita di Massa indicato da Danilo; coordinate = mediana delle posizioni già salvate lì dal telefono
+    {re:/esselunga/i,label:"Viale Roma 191 - 54100 Massa (MS)",lat:44.02034,lng:10.12531},
+    {re:/\bconad\b/i,label:"Via Simon Musico 8 - 54100 Massa (MS)",lat:44.03903,lng:10.14121}];
   function geoCache(){try{return JSON.parse(localStorage.getItem("spese-geo")||"{}");}catch(e){return {};}}
   let _geoBusy=false;
   async function geocodePlaces(){if(_geoBusy)return;_geoBusy=true;const c=geoCache();let got=false;
