@@ -883,7 +883,11 @@ function detList(L,up){const bs={};L.forEach(e=>{const t=bs[e.sub]||(bs[e.sub]={
    b.L.slice().sort((a,c)=>a.date<c.date?1:-1).map(e=>er(e)).join("")+'</div>'}).join("")}
 function vline(g,k,extra){const x=S[g.id],t=x.spent+x.up,ov=!g.acc&&t-B(g)>.5;return '<div class="vl'+(OPEN[k]?" open":"")+'" data-tog="'+k+'"><span class="nm"><i style="background:'+g.col+'1c">'+g.icon+'</i>'+esc(g.label)+' <span class="chev">▾</span></span><b class="n'+(ov?" r":"")+'">'+E(t)+'</b><span class="pc">'+(extra||"budget "+E(B(g)))+'</span></div>'+det(g,k)}
 function det(g,k){if(!OPEN[k||g.id])return "";const x=S[g.id];let h='<div class="vdet">';
-  if(g.acc){h+='<div class="dcap">Questo periodo</div>'+detList(x.list,x.upl)+'<div class="dcap">Ultimi 12 mesi · '+E(x.year)+'</div>'+detList(x.yl)}
+  if(g.acc){h+='<div class="dcap">Questo periodo</div>'+detList(x.list,x.upl)+'<div class="dcap">Ultimi 12 mesi · '+E(x.year)+'</div>'+detList(x.yl);
+    // v227: anche le ricorrenti dei prossimi 12 mesi dopo questo periodo (es. Dropbox a maggio), quelle che la quota sta accantonando
+    const nf=new Date(CB.e.getTime());nf.setDate(nf.getDate()+1);const nt=new Date(tom.getTime());nt.setFullYear(nt.getFullYear()+1);
+    const nx=upcoming(nf,nt).filter(u=>grpOf(u.sub).id===g.id),nT=nx.reduce((a,u)=>a+u.amount,0);
+    h+='<div class="dcap">Prossimi 12 mesi · '+E(nT)+'</div>'+(nx.length?detList([],nx):'<p class="dnone">Nessuna ricorrente in arrivo.</p>')}
   else h+=detList(x.list,x.upl);
   return h+'<p class="dhint">Tocca una spesa per modificarla.</p></div>'}
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-tog]");if(!t||ev.target.closest(".step,button:not([data-tog]),input,label,[data-e]"))return;const id=t.dataset.tog;OPEN[id]=!OPEN[id];const sc=scrollY;if(id.startsWith("mz:"))drawMosaic();else if(id.startsWith("dv:"))drawDove();else if(id==="fr"||id.startsWith("fr:"))drawFree();else if(id.startsWith("pd"))drawPDet();else if(t.classList.contains("vrow"))drawVoci();else{drawFixed();drawAcc()}scrollTo({top:sc})});
