@@ -2664,7 +2664,8 @@
 
   // ===== v117: SEZIONE BUDGET (piano da 1.500 € al mese) =====
   // v129: piano ricomposto il 18/12/2026 (obiettivo 1.750 €); v132: voci libere ridistribuite; v136: abbonamenti 72 € (disdetti Dropbox e Office); v138: i 21 € liberati restano fuori dalle voci; v140: luce fissa, abbonamenti annuali da accantonare, assicurazioni 101 €
-  const BUD_PLAN_V=8; // v159: assicurazioni 100 € (auto 780/12 = 65 + moto 560 su 16 periodi, dal 23/12/2026 a quello del 31/03/2028 = 35)
+  const BUD_PLAN_V=9; // v226: abbonamenti annuali 17 € (Amazon Prime 49,99 + iTunes Match 24,99 + Dropbox 125 = 199,98 / 12)
+  // (v159) // v159: assicurazioni 100 € (auto 780/12 = 65 + moto 560 su 16 periodi, dal 23/12/2026 a quello del 31/03/2028 = 35)
   const BUD_GROUPS=[
     {id:"affitto",col:"#7AA7F5",label:"Affitto",icon:"🏠",subs:["affitto"],def:600,fixed:true},
     {id:"paghetta",col:"#E58AC9",label:"Paghetta Giulia",icon:"💳",subs:["postepay"],def:100,fixed:true},
@@ -2673,7 +2674,7 @@
     {id:"telefoni",col:"#8FB8FF",label:"Telefoni",icon:"📱",subs:["tel_danilo","tel_giulia","tel_cisterna","tel_massa5g"],def:69,fixed:true},
     {id:"coro",col:"#A9C7A0",label:"Coro",icon:"🎶",subs:["coro"],def:20,fixed:true},
     {id:"utenze",col:"#F29A5E",label:"Acqua, gas e TARI",icon:"🚿",subs:["acqua","gas","tari"],def:88,acc:true,per:"a bolletta"},
-    {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:6,acc:true,per:"addebito una volta l'anno"},
+    {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:17,acc:true,per:"addebito una volta l'anno"},
     {id:"assic",col:"#B48CF2",label:"Assicurazioni auto e moto",icon:"🛡️",subs:["assic_auto","assic_moto"],def:100,acc:true,per:"auto ogni anno, moto il 31/03/2028"},
     {id:"garage",col:"#5FD3D3",label:"Garage",icon:"🅿️",subs:["garage"],def:85,acc:true,per:"addebito ogni 3 mesi"},
     {id:"manut",col:"#C7A27A",label:"Manutenzione auto e moto",icon:"🔧",subs:["manut_auto","manut_moto"],def:50,acc:true,per:"tagliandi, gomme, revisioni"},
@@ -2692,7 +2693,7 @@
   ];
   const BUD_TARGET_DEF=1750;
   // porta i budget salvati al piano v2 (una volta sola): azzera le voci vecchie, obiettivo 1.750 €
-  const BUD_CHANGED={4:["abbonamenti"],5:["casa","salute","barbiere","resto"],6:["casa","salute","barbiere","resto"],7:["utenze","abbonamenti","assic"],8:["assic"]};
+  const BUD_CHANGED={4:["abbonamenti"],5:["casa","salute","barbiere","resto"],6:["casa","salute","barbiere","resto"],7:["utenze","abbonamenti","assic"],8:["assic"],9:["abbannuali"]};
   function bvMigrate(){if(budgetPlan&&budgetPlan.__v===BUD_PLAN_V)return false;if(budgetPlan&&budgetPlan.__v>=3&&budgetPlan.__v<BUD_PLAN_V){const n=Object.assign({},budgetPlan,{__v:BUD_PLAN_V});for(let v=budgetPlan.__v+1;v<=BUD_PLAN_V;v++)(BUD_CHANGED[v]||[]).forEach(k=>delete n[k]);budgetPlan=n;_bvEditAt=Date.now();persist();return true;}const wasV2=!!(budgetPlan&&budgetPlan.__v>=2);const sn=bvSince();budgetPlan=sn?{__since:sn,__v:BUD_PLAN_V}:{__v:BUD_PLAN_V};if(!wasV2)budgetDefault=BUD_TARGET_DEF;_bvEditAt=Date.now();persist();return true;}
   function bvBudget(g){const v=budgetPlan&&budgetPlan[g.id];return (typeof v==="number"&&v>=0)?v:g.def;}
   function bvGroupOf(sub){for(const g of BUD_GROUPS){if(g.subs&&g.subs.indexOf(sub)>=0)return g;}return BUD_GROUPS[BUD_GROUPS.length-1];}

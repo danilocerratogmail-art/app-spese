@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v225. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v226. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload()};}
@@ -80,7 +80,7 @@ function calcolaWidget_(DATA) {
       {id:"telefoni",col:"#8FB8FF",label:"Telefoni",icon:"📱",subs:["tel_danilo","tel_giulia","tel_cisterna","tel_massa5g"],def:69,fixed:true},
       {id:"coro",col:"#A9C7A0",label:"Coro",icon:"🎶",subs:["coro"],def:20,fixed:true},
       {id:"utenze",col:"#F29A5E",label:"Acqua, gas e TARI",icon:"🚿",subs:["acqua","gas","tari"],def:88,acc:true,per:"a bolletta"},
-      {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:6,acc:true,per:"addebito una volta l'anno"},
+      {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:17,acc:true,per:"addebito una volta l'anno"},
       {id:"assic",col:"#B48CF2",label:"Assicurazioni auto e moto",icon:"🛡️",subs:["assic_auto","assic_moto"],def:100,acc:true,per:"auto ogni anno, moto il 31/03/2028"},
       {id:"garage",col:"#5FD3D3",label:"Garage",icon:"🅿️",subs:["garage"],def:85,acc:true,per:"addebito ogni 3 mesi"},
       {id:"manut",col:"#C7A27A",label:"Manutenzione auto e moto",icon:"🔧",subs:["manut_auto","manut_moto"],def:50,acc:true,per:"tagliandi, gomme, revisioni"},
