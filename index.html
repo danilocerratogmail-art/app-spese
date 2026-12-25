@@ -3328,6 +3328,14 @@
       recurrences.push({id:"r-tredicesima",amount:1330,sub:"entrate_extra",type:"in",freq:"yearly",startDate:"2026-12-15",note:"Tredicesima",merchant:"",active:true,generatedUntil:null});
     return true;
   }
+  // (v229) Gas A2a: bolletta trimestrale il 24 di marzo, giugno, settembre e dicembre, € 286 l'anno (decisione di Danilo 25/12/2026).
+  // La bolletta del 24/12/2026 (€ 83,67) è già registrata, quindi la serie parte il 24/03/2027. Una volta sola, se non c'è già una ricorrente del gas.
+  function recMigrateGas(){
+    if(todayStr()>="2027-03-24")return false;
+    if(recurrences.some(r=>r.id==="r-gas-a2a"||r.sub==="gas"))return false;
+    recurrences.push({id:"r-gas-a2a",amount:71.5,sub:"gas",type:"out",freq:"quarterly",startDate:"2027-03-24",note:"Bolletta gas (trimestrale)",merchant:"A2a",active:true,generatedUntil:null});
+    return true;
+  }
   // (v159) Assicurazione moto sospesa: prossimo addebito il 31/03/2028 (conferma di Danilo 21/12/2026). Una volta sola; l'addebito del 12/10/2026 resta.
   // v173: ripara i testi con lettere accentate rovinate (es. «CaffÃ¨» → «Caffè») in esercente e nota di movimenti e ricorrenti
   function fixTxt(s){if(typeof s!=="string")return s;if(!/[ÃÂâ][ \u0080-\u00BF\u2018-\u203A€™]/.test(s)){const z=s.replace(/([àèéìòùÀÈÉÌÒÙ])[’‘]+(?=[\s.,;:!?)]|$)/g,"$1");return z;}
@@ -3392,7 +3400,7 @@
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateGas())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;

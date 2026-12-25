@@ -789,16 +789,18 @@ let tAll=false;
 // Niente periodi né mesi: a inizio periodo la tendenza non è falsata dalle poche spese. Spese con data futura escluse.
 const DAYN=ds=>Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10))/864e5,T90=DAYN(TODAY);
 const D90={b1:T90-89,a1:T90-179,a2:T90-90};const dsOf=n=>{const d=new Date(n*864e5);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0")};
-function trend90rows(rows){let A=0,B=0;const ch=[0,0,0,0,0,0];rows.forEach(([ds,a])=>{const n=DAYN(ds);if(n>T90||n<D90.a1)return;if(n>=D90.b1)B+=a;else A+=a;ch[Math.min(5,Math.floor((n-D90.a1)/30))]+=a});
+// (v229) una sottovoce con una ricorrente attiva (es. gas A2a trimestrale) ha una cadenza nota: non è «irregolare»
+const REGSUB=new Set(RC.filter(r=>r.active&&r.type!=="in").map(r=>r.sub));
+function trend90rows(rows,reg){let A=0,B=0;const ch=[0,0,0,0,0,0];rows.forEach(([ds,a])=>{const n=DAYN(ds);if(n>T90||n<D90.a1)return;if(n>=D90.b1)B+=a;else A+=a;ch[Math.min(5,Math.floor((n-D90.a1)/30))]+=a});
   const pres=ch.filter(v=>v>0.004).length/6,pct=A>0?Math.round((B-A)/A*100):(B>0?100:0);
-  return{state:pres<.6?"irr":Math.abs(pct)<8?"flat":(pct>0?"up":"down"),pct,ma:A/3,mb:B/3,A,B}}
-function trend90(fn){const rows=[];EX.forEach(e=>{if(!isIn(e)&&fn(e))rows.push([e.date,e.amount])});return trend90rows(rows)}
+  return{state:pres<.6&&!reg?"irr":Math.abs(pct)<8?"flat":(pct>0?"up":"down"),pct,ma:A/3,mb:B/3,A,B}}
+function trend90(fn,reg){const rows=[];EX.forEach(e=>{if(!isIn(e)&&fn(e))rows.push([e.date,e.amount])});return trend90rows(rows,reg)}
 function seriesBy(fn){const S=new Array(PERIODS.length).fill(0);EX.forEach(e=>{if(isIn(e))return;const i=PERIODS.indexOf(cyc(e.date));if(i>=0&&fn(e))S[i]+=e.amount});return S}
 function winText(){const n=PERIODS.length;return{n,txt:"Media per periodo su "+n+" periodi ("+fd(cb(PERIODS[0]).s)+" – "+fd(cb(PERIODS[n-1]).last)+"). Tendenza: spesa degli ultimi 90 giorni ("+fd(new Date(dsOf(D90.b1)+"T00:00:00"))+" – oggi) contro i 90 giorni prima ("+fd(new Date(dsOf(D90.a1)+"T00:00:00"))+" – "+fd(new Date(dsOf(D90.a2)+"T00:00:00"))+"), aggiornata ogni giorno. ~ = spesa irregolare."}}
 function spark(S,col){const mx=Math.max(...S)||1;return '<svg class="sp" viewBox="0 0 120 30" style="width:100%;height:30px"><polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+S.map((v,i)=>(i*120/(S.length-1)).toFixed(1)+","+(28-v/mx*26).toFixed(1)).join(" ")+'"/></svg>'}
 const ARW={up:'<span class="arw up" title="in crescita">↑</span>',down:'<span class="arw dn" title="in calo">↓</span>',flat:'<span class="arw fl" title="stabile">→</span>',irr:'<span class="arw ir" title="irregolare">~</span>'};
 document.addEventListener("click",ev=>{const t=ev.target.closest("[data-tk]");if(!t)return;const mk=macOf(t.dataset.tk);try{mOpen[mk]=true;drawMedie()}catch(e){}const r=document.querySelector('#mL [data-mk="'+mk+'"]');if(r){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1600)}});
-function drawTrends(){const subs=[...new Set(EX.filter(e=>!isIn(e)).map(e=>e.sub))];const R=subs.map(k=>{const S=seriesBy(e=>e.sub===k);const t=trend90(e=>e.sub===k);return{k,S,avg:S.reduce((a,v)=>a+v,0)/S.length,...t}}).filter(x=>x.avg>=5);
+function drawTrends(){const subs=[...new Set(EX.filter(e=>!isIn(e)).map(e=>e.sub))];const R=subs.map(k=>{const S=seriesBy(e=>e.sub===k);const t=trend90(e=>e.sub===k,REGSUB.has(k));return{k,S,avg:S.reduce((a,v)=>a+v,0)/S.length,...t}}).filter(x=>x.avg>=5);
   const rank=x=>x.state==="up"?1000+x.pct:x.state==="irr"?0:x.state==="flat"?-1:-1000+x.pct;R.sort((a,b)=>rank(b)-rank(a)||b.avg-a.avg);
   const up=R.filter(x=>x.state==="up"),w=winText(),totAvg=R.reduce((a,x)=>a+x.avg,0);
   $("#tT").innerHTML=up.length?'La spesa sta salendo in <em>'+up.length+(up.length===1?' sottovoce':' sottovoci')+'</em>':'Nessuna sottovoce in crescita';$("#tS").textContent=w.txt;
