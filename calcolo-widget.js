@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v229. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v230. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload()};}
@@ -79,12 +79,12 @@ function calcolaWidget_(DATA) {
       {id:"luce",col:"#F2C14E",label:"Luce",icon:"💡",subs:["luce"],def:52,fixed:true},
       {id:"telefoni",col:"#8FB8FF",label:"Telefoni",icon:"📱",subs:["tel_danilo","tel_giulia","tel_cisterna","tel_massa5g"],def:69,fixed:true},
       {id:"coro",col:"#A9C7A0",label:"Coro",icon:"🎶",subs:["coro"],def:20,fixed:true},
-      {id:"utenze",col:"#F29A5E",label:"Acqua, gas e TARI",icon:"🚿",subs:["acqua","gas","tari"],def:88,acc:true,per:"a bolletta"},
+      {id:"utenze",col:"#F29A5E",label:"Utenze Cairoli",icon:"🚿",subs:["acqua","gas","tari","ztl"],def:96,acc:true,per:"bollette e permesso ZTL"},
       {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:17,acc:true,per:"addebito una volta l'anno"},
       {id:"assic",col:"#B48CF2",label:"Assicurazioni auto e moto",icon:"🛡️",subs:["assic_auto","assic_moto"],def:100,acc:true,per:"auto ogni anno, moto il 31/03/2028"},
       {id:"garage",col:"#5FD3D3",label:"Garage",icon:"🅿️",subs:["garage"],def:85,acc:true,per:"addebito ogni 3 mesi"},
       {id:"manut",col:"#C7A27A",label:"Manutenzione auto e moto",icon:"🔧",subs:["manut_auto","manut_moto"],def:50,acc:true,per:"tagliandi, gomme, revisioni"},
-      {id:"bolli",col:"#C9D66B",label:"Bolli e ZTL",icon:"🧾",subs:["bollo_auto","bollo_moto","ztl"],def:33,acc:true,per:"scadenze annuali"},
+      {id:"bolli",col:"#C9D66B",label:"Bolli",icon:"🧾",subs:["bollo_auto","bollo_moto"],def:25,acc:true,per:"auto e moto, una volta l'anno"},
       {id:"telepass",col:"#6FD0FF",label:"Telepass",icon:"🛣️",subs:["telepass"],def:15,acc:true,per:"addebito ogni 3 mesi"},
       {id:"alimentari",col:"#4BE6A0",label:"Alimentari",icon:"🥦",subs:["alimentari"],def:190},
       {id:"sigarette",col:"#D06F6F",label:"Sigarette",icon:"🚬",subs:["sigarette"],def:90},
@@ -186,7 +186,7 @@ function calcolaWidget_(DATA) {
       {key:"tel_cisterna",label:"Telefonia Cisterna",icon:"📱",macro:"telefoni"},
       {key:"tel_danilo",label:"Telefonia Danilo",icon:"📱",macro:"telefoni"},
       {key:"tel_massa5g",label:"Telefonia Massa 5G",icon:"📶",macro:"telefoni"},
-      {key:"ztl",label:"ZTL",icon:"🚦",macro:"bolli"},
+      {key:"ztl",label:"ZTL",icon:"🚦",macro:"utenze"},
       {key:"alimentari",label:"Alimentari",icon:"🥦",macro:"alimentari"},
       {key:"detersivi",label:"Detersivi",icon:"🧼",macro:"casa"},
       {key:"telepass",label:"Telepass",icon:"🛣️",macro:"telepass"},
