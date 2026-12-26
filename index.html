@@ -1680,7 +1680,7 @@
         <div class="h3big tnum" id="heroGiac">€ 0</div>
         <span class="h3delta" id="heroDelta"></span>
       <div class="ginp" id="giacForm" hidden>
-        <label for="giacInput">Quanto hai in banca oggi</label>
+        <label for="giacInput">Quanto hai su Ing Direct oggi</label>
         <div class="grow"><div class="gbox"><span>€</span><input id="giacInput" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div><button type="button" id="giacSave" class="gsave">Salva</button></div>
       </div>
       <div class="gsync" id="giacSync"></div>
@@ -1699,12 +1699,12 @@
 
     <!-- GIACENZA -->
     <section class="dcard ghero" hidden>
-      <div class="deye"><h3>La tua giacenza · avanzi certi</h3></div>
+      <div class="deye"><h3>Giacenza Ing Direct · avanzi certi</h3></div>
       <div class="preday warn" id="preday">
         <div class="avq">
           <div class="avq-l">Avanzo prima del prossimo stipendio <b id="pdDate"></b></div>
           <div class="avq-rows">
-            <span class="avq-row"><em>Giacenza oggi</em><b id="avG" class="tnum">€ 0</b></span>
+            <span class="avq-row"><em>Giacenza Ing Direct oggi</em><b id="avG" class="tnum">€ 0</b></span>
             <span class="avq-row"><em>− Spese registrate con data futura</em><b id="avR" class="tnum">€ 0</b></span>
             <span class="avq-row"><em>− Spese ricorrenti</em><b id="avP" class="tnum">€ 0</b></span>
           </div>
@@ -1734,7 +1734,7 @@
     <div class="dgrid">
       <!-- GIACENZA NEL TEMPO -->
       <section class="dcard dgw">
-        <h2 class="dh" id="dGhTitle">Giacenza nel tempo</h2>
+        <h2 class="dh" id="dGhTitle">Giacenza Ing Direct nel tempo</h2>
         <div class="dsub">Foto a fine periodo (il 22 di ogni mese, prima dello stipendio). Tocca un punto per il valore; il tratteggio conta solo stipendi e ricorrenti già noti.</div>
         <div class="ghhead" hidden><div class="ghnow tnum" id="ghNow">€ 0</div><div class="ghtr" id="ghTrend">—</div></div>
         <div class="dchart"><button class="dzoombtn" aria-label="Ingrandisci">⤢</button><svg id="dGhSvg" viewBox="0 0 680 240" aria-hidden="true"></svg></div>
@@ -2564,7 +2564,7 @@
     if(document.activeElement!==inp){inp.value=(giac!=null)?giac.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2}):"";}
     const a=dGiacAnchor();
     {const f=$("giacForm");if(f&&!a&&f.hidden){f.hidden=false;const b=$("giacEditBtn");if(b){b.textContent="Chiudi";b.setAttribute("aria-expanded","true");}}}
-    sync.innerHTML=a?("Giacenza viva: aggiornata da sola a ogni stipendio e spesa, dal "+parseYMD(a.date).toLocaleDateString("it-IT")+". <b id=\"giacReset\">Riallinea al saldo reale</b>"):"Scrivi il saldo e l'app lo aggiornerà da solo con stipendio e spese.";
+    sync.innerHTML=a?("Giacenza Ing Direct viva: aggiornata da sola a ogni stipendio e spesa, dal "+parseYMD(a.date).toLocaleDateString("it-IT")+". <b id=\"giacReset\">Riallinea al saldo reale</b>"):"Scrivi il saldo e l'app lo aggiornerà da solo con stipendio e spese.";
     const g=(giac!=null)?giac:0;
     const sim=dSimulate(g);
     // AVANZO prima dello stipendio (3 termini)
@@ -2590,7 +2590,7 @@
     setMil("mEnd","mEndD",sim.endOfCycle);setMil("m6","m6D",sim.at6);setMil("m12","m12D",sim.at12);
     dDrawLong(g,sim);
     const nEl=$("dLongNote");if(nEl){nEl.textContent="Avanzo a scalare, periodo dopo periodo: ogni stipendio ("+eur.format(sim.incM)+"/mese) sale, ogni ricorrente ("+eur.format(sim.ricM)+"/mese) scende. Le dentellature sono le bollette, i salti lo stipendio.";}
-    const avNote=$("avNote");if(avNote){avNote.innerHTML="Avanzo prima dello stipendio = <b>Giacenza − Spese registrate − Spese ricorrenti</b>. Qui sopra: "+eur.format(g)+" − "+eur.format(sim.regPre)+" − "+eur.format(sim.ricPre)+(sim.incPre>0?(" + entrate "+eur.format(sim.incPre)):"")+" = <b>"+eur.format(av)+"</b>.";}
+    const avNote=$("avNote");if(avNote){avNote.innerHTML="Avanzo prima dello stipendio = <b>Giacenza Ing Direct − Spese registrate − Spese ricorrenti</b>. Qui sopra: "+eur.format(g)+" − "+eur.format(sim.regPre)+" − "+eur.format(sim.ricPre)+(sim.incPre>0?(" + entrate "+eur.format(sim.incPre)):"")+" = <b>"+eur.format(av)+"</b>.";}
     // spese del periodo (4 riquadri)
     const c=currentCycle(),tdy=todayStr();
     let spNow=0;expenses.forEach(e=>{if(!isIn(e)&&e.date&&e.date<=tdy&&inCycleYM(e,c.y,c.m))spNow+=e.amount;});
@@ -3045,7 +3045,7 @@
     if($("ghNow"))$("ghNow").textContent=dEur0(gt!=null?gt:(real.length?real[real.length-1].v:0));
     const trEl=$("ghTrend");
     if(trEl){if(real.length>=2){const a=real[0].v,b=real[real.length-1].v,dl=b-a;const from=parseYMD(real[0].d).toLocaleDateString("it-IT",{month:"short",year:"2-digit"});
-      {const tt=$("dGhTitle"),ML=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];if(tt)tt.textContent="La giacenza è "+(dl<0?"scesa":"salita")+" di "+dEur0(Math.abs(dl)).replace("€ ","€")+" da "+ML[parseYMD(real[0].d).getMonth()];}
+      {const tt=$("dGhTitle"),ML=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];if(tt)tt.textContent="La giacenza Ing Direct è "+(dl<0?"scesa":"salita")+" di "+dEur0(Math.abs(dl)).replace("€ ","€")+" da "+ML[parseYMD(real[0].d).getMonth()];}
       if(dl>=0){trEl.className="ghtr up";trEl.textContent="▲ +"+dEur0(dl).replace("€ ","€")+" da "+from;}else{trEl.className="ghtr down";trEl.textContent="▼ −"+dEur0(Math.abs(dl)).replace("€ ","€")+" da "+from;}}else{trEl.className="ghtr";trEl.textContent="in costruzione";}}
     if(!real.length)return;
     const future=dFutureGiacPoints(12);

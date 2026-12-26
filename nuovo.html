@@ -452,7 +452,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div class="tiles3" id="cTiles"></div>
     </section>
 
-    <section class="card c7 sec rv" id="s-giacenza" data-name="Giacenza"><button class="ex" data-ex>⤢</button>
+    <section class="card c7 sec rv" id="s-giacenza" data-name="Giacenza Ing Direct"><button class="ex" data-ex>⤢</button>
       <h2 id="giT"></h2><div class="sub">Foto a fine periodo, il 22 di ogni mese (prima dello stipendio). Tratteggio: solo stipendi e ricorrenti già noti. Passa sui punti per i valori.</div>
       <svg id="giSvg" viewBox="0 0 640 260" style="width:100%;margin-top:14px;overflow:visible"></svg>
     </section>
@@ -720,7 +720,7 @@ function drawGiac(){const s=$("#giSvg");s.innerHTML="";const W=640,H=260,L=52,R=
   tx(s,X(mxP.d),Y(mxP.v)-14,E(mxP.v),{"text-anchor":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
   tx(s,X(TODAY),Y(giac)-16,"oggi "+E(giac),{"text-anchor":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
   const lf=fut[fut.length-1];tx(s,X(lf.d),Y(lf.v)-12,E(lf.v),{"text-anchor":"end",fill:css("--mute"),"font-size":12,"font-weight":800});
-  if(!ks.length){$("#giT").textContent="Quanto hai in banca";return}const dl=giac-GIAC_HIST[ks[0]];$("#giT").innerHTML='La giacenza è '+(dl<0?'scesa di <em>'+E(-dl)+'</em>':'salita di <span class="g">'+E(dl)+'</span>')+' da '+MML[pd(ks[0]).getMonth()];}
+  if(!ks.length){$("#giT").textContent="Quanto hai in banca";return}const dl=giac-GIAC_HIST[ks[0]];$("#giT").innerHTML='La giacenza Ing Direct è '+(dl<0?'scesa di <em>'+E(-dl)+'</em>':'salita di <span class="g">'+E(dl)+'</span>')+' da '+MML[pd(ks[0]).getMonth()];}
 function drawPDet(){if(!S.affitto)calcB();const el=$("#pDet");if(!el)return;let h="";
   $$("#pEq [data-tog]").forEach(c=>c.classList.toggle("open",!!OPEN[c.dataset.tog]));
   if(OPEN.pds){const L=BG.filter(g=>S[g.id].spent>0).sort((a,c)=>S[c.id].spent-S[a.id].spent);h+='<div class="frd"><div class="dcap">Già registrato nel periodo, voce per voce</div>'+L.map(g=>{const k="pds:"+g.id;return '<div class="vl'+(OPEN[k]?" open":"")+'" data-tog="'+k+'"><span class="nm"><i style="background:'+g.col+'1c">'+g.icon+'</i>'+esc(g.label)+' <span class="chev">▾</span></span><b class="n">'+E(S[g.id].spent)+'</b><span class="pc">'+S[g.id].list.length+(S[g.id].list.length===1?" spesa":" spese")+'</span></div>'+(OPEN[k]?'<div class="vdet">'+detList(S[g.id].list)+'<p class="dhint">Tocca una spesa per modificarla.</p></div>':'')}).join("")+'</div>'}
@@ -961,7 +961,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ex]");if(!
 /* ================= GIACENZA: MODIFICA ================= */
 $("#gEditB").onclick=$("#gRe").onclick=e=>{e.preventDefault();$("#gEdit").classList.add("on");$("#gIn").value=String(Math.round(giac*100)/100).replace(".",",");$("#gIn").focus();$("#gIn").select()};
 $("#gCancel").onclick=()=>$("#gEdit").classList.remove("on");
-$("#gSave").onclick=()=>{const v=parseFloat($("#gIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){giac=v;try{P.__nxSetGiac(v)}catch(e){}$("#gEdit").classList.remove("on");drawLead();drawHero(true);drawGiac();toast("Giacenza salvata: "+E(v))}};
+$("#gSave").onclick=()=>{const v=parseFloat($("#gIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){giac=v;try{P.__nxSetGiac(v)}catch(e){}$("#gEdit").classList.remove("on");drawLead();drawHero(true);drawGiac();toast("Giacenza Ing Direct salvata: "+E(v))}};
 $("#gIn").onkeydown=e=>{if(e.key==="Enter")$("#gSave").click()};
 /* ================= NAVIGAZIONE ================= */
 // ===================== DATA DISCOVERY (v169): selezione associativa =====================
