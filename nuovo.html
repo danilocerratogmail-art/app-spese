@@ -568,7 +568,9 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <svg id="ddTr" viewBox="0 0 640 280" style="width:100%;margin-top:14px;overflow:visible" role="img" aria-label="Spesa della selezione per periodo con linea di tendenza"></svg>
     </section>
     <section class="card c4 sec rv" id="s-ddy" data-dim="y" data-name="Anni"><h2>Anni</h2><div class="tm" id="ddMY" style="margin-top:14px"></div></section>
-    <section class="card c8 sec rv" id="s-ddp" data-dim="p" data-name="Periodi"><h2>Periodi</h2><div class="tm" id="ddMP" style="margin-top:14px"></div></section>
+    <section class="card c8 sec rv" id="s-ddmo" data-dim="mo" data-name="Mesi"><h2>Mesi</h2><div class="sub">Mesi del calendario (dal 1° all'ultimo giorno).</div><div class="tm" id="ddMM" style="margin-top:14px"></div></section>
+    <section class="card c6 sec rv" id="s-ddp" data-dim="p" data-name="Periodi"><h2>Periodi</h2><div class="tm" id="ddMP" style="margin-top:14px"></div></section>
+    <section class="card c6 sec rv" id="s-ddg" data-dim="g" data-name="Giorni"><h2>Giorni</h2><div class="sub" id="ddSG"></div><div class="tm" id="ddMG" style="margin-top:14px"></div></section>
     <section class="card c12 sec rv" id="s-dd0" data-dim="t" data-name="Gruppi"><h2>Spese fisse, da accantonare e voci libere</h2><div class="tm" id="ddM0" style="margin-top:14px"></div>
       <div class="ddleg"><span><i style="background:#1F7A4D"></i>sotto il budget</span><span><i style="background:#9CC3A9"></i>poco sotto</span><span><i style="background:#D9D2C3"></i>in linea</span><span><i style="background:#EBA897"></i>oltre</span><span><i style="background:#D0634B"></i>molto oltre</span><span><i style="background:#8E2A1A"></i>×3 e più</span></div></section>
     <section class="card c12 sec rv" id="s-dd1" data-dim="v" data-name="Voci"><h2>Voci del budget</h2><div class="tm" id="ddM1" style="margin-top:14px"></div></section>
@@ -969,9 +971,9 @@ const ddTipo=g=>g.fixed?"fisse":(g.acc?"accantonare":"libere"),DDTN={fisse:"Spes
 const DDP=[];for(let i=FIRST_P;i<=CUR;i++)DDP.push(i);
 const ddYear=i=>cb(i).s.getFullYear();
 const ddKey=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
-const DDDIM={y:"Anno",p:"Periodo",t:"Gruppo",v:"Voce",s:"Sottovoce",m:"Esercente",n:"Nota"};
+const DDDIM={y:"Anno",mo:"Mese",p:"Periodo",g:"Giorno",t:"Gruppo",v:"Voce",s:"Sottovoce",m:"Esercente",n:"Nota"};
 let DDF={};// v184: per ogni dimensione un elenco di valori scelti (più scelte nella stessa tabella)
-const DDC={y:"#3B2A8C",p:"#1E3F94",t:"#5B2A7A",v:"#0E5E66",s:"#1F5A2E",m:"#7A1E3C",n:"#8A4B00"};
+const DDC={y:"#3B2A8C",mo:"#5A3E9E",p:"#1E3F94",g:"#2C5F8A",t:"#5B2A7A",v:"#0E5E66",s:"#1F5A2E",m:"#7A1E3C",n:"#8A4B00"};
 const ddIn=(d,x)=>DDF[d]===undefined||DDF[d].includes(String(x));
 function ddToggle(d,k,add){k=String(k);const a=DDF[d]||[];if(a.includes(k)){const b=a.filter(x=>x!==k);if(b.length)DDF[d]=b;else delete DDF[d]}else DDF[d]=add?a.concat([k]):[k]}
 let ddAdd={},ddLsO="d",ddLsN=12;
@@ -1005,7 +1007,7 @@ function ddParseQ(str){const T=ddNorm(str).replace(/[–—]/g," - ").split(/\s+
 const ddQOn=()=>ddQt.length>0||ddQd.length>0;
 const ddQOk=(txt,date)=>ddQt.every(w=>txt.includes(w))&&ddQd.every(f=>f(date));
 
-const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim(),txt:ddNorm([e.merchant,e.note,lab(e.sub),g.label,String(e.amount.toFixed(2)).replace(".",","),String(e.amount)].join(" "))}});
+const DDR=EX.filter(e=>!isIn(e)&&e.date<=TODAY&&DDP.includes(cyc(e.date))).map(e=>{const p=cyc(e.date),g=grpOf(e.sub);return{e,a:e.amount,y:ddYear(p),mo:e.date.slice(0,7),g:e.date,p,t:ddTipo(g),v:g.id,s:e.sub,m:ddKey(e.merchant),n:ddKey(e.note),mn:(e.merchant||"").trim(),nn:(e.note||"").trim(),txt:ddNorm([e.merchant,e.note,lab(e.sub),g.label,String(e.amount.toFixed(2)).replace(".",","),String(e.amount)].join(" "))}});
 const ddPass=(r,skip)=>{if(ddQOn()&&!ddQOk(r.txt,r.e.date))return false;for(const d in DDF){if(d===skip)continue;if(!DDF[d].includes(String(r[d])))return false}return true};
 const ddAvg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 function ddInk(h){const n=parseInt(h.slice(1),16),f=c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)},L=.2126*f(n>>16&255)+.7152*f(n>>8&255)+.0722*f(n&255);return L>.25?"#14130F":"#fff"}
@@ -1015,7 +1017,7 @@ function ddSquarify(items,W,H){const tot=items.reduce((s,i)=>s+i.size,0)||1,k=W*
   const lay=r=>{const s=r.reduce((t,i)=>t+i.a,0);if(w>=h){const cw=s/h;let yy=y;r.forEach(i=>{const ih=i.a/cw;out.push(Object.assign(i,{x,y:yy,w:cw,h:ih}));yy+=ih});x+=cw;w-=cw}else{const rh=s/w;let xx=x;r.forEach(i=>{const iw=i.a/rh;out.push(Object.assign(i,{x:xx,y,w:iw,h:rh}));xx+=iw});y+=rh;h-=rh}};
   L.forEach(it=>{const sd=Math.min(w,h);if(!row.length||worst(row.concat([it]),sd)<=worst(row,sd))row.push(it);else{lay(row);row=[it]}});if(row.length)lay(row);return out}
 // periodi ammessi dai filtri di tempo (il periodo in corso conta per la parte già passata)
-function ddNP(){return DDP.filter(i=>ddIn("y",ddYear(i))&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
+function ddNP(){if(DDF.g!==undefined)return DDF.g.length*12/365;if(DDF.mo!==undefined)return DDF.mo.reduce((a,k)=>a+ddMonFrac(k),0);return DDP.filter(i=>ddIn("y",ddYear(i))&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0)}
 // budget mensile della selezione (null se la scelta scende sotto la voce)
 function ddBud(){if(ddQOn()||DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;
   if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddIn("t",ddTipo(g)));return G.length?G.reduce((a,g)=>a+B(g),0):null}
@@ -1056,7 +1058,7 @@ function ddDimMap(el,dim,opt){
 function ddSeen(){try{localStorage.setItem("nx-dd-intro","1")}catch(e){}}
 function renderDD(){
   // barra delle scelte
-  const lab2=(d,k)=>{if(d==="p")return perLab(+k);if(d==="t")return DDTN[k];if(d==="v"){const g=BG.find(x=>x.id===k);return g?g.label:k}if(d==="s")return lab(k);if(d==="m"){const r=DDR.find(x=>x.m===k);return r?r.mn:k}if(d==="n"){const r=DDR.find(x=>x.n===k);return r?r.nn:k}return String(k)};
+  const lab2=(d,k)=>{if(d==="p")return perLab(+k);if(d==="mo")return ddMonLab(k);if(d==="g")return ddDayLab(k);if(d==="t")return DDTN[k];if(d==="v"){const g=BG.find(x=>x.id===k);return g?g.label:k}if(d==="s")return lab(k);if(d==="m"){const r=DDR.find(x=>x.m===k);return r?r.mn:k}if(d==="n"){const r=DDR.find(x=>x.n===k);return r?r.nn:k}return String(k)};
   const ks=Object.keys(DDF);
   try{$("#ddIntro").style.display=localStorage.getItem("nx-dd-intro")?"none":""}catch(e){}
   $$("#dd [data-dim]").forEach(x=>x.style.setProperty("--dc",DDC[x.dataset.dim]));
@@ -1065,17 +1067,17 @@ function renderDD(){
   {const nq=ddQOn()?DDR.filter(r=>ddPass(r)).length:0;$("#ddQn").textContent=ddQOn()?((ddQd.length?"📅 ":"")+nq+(nq===1?" spesa":" spese")):""}
   // filtro completo
   const F=DDR.filter(r=>ddPass(r,null)),tot=F.reduce((a,r)=>a+r.a,0),nP=ddNP(),bud=ddBud();
-  const FT=DDR.filter(r=>{if(ddQOn()&&!ddQOk(r.txt,r.e.date))return false;for(const d in DDF){if(d==="y"||d==="p")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
+  const FT=DDR.filter(r=>{if(ddQOn()&&!ddQOk(r.txt,r.e.date))return false;for(const d in DDF){if(d==="y"||d==="p"||d==="mo"||d==="g")continue;if(!DDF[d].includes(String(r[d])))return false}return true});
   const S=DDP.map(i=>FT.filter(r=>r.p===i).reduce((a,r)=>a+r.a,0));
   // v193: ultimi 90 giorni (fino a oggi) contro i 90 prima, sulle spese della selezione (filtri non di tempo e ricerca)
   const t90=trend90rows(FT.map(r=>[r.e.date,r.a])),tr=t90.A>0||t90.B>0?(t90.A>0?(t90.B-t90.A)/t90.A:1):null;
   const pct=x=>(x>0?"+":"")+Math.round(x*100)+"%",sgn=x=>(x>0?"+":"")+E(x);
   const mp=nP>0?tot/nP:0;
   // entrate: dipendono solo da anno e periodo (lo stipendio anticipato conta nel periodo che paga, come nel Cruscotto)
-  const INC=EX.filter(e=>isIn(e)&&e.date<=TODAY).map(e=>({a:e.amount,p:cycFlow(e)})).filter(r=>DDP.includes(r.p)&&ddIn("y",ddYear(r.p))&&ddIn("p",r.p));
-  const totT=DDR.filter(r=>ddIn("y",r.y)&&ddIn("p",r.p)).reduce((a,r)=>a+r.a,0);
-  const inc=INC.reduce((a,r)=>a+r.a,0),dif=inc-totT,onlyTime=Object.keys(DDF).every(d=>d==="y"||d==="p");
-  const tlab=DDF.p!==undefined?(DDF.p.length===1?perLab(+DDF.p[0]):DDF.p.length+" periodi scelti"):(DDF.y!==undefined?"nel "+DDF.y.slice().sort().join(" e "):"dal "+fd(cb(DDP[0]).s));
+  const INC=EX.filter(e=>isIn(e)&&e.date<=TODAY).map(e=>({a:e.amount,p:cycFlow(e),d:e.date})).filter(r=>DDP.includes(r.p)&&ddIn("y",ddYear(r.p))&&ddIn("p",r.p)&&ddIn("mo",r.d.slice(0,7))&&ddIn("g",r.d));
+  const totT=DDR.filter(r=>ddIn("y",r.y)&&ddIn("p",r.p)&&ddIn("mo",r.mo)&&ddIn("g",r.g)).reduce((a,r)=>a+r.a,0);
+  const inc=INC.reduce((a,r)=>a+r.a,0),dif=inc-totT,onlyTime=Object.keys(DDF).every(d=>d==="y"||d==="p"||d==="mo"||d==="g");
+  const tlab=DDF.g!==undefined?(DDF.g.length===1?ddDayLab(DDF.g[0]):DDF.g.length+" giorni scelti"):DDF.mo!==undefined?(DDF.mo.length===1?ddMonLab(DDF.mo[0]):DDF.mo.length+" mesi scelti"):DDF.p!==undefined?(DDF.p.length===1?perLab(+DDF.p[0]):DDF.p.length+" periodi scelti"):(DDF.y!==undefined?"nel "+DDF.y.slice().sort().join(" e "):"dal "+fd(cb(DDP[0]).s));
   $("#ddIO").innerHTML=[["Totale uscite",E(totT),tlab+(onlyTime?"":" · tutte le voci"),"var(--bad)"],["Totale entrate",E(inc),tlab,"var(--ok)"],
     ["Scostamento",(dif>0?"+":"")+E(dif),dif>=0?"entrate meno uscite: avanzo":"entrate meno uscite: disavanzo",dif>=0?"var(--ok)":"var(--bad)"],
     ["Scostamento %",inc>0?(dif>0?"+":(dif<0?"−":""))+(Math.round(Math.abs(dif)/inc*1000)/10).toLocaleString("it-IT")+"%":"—",inc>0?"sulle entrate":"nessuna entrata",inc>0?(dif>=0?"var(--ok)":"var(--bad)"):"var(--mute)"]]
@@ -1094,6 +1096,9 @@ function renderDD(){
   const budCol=(b,f)=>(t,pv)=>{const bb=b(t),n=f(t);if(bb===null||!(n>0))return["#B9B2A3","#14130F"];return ddCol(bb>0?pv/(bb*n):Infinity)};
   const np1=()=>ddNP();
   ddDimMap($("#ddMY"),"y",{name:r=>String(r.y),h:W=>140,keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("y"),t=>DDP.filter(i=>ddYear(i)===t.id&&ddIn("p",i)).reduce((a,i)=>a+(i===CUR?TFRAC:1),0))});
+  ddDimMap($("#ddMM"),"mo",{name:r=>ddMonLab(r.mo),h:W=>Math.round(Math.min(200,Math.max(140,W*.3))),keep:(a,b)=>a.id<b.id?-1:1,color:budCol(()=>ddBudFor("p"),t=>ddMonFrac(t.id))});
+  {const nd=new Set(DDR.filter(r=>ddPass(r,null)).map(r=>r.g)).size;$("#ddSG").textContent=nd>40?"I 40 giorni con più spesa su "+nd+"; scegli un mese o un periodo per vederli tutti. Colore = spesa del giorno rispetto al budget di un giorno.":"Colore = spesa del giorno rispetto al budget di un giorno."}
+  ddDimMap($("#ddMG"),"g",{name:r=>ddDayLab(r.g),h:W=>Math.round(Math.min(320,Math.max(220,W*.55))),max:40,color:budCol(()=>ddBudFor("p"),t=>12/365)});
   ddDimMap($("#ddMP"),"p",{name:r=>perLab(r.p)+(r.p===CUR?" · in corso":""),h:W=>Math.round(Math.min(200,Math.max(140,W*.3))),keep:(a,b)=>a.id-b.id,color:budCol(()=>ddBudFor("p"),t=>t.id===CUR?TFRAC:1)});
   ddDimMap($("#ddM0"),"t",{multi:true,name:r=>DDTN[r.t],h:W=>Math.round(Math.min(200,Math.max(130,W*.2))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;if(DDF.v!==undefined){const G=BG.filter(g=>ddIn("v",g.id)&&ddTipo(g)===t.id);return G.length?G.reduce((a,g)=>a+B(g),0):null}return BG.filter(g=>ddTipo(g)===t.id).reduce((a,g)=>a+B(g),0)},np1)});
   ddDimMap($("#ddM1"),"v",{name:r=>(BG.find(g=>g.id===r.v)||{label:r.v}).label,h:W=>Math.round(Math.min(400,Math.max(260,W*.5))),color:budCol(t=>{if(DDF.s!==undefined||DDF.m!==undefined||DDF.n!==undefined)return null;const g=BG.find(x=>x.id===t.id);return g?B(g):null},np1)});
@@ -1109,6 +1114,11 @@ function renderDD(){
   ddBarTop()}
 // budget per periodo da usare nei colori di anni e periodi (null se la scelta non ha budget)
 function ddBudFor(){return ddBud()}
+// v232: mesi del calendario e giorni
+const DDMN=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+function ddMonLab(k){return DDMN[+k.slice(5,7)-1]+" "+k.slice(0,4)}
+function ddDayLab(k){const d=new Date(k+"T12:00:00");return ["dom","lun","mar","mer","gio","ven","sab"][d.getDay()]+" "+(+k.slice(8,10))+" "+DDMN[+k.slice(5,7)-1]}
+function ddMonFrac(k){const y=+k.slice(0,4),m=+k.slice(5,7),n=new Date(y,m,0).getDate();if(TODAY.slice(0,7)!==k)return 1;return (+TODAY.slice(8,10))/n}
 function ddBarTop(){try{$("#ddBar").style.top=($(".top").offsetHeight||0)+"px"}catch(e){}}
 // v184: elenco delle singole spese della selezione, ordinabile, ogni spesa si apre in modifica
 // v194: andamento della selezione giorno per giorno sulla regola dei 90 giorni.
