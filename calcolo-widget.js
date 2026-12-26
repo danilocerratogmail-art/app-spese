@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v230. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v231. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload()};}
@@ -342,7 +342,7 @@ function calcolaWidget_(DATA) {
       const k=splashStipCalc();if(!k)return null;const base=k.sp;
       const t30=parseYMD(td);t30.setDate(t30.getDate()-29);const a30=ymd(t30);
       let libP=0,lib30=0;expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;const gr=bGrpOf(x.sub);if(gr.fixed||gr.acc)return;if(x.date>=s0)libP+=x.amount;if(x.date>=a30)lib30+=x.amount;});
-      const w=g/N,rate=w*(libP/g)+(1-w)*(lib30/30),libRest=rate*R,proj=base+libRest,over=proj/REF-1;
+      /*v231: ritmo del periodo, come la livella*/const rate=libP/g,libRest=rate*R,proj=base+libRest,over=proj/REF-1;
       const p1=over<=0?40:Math.max(0,40-over/0.025*4);
       let inc=sumCycle(c.y,c.m).i;try{const gf=giacFinePayload();if(gf&&gf.entrate)inc+=gf.entrate;}catch(e){}
       if(!inc)inc=k.stip||REF;const av=inc-proj,p2=av>=0?30:Math.max(0,30*(1+av/500));

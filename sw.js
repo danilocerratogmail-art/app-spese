@@ -2,7 +2,7 @@
 // NON intercetta mai Firebase/Google/font o altre richieste esterne,
 // così la sincronizzazione in tempo reale non viene mai bloccata.
 // Cambia CACHE_V quando aggiorni l'app.
-const CACHE_V = 'spese-v230';
+const CACHE_V = 'spese-v231';
 const SHELL = [
   './',
   './index.html',
