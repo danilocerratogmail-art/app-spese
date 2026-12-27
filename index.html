@@ -2664,7 +2664,8 @@
 
   // ===== v117: SEZIONE BUDGET (piano da 1.500 € al mese) =====
   // v129: piano ricomposto il 18/12/2026 (obiettivo 1.750 €); v132: voci libere ridistribuite; v136: abbonamenti 72 € (disdetti Dropbox e Office); v138: i 21 € liberati restano fuori dalle voci; v140: luce fissa, abbonamenti annuali da accantonare, assicurazioni 101 €
-  const BUD_PLAN_V=10; // v230: Utenze Cairoli 96 (acqua, gas, TARI + ZTL 95/12), Bolli 25 (232,38 + 66,75 = 299,13 / 12)
+  const BUD_PLAN_V=11; // v235: Abbonamenti annuali 16 (Prime 49,99 + iTunes 24,99 + Dropbox 120 = 194,98 / 12)
+  // // v230: Utenze Cairoli 96 (acqua, gas, TARI + ZTL 95/12), Bolli 25 (232,38 + 66,75 = 299,13 / 12)
   // (v226) // v226: abbonamenti annuali 17 € (Amazon Prime 49,99 + iTunes Match 24,99 + Dropbox 125 = 199,98 / 12)
   // (v159) // v159: assicurazioni 100 € (auto 780/12 = 65 + moto 560 su 16 periodi, dal 23/12/2026 a quello del 31/03/2028 = 35)
   const BUD_GROUPS=[
@@ -2675,7 +2676,7 @@
     {id:"telefoni",col:"#8FB8FF",label:"Telefoni",icon:"📱",subs:["tel_danilo","tel_giulia","tel_cisterna","tel_massa5g"],def:69,fixed:true},
     {id:"coro",col:"#A9C7A0",label:"Coro",icon:"🎶",subs:["coro"],def:20,fixed:true},
     {id:"utenze",col:"#F29A5E",label:"Utenze Cairoli",icon:"🚿",subs:["acqua","gas","tari","ztl"],def:96,acc:true,per:"bollette e permesso ZTL"},
-    {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:17,acc:true,per:"addebito una volta l'anno"},
+    {id:"abbannuali",col:"#E0A36B",label:"Abbonamenti annuali",icon:"📅",subs:["amazon_prime","apple_music","dropbox","ms_office"],def:16,acc:true,per:"addebito una volta l'anno"},
     {id:"assic",col:"#B48CF2",label:"Assicurazioni auto e moto",icon:"🛡️",subs:["assic_auto","assic_moto"],def:100,acc:true,per:"auto ogni anno, moto il 31/03/2028"},
     {id:"garage",col:"#5FD3D3",label:"Garage",icon:"🅿️",subs:["garage"],def:85,acc:true,per:"addebito ogni 3 mesi"},
     {id:"manut",col:"#C7A27A",label:"Manutenzione auto e moto",icon:"🔧",subs:["manut_auto","manut_moto"],def:50,acc:true,per:"tagliandi, gomme, revisioni"},
@@ -2694,7 +2695,7 @@
   ];
   const BUD_TARGET_DEF=1750;
   // porta i budget salvati al piano v2 (una volta sola): azzera le voci vecchie, obiettivo 1.750 €
-  const BUD_CHANGED={4:["abbonamenti"],5:["casa","salute","barbiere","resto"],6:["casa","salute","barbiere","resto"],7:["utenze","abbonamenti","assic"],8:["assic"],9:["abbannuali"],10:["utenze","bolli"]};
+  const BUD_CHANGED={4:["abbonamenti"],5:["casa","salute","barbiere","resto"],6:["casa","salute","barbiere","resto"],7:["utenze","abbonamenti","assic"],8:["assic"],9:["abbannuali"],10:["utenze","bolli"],11:["abbannuali"]};
   function bvMigrate(){if(budgetPlan&&budgetPlan.__v===BUD_PLAN_V)return false;if(budgetPlan&&budgetPlan.__v>=3&&budgetPlan.__v<BUD_PLAN_V){const n=Object.assign({},budgetPlan,{__v:BUD_PLAN_V});for(let v=budgetPlan.__v+1;v<=BUD_PLAN_V;v++)(BUD_CHANGED[v]||[]).forEach(k=>delete n[k]);budgetPlan=n;_bvEditAt=Date.now();persist();return true;}const wasV2=!!(budgetPlan&&budgetPlan.__v>=2);const sn=bvSince();budgetPlan=sn?{__since:sn,__v:BUD_PLAN_V}:{__v:BUD_PLAN_V};if(!wasV2)budgetDefault=BUD_TARGET_DEF;_bvEditAt=Date.now();persist();return true;}
   function bvBudget(g){const v=budgetPlan&&budgetPlan[g.id];return (typeof v==="number"&&v>=0)?v:g.def;}
   function bvGroupOf(sub){for(const g of BUD_GROUPS){if(g.subs&&g.subs.indexOf(sub)>=0)return g;}return BUD_GROUPS[BUD_GROUPS.length-1];}
@@ -3396,12 +3397,15 @@
     if(["1795023946120-fu91d"].includes(id)&&e.note==="Ombtello"){expenses[i]={...expenses[i],note:"Ombrello"};ch=true;}});return ch;}
   function fixMojibake(){let ch=false;const fx=o=>{["merchant","note"].forEach(k=>{if(o&&typeof o[k]==="string"){const v=fixTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true;}}});};
     expenses.forEach(e=>{fx(e);if(e&&e.loc&&typeof e.loc.label==="string"){const v=fixTxt(e.loc.label);if(v!==e.loc.label){e.loc={...e.loc,label:v};ch=true;}}});recurrences.forEach(fx);return ch;}
+  // v235: Dropbox costa 120 € l'anno, non 125 (conferma di Danilo 27/12/2026). Una volta sola, solo se l'importo è ancora 125.
+  function recMigrateDropbox(){let ch=false;
+    recurrences.forEach(r=>{if(r.active&&r.type!=="in"&&r.sub==="dropbox"&&!r.p120&&Math.abs((+r.amount||0)-125)<0.005){r.amount=120;r.p120=1;ch=true;}});return ch;}
   function recMigrateMoto(){let ch=false;
     recurrences.forEach(r=>{if(r.active&&r.type!=="in"&&r.sub==="assic_moto"&&!r.next2028&&String(r.startDate)<"2028-03-31"){
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateGas())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateGas())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
