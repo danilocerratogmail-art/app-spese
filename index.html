@@ -3400,10 +3400,11 @@
   // v236: acqua Gaia regolare (decisione di Danilo 28/12/2026): bolletta trimestrale stimata € 120, prima il 25/03/2027 (v237) (quella di gennaio € 115 pagata subito a mano)
   function recMigrateAcqua(){
     // v237: Danilo paga appena arriva la bolletta → 25 mar, giu, set, dic (non le scadenze Gaia)
-    let ch=false;recurrences.forEach(r=>{if(r.id==="r-gaia-acqua"&&r.startDate==="2027-04-25"&&!r.generatedUntil){r.startDate="2027-03-25";ch=true;}});
+    let ch=false;recurrences.forEach(r=>{if(r.id==="r-gaia-acqua"&&r.startDate==="2027-04-25"&&!r.generatedUntil){r.startDate="2027-03-25";ch=true;}
+      if(r.id==="r-gaia-acqua"&&!r.decDay){r.decDay=28;ch=true;}});/*v238: a dicembre il 28, non a Natale*/
     if(todayStr()>="2027-03-25")return ch;
     if(recurrences.some(r=>r.id==="r-gaia-acqua"||(r.sub==="acqua"&&r.active)))return ch;
-    recurrences.push({id:"r-gaia-acqua",amount:120,sub:"acqua",type:"out",freq:"quarterly",startDate:"2027-03-25",note:"Bolletta acqua (trimestrale, stima)",merchant:"Gaia",active:true,generatedUntil:null});
+    recurrences.push({id:"r-gaia-acqua",amount:120,sub:"acqua",type:"out",freq:"quarterly",startDate:"2027-03-25",decDay:28,note:"Bolletta acqua (trimestrale, stima)",merchant:"Gaia",active:true,generatedUntil:null});
     return true;
   }
   // v235: Dropbox costa 120 € l'anno, non 125 (conferma di Danilo 27/12/2026). Una volta sola, solo se l'importo è ancora 125.
