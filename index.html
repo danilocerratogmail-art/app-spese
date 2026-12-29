@@ -2352,12 +2352,12 @@
       recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{
         if(!o.rev&&o.date>a.date&&o.date<=t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){bal+=(o.type==="in"?o.amount:-o.amount);}
       });});}
-    giroDates(a.date,t).forEach(()=>{bal-=GIRO_REV.amount;});
+    giroDates(a.date,t).forEach(()=>{bal-=giroCfg().amount;});
     return Math.round(bal*100)/100;
   }
   // ===== STORICO GIACENZA (foto a fine periodo: ogni 22, prima del nuovo stipendio) =====
   // ricostruisce il saldo a fine giornata di una data passata partendo dalla giacenza di oggi e togliendo i movimenti successivi
-  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date||isRev(e))return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});bal+=giroDates(dstr,t).length*GIRO_REV.amount;return Math.round(bal*100)/100;}
+  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date||isRev(e))return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});bal+=giroDates(dstr,t).length*giroCfg().amount;return Math.round(bal*100)/100;}
   // (v151) una foto per ogni fine periodo già chiuso, dalla prima spesa in poi (le foto passate si congelano).
   // Migrazione una tantum: le vecchie foto del 23 (inizio periodo, dopo lo stipendio) vengono tolte e rifatte al 22.
   function dEnsureGiacHistory(){
@@ -2446,7 +2446,7 @@
           if(o.date<=lim&&o.type!=="in")ricList.push({date:o.date,label:labelOf(o),amount:o.amount});
         }
       });});}
-    giroDates(t,ymd(new Date(start.getTime()+401*86400000))).forEach(ds=>{evRic[ds]=(evRic[ds]||0)-GIRO_REV.amount;if(ds<=lim)ricList.push({date:ds,label:"Bonifico a Revolut",amount:GIRO_REV.amount});});
+    giroDates(t,ymd(new Date(start.getTime()+401*86400000))).forEach(ds=>{evRic[ds]=(evRic[ds]||0)-giroCfg().amount;if(ds<=lim)ricList.push({date:ds,label:"Bonifico a Revolut",amount:giroCfg().amount});});
     expenses.forEach(e=>{if(e.date>t&&!isRev(e)){evReg[e.date]=(evReg[e.date]||0)+(isIn(e)?e.amount:-e.amount);if(e.date<=lim&&!isIn(e))regList.push({date:e.date,label:(e.esercente||(ALL_CATS[e.sub]||{}).label||e.note||"spesa"),amount:e.amount});}});
     const evAt=ds=>(evRic[ds]||0)+(evReg[ds]||0);
     const d6=new Date(start);d6.setMonth(d6.getMonth()+6);const d12=new Date(start);d12.setMonth(d12.getMonth()+12);
@@ -3040,7 +3040,7 @@
     for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
       recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(!o.rev&&o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))ev[o.date]=(ev[o.date]||0)+(o.type==="in"?o.amount:-o.amount);});});}
     expenses.forEach(e=>{if(e.date>t&&!isRev(e))ev[e.date]=(ev[e.date]||0)+(isIn(e)?e.amount:-e.amount);});
-    giroDates(t,ymd(new Date(start.getFullYear(),start.getMonth()+16,28))).forEach(ds=>{ev[ds]=(ev[ds]||0)-GIRO_REV.amount;});
+    giroDates(t,ymd(new Date(start.getFullYear(),start.getMonth()+16,28))).forEach(ds=>{ev[ds]=(ev[ds]||0)-giroCfg().amount;});
     const cur=currentCycle();let d=new Date(cycleBoundsYM(cur.y,cur.m).start);d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
     const out=[];for(let i=0;i<n;i++){const target=ymd(d);let b=gt;Object.keys(ev).forEach(ds=>{if(ds>t&&ds<=target)b+=ev[ds];});out.push({d:target,v:Math.round(b*100)/100,proj:true});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}
     return out;
@@ -3477,18 +3477,20 @@
     return recEff(r,occ);
   }
   // (v241) conto di pagamento: Ing Direct (predefinito) o Revolut. Le spese pagate da Revolut contano nel budget come sempre,
-  // ma non abbassano la Giacenza Ing Direct. Il bonifico mensile Ing → Revolut (GIRO_REV) abbassa solo la giacenza: non è una spesa.
-  const GIRO_REV={amount:1140,day:25,from:"2027-01-25"};
+  // ma non abbassano la Giacenza Ing Direct. Il bonifico mensile Ing → Revolut (giroCfg()) abbassa solo la giacenza: non è una spesa.
+  // (v244) importo e giorno modificabili dall'app: budgetPlan.__giro (viaggia col piano, anche verso lo script Google)
+  const GIRO_DEF={amount:1140,day:25,from:"2027-01-25"};
+  function giroCfg(){const g=budgetPlan&&budgetPlan.__giro;if(g&&typeof g.amount==="number"&&g.amount>=0)return {amount:g.amount,day:Math.min(28,Math.max(1,+g.day||25)),from:g.from||GIRO_DEF.from};return GIRO_DEF;}
   function recRev(r,ds){return !!r&&r.conto==="rev"&&(!r.contoDal||ds>=r.contoDal);}
   function isRev(e){return !!e&&e.conto==="rev";}
-  function giroDates(fromExcl,toIncl){const out=[];if(!GIRO_REV||!toIncl)return out;let d=parseYMD(GIRO_REV.from),g=0;while(g<600){const ds=ymd(d);if(ds>toIncl)break;if(!fromExcl||ds>fromExcl)out.push(ds);g++;d=new Date(d.getFullYear(),d.getMonth()+1,GIRO_REV.day);}return out;}
+  function giroDates(fromExcl,toIncl){const out=[],G=giroCfg();if(!G||!G.amount||!toIncl)return out;const f0=parseYMD(G.from);let d=new Date(f0.getFullYear(),f0.getMonth(),G.day),g=0;if(d<f0)d=new Date(f0.getFullYear(),f0.getMonth()+1,G.day);while(g<600){const ds=ymd(d);if(ds>toIncl)break;if(!fromExcl||ds>fromExcl)out.push(ds);g++;d=new Date(d.getFullYear(),d.getMonth()+1,G.day);}return out;}
   // (v242) Revolut: saldo da impostare a mano (revAnchor {date, amount, ts}) che poi si aggiorna da solo con il bonifico del 25 e le voci pagate da Revolut
   function revLabel(sub,note){return ((SUBS.find(x=>x.key===sub)||{}).label)||note||sub||"spesa";}
   function revEvents(fromExcl,toIncl){const ev=[];if(!toIncl)return ev;const s=parseYMD(fromExcl),e=parseYMD(toIncl),base=new Date(s.getFullYear(),s.getMonth()-1,1),n=(e.getFullYear()-s.getFullYear())*12+e.getMonth()-s.getMonth()+2;
     for(let k=0;k<=n;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
-      recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.rev&&o.date>fromExcl&&o.date<=toIncl&&!expenses.some(x=>x.recurrenceId===r.id&&x.date===o.date))ev.push({d:o.date,n:revLabel(r.sub,r.note),a:-o.amount,k:"ric"});});});}
+      recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.rev&&o.date>fromExcl&&o.date<=toIncl&&!expenses.some(x=>x.recurrenceId===r.id&&x.date===o.date))ev.push({d:o.date,n:revLabel(r.sub,r.note),a:-o.amount,k:"ric",f:r.freq});});});}
     expenses.forEach(x=>{if(isRev(x)&&x.date>fromExcl&&x.date<=toIncl)ev.push({d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:isIn(x)?x.amount:-x.amount,k:"reg"});});
-    giroDates(fromExcl,toIncl).forEach(d=>ev.push({d,n:"Bonifico da Ing Direct",a:GIRO_REV.amount,k:"giro"}));
+    giroDates(fromExcl,toIncl).forEach(d=>ev.push({d,n:"Bonifico da Ing Direct",a:giroCfg().amount,k:"giro"}));
     return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(b.a-a.a));}
   // copia in giacHistory.rev: lo script Google dei widget legge giacHistory, così il saldo Revolut arriva anche lì senza ricopiare lo script
   function revAnc(){if(revAnchor&&typeof revAnchor.amount==="number")return revAnchor;const h=giacHistory&&giacHistory.rev;return (h&&typeof h.amount==="number"&&h.date)?h:null;}
@@ -3499,9 +3501,10 @@
     const h=new Date(parseYMD(t));h.setFullYear(h.getFullYear()+1);const H=ymd(h),ev=revEvents(t,H),r2=v=>Math.round(v*100)/100;
     let bal=g||0,fine=bal,min=null,ends=[],nx=null;let nextEnd=e0;
     ev.forEach(x=>{while(x.d>nextEnd&&ends.length<12){ends.push({d:nextEnd,v:r2(bal)});const nd=parseYMD(nextEnd);nextEnd=ymd(new Date(nd.getFullYear(),nd.getMonth()+1,cycleStart-1));}
-      bal+=x.a;if(x.d<=e0)fine=bal;if(min===null||bal<min.v)min={d:x.d,v:r2(bal)};if(!nx&&x.d>e0&&x.a<=-200)nx={d:x.d,n:x.n,a:r2(-x.a)};});
+      bal+=x.a;if(x.d<=e0)fine=bal;if(min===null||bal<min.v)min={d:x.d,v:r2(bal)};if(!nx&&x.d>e0&&x.a<=-200&&x.f!=="monthly")nx={d:x.d,n:x.n,a:r2(-x.a)};});
     while(ends.length<12&&nextEnd<=H){ends.push({d:nextEnd,v:r2(bal)});const nd=parseYMD(nextEnd);nextEnd=ymd(new Date(nd.getFullYear(),nd.getMonth()+1,cycleStart-1));}
-    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:GIRO_REV};}catch(e){return null;}}
+    let sb=g||0;const serie=[{d:t,v:r2(sb)}];ev.forEach(x=>{sb+=x.a;serie.push({d:x.d,v:r2(sb)});});
+    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
   // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
   const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
     affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};
@@ -3789,7 +3792,7 @@
     el.className="bud-hint "+(g.acc?"":(newT>B?"over":(newT>B*.8?"":"ok")));el.innerHTML=t;}catch(e){el.classList.add("hidden");}}
   // v143: riepilogo minimo per il widget dell'iPhone (solo cifre: nessun movimento, nome o saldo)
   let _wgT=null;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:GIRO_REV.amount}:null};}catch(e){return null;}})()};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null};}catch(e){return null;}})()};}
   // (v210) dati della schermata di apertura per il widget «Apertura»: stipendio, spese del periodo (registrate + in arrivo), ricorrenti del periodo
   // (v228) Indice di gestione 0–100 (proposta approvata da Danilo il 24/12): riferimento € 1.750 a periodo
   // 1 proiezione a fine periodo (40) · 2 avanzo del periodo (30) · 3 tendenza 90 giorni (20) · 4 costanza ultimi 6 periodi (10)
@@ -3830,7 +3833,7 @@
   function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0,spesa=0;const items=[];
     const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
     for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type!=="in")spesa+=o.amount;if(o.rev)return;if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
-    giroDates(t,e0).forEach(ds=>{out+=GIRO_REV.amount;items.push({d:ds,n:"Bonifico a Revolut",a:GIRO_REV.amount});});
+    giroDates(t,e0).forEach(ds=>{out+=giroCfg().amount;items.push({d:ds,n:"Bonifico a Revolut",a:giroCfg().amount});});
     expenses.forEach(e=>{if(e.date>t&&e.date<=e0){if(!isIn(e))spesa+=e.amount;if(isRev(e))return;if(isIn(e))inc+=e.amount;else{out+=e.amount;items.push({d:e.date,n:e.merchant||((SUBS.find(x=>x.key===e.sub)||{}).label)||e.sub,a:Math.round(e.amount*100)/100});}}});
     items.sort((x,y)=>x.d<y.d?-1:1);
     const foto=Object.keys(giacHistory||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<t).sort().slice(-5).map(k=>({d:k,v:Math.round(giacHistory[k])}));
@@ -5768,16 +5771,17 @@
     // v128: nuova grafica di Cruscotto e Budget (nuovo.html in un riquadro)
     function nxOpen(tab){try{bvFlush();}catch(e){}try{bvMigrate();}catch(e){}if(!bvSince()){budgetPlan=Object.assign({},budgetPlan,{__since:todayStr()});bvSave();}
       const d=$("nx"),f=$("nxF");try{d.classList.toggle("sera",localStorage.getItem("nx-theme")==="sera");}catch(e){}
-      f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
+      f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"||tab==="rx"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
     function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {idx:(()=>{try{return indexPayload()}catch(e){return null}})(),MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
         ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0,isRev(e)?1:0]),
-        rev:revPayload(),rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0,r.conto==="rev"?(r.contoDal||"2000-01-01"):""]),giro:GIRO_REV,
+        rev:revPayload(),rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0,r.conto==="rev"?(r.contoDal||"2000-01-01"):""]),giro:giroCfg(),
         giacHist:Object.assign({},giacHistory||{}),giac:(g!=null?g:0),today:todayStr(),cycleStart:cycleStart,income:((sim&&sim.incM)||1750)-t13InInc(),t13:t13Monthly(),stip:(()=>{try{return dNextStipendioDate(todayStr());}catch(e){return null;}})(),
         target:(()=>{const c=currentCycle();return budgetFor(c.y,c.m)||1750;})(),budgetPlan:Object.assign({},budgetPlan||{}),since:bvSince()};};
     window.__nxSetPlan=function(id,v){budgetPlan=Object.assign({},budgetPlan,{[id]:Math.max(0,Math.round(v*100)/100)});_bvEditAt=Date.now();bvSave();};
-    window.__nxResetPlan=function(){const sn=bvSince();budgetPlan=sn?{__since:sn,__v:BUD_PLAN_V}:{__v:BUD_PLAN_V};_bvEditAt=Date.now();persist();};
+    window.__nxSetGiro=function(a,day){budgetPlan=Object.assign({},budgetPlan,{__giro:{amount:Math.max(0,Math.round(a*100)/100),day:Math.min(28,Math.max(1,Math.round(day)||25)),from:giroCfg().from}});_bvEditAt=Date.now();persist();return {rev:revPayload(),giro:giroCfg()};};
+    window.__nxResetPlan=function(){const sn=bvSince(),gr=budgetPlan&&budgetPlan.__giro;budgetPlan=sn?{__since:sn,__v:BUD_PLAN_V}:{__v:BUD_PLAN_V};if(gr)budgetPlan.__giro=gr;_bvEditAt=Date.now();persist();};
     window.__nxSetSince=function(v){budgetPlan=Object.assign({},budgetPlan,{__since:v});_bvEditAt=Date.now();bvSave();};
     window.__nxSetTarget=function(v){v=Math.round(v*100)/100;if(!(v>0))return;budgetDefault=v;{const c=currentCycle();delete budgetOverrides[monthKey(c.y,c.m)];}_bvEditAt=Date.now();persist();};
     window.__nxSetGiac=function(v){dSetGiacAnchor(v);};

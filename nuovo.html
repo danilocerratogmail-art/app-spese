@@ -108,6 +108,17 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .ctb .vv{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
 .ctb .vv span{font-size:12px;font-weight:700;background:var(--card);border-radius:7px;padding:3px 7px}
 @media(max-width:700px){.ctb{grid-template-columns:1fr}}
+.rxm{border-top:1px solid var(--line);padding:12px 0}
+.rxm h3{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:800;text-transform:capitalize}
+.rxm h3 small{font-weight:700;font-size:12.5px;color:var(--mute);text-transform:none}
+.rxm ul{list-style:none;margin-top:6px}.rxm li{display:grid;grid-template-columns:58px 1fr auto;gap:10px;font-size:14px;padding:3px 0}
+.rxm li .d{color:var(--mute);font-weight:700}.rxm li .v{font-weight:800}.rxm li.in .v,.rxm li.in .t{color:#5B3FD6}
+.rxm li.big .t{font-weight:800}
+.rxgi .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.rxgi label{font-size:13px;font-weight:700;color:var(--ink2)}
+.rxgi input{width:110px;font:inherit;font-size:20px;font-weight:800;padding:8px 10px;border:2px solid #5B3FD6;border-radius:10px;background:var(--card);color:var(--ink)}
+.rxgi input.d{width:70px}
+.rxgi .k2{font-size:13.5px;color:var(--ink2);line-height:1.55;margin-top:12px}
 /* ---------- barra periodo ---------- */
 .pb{margin-top:46px}
 .pb .tr{position:relative;height:30px;border-radius:10px;background:var(--soft2)}
@@ -427,13 +438,13 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <div class="top">
   <div class="in">
     <div class="brand">Spese<b>.</b></div>
-    <div class="tabs"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button></div>
+    <div class="tabs"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button><button data-go="rx">💳 Revolut dynamics</button></div>
     <div class="cd" id="cd"></div>
     <button class="ib" id="theme" title="Giorno / sera" aria-label="Cambia tema">🌙</button><button class="ib" id="nxClose" title="Chiudi" aria-label="Chiudi">✕</button>
   </div>
   <nav class="jump" id="jump"></nav>
 </div>
-<div class="bottom"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Scopri</button></div>
+<div class="bottom"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Scopri</button><button data-go="rx">💳 Revolut</button></div>
 
 <div class="wrap">
 <!-- ===================================== CRUSCOTTO ===================================== -->
@@ -455,23 +466,6 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div>
         <div class="hk" id="railK">Da qui a fine periodo</div>
         <ul class="rail" id="rail"></ul>
-      </div>
-    </section>
-
-    <section class="card hero rvh c12 sec rv" id="s-revolut" data-name="Revolut">
-      <div>
-        <div class="hk">💳 Su Revolut oggi <button class="btn" id="rEditB">Modifica</button></div>
-        <div class="hv n" id="rVal"></div>
-        <div class="hedit" id="rEdit"><input id="rIn" inputmode="decimal"><button class="btn pr" id="rSave">Salva</button><button class="btn" id="rCancel">Annulla</button></div>
-        <div class="hnote" id="rNote"></div>
-      </div>
-      <div>
-        <div class="hk">A fine periodo avrai su Revolut</div>
-        <div id="rAv" class="avb"></div>
-      </div>
-      <div>
-        <div class="hk" id="rRailK">Pagamenti Revolut nel periodo</div>
-        <ul class="rail" id="rRail"></ul>
       </div>
     </section>
 
@@ -535,7 +529,6 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <main class="view" id="bu">
   <div class="gauge card" id="gaB"></div>
   <div class="free card" id="frB"></div>
-  <div class="card" id="ctB" style="margin-top:18px"></div>
   <div class="lead"><div><div class="k" id="buK"></div><h1 id="buH"></h1></div></div>
   <div class="sum"><div class="card">
     <div class="sumr"><span class="k">Somma delle voci</span><b class="tv n" id="sV"></b><span class="dl" id="sD"></span><span class="st" id="sS"></span><span class="tgt">Obiettivo <button data-tg="-50" aria-label="meno 50">−</button><label>€<input id="tgIn" inputmode="decimal" aria-label="obiettivo del mese"></label><button data-tg="50" aria-label="più 50">+</button></span></div>
@@ -630,6 +623,42 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     </section>
   </div>
 </main>
+<!-- ===================================== REVOLUT DYNAMICS (v244) ===================================== -->
+<main class="view" id="rx">
+  <div class="lead"><div><div class="k">Revolut dynamics</div><h1>Il conto delle spese fisse <em>e delle scadenze</em></h1><p id="rxIntro">Revolut riceve il bonifico da Ing Direct e paga affitto, luce, abbonamenti, garage, bollette, bolli e assicurazioni. Qui vedi quanto c'è, cosa esce e quando.</p></div></div>
+  <div class="grid">
+    <section class="card hero rvh c12 sec rv" id="s-revolut" data-name="Saldo">
+      <div>
+        <div class="hk">💳 Su Revolut oggi <button class="btn" id="rEditB">Modifica</button></div>
+        <div class="hv n" id="rVal"></div>
+        <div class="hedit" id="rEdit"><input id="rIn" inputmode="decimal"><button class="btn pr" id="rSave">Salva</button><button class="btn" id="rCancel">Annulla</button></div>
+        <div class="hnote" id="rNote"></div>
+      </div>
+      <div>
+        <div class="hk">A fine periodo avrai su Revolut</div>
+        <div id="rAv" class="avb"></div>
+      </div>
+      <div>
+        <div class="hk" id="rRailK">Pagamenti Revolut nel periodo</div>
+        <ul class="rail" id="rRail"></ul>
+      </div>
+    </section>
+
+    <section class="card c7 sec rv" id="s-rxchart" data-name="Saldo 12 mesi">
+      <h2>Saldo Revolut nei prossimi 12 mesi</h2><div class="sub" id="rxChS"></div>
+      <div id="rxCh" style="margin-top:12px"></div>
+    </section>
+    <section class="card c5 sec rv" id="s-rxgiro" data-name="Bonifico">
+      <h2>Bonifico da Ing Direct</h2><div class="sub" id="rxGiS"></div>
+      <div id="rxGi" style="margin-top:14px"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-rxcal" data-name="Scadenze">
+      <h2>Calendario delle uscite</h2><div class="sub">Mese per mese, i prossimi 12 mesi: cosa paga Revolut e cosa arriva da Ing Direct.</div>
+      <div id="rxCal" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-rxconti" data-name="Da quale conto"><div id="ctB"></div></section>
+  </div>
+</main>
 <p class="foot">a cura del prof. Danilo Cerrato — Laboratorio Odontotecnico</p>
 </div>
 
@@ -647,6 +676,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const TODAY=D.today,CS=D.cycleStart||23,INCOME=D.income||1750,TARGET0=D.target||1750;
 let TARGET=TARGET0;
 const MM=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
+const MLONG=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const MML=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 const pd=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c)};
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -991,7 +1021,7 @@ function drawFree(){const inc=(D.income||1750),t13=(typeof D.t13==="number"?D.t1
   $("#frB").innerHTML='<div><div class="k">Puoi spendere al mese</div><div class="big g n">'+E(can)+'</div><p>Stipendio <b>'+E(inc)+'</b> + tredicesima <b>'+E(t13)+'</b> − spese fisse <b>'+E(fx)+'</b> − accantonamenti <b>'+E(ac)+'</b>.'+(vb>0?(gap>.5?' Alle voci libere hai dato <b>'+E(vb)+'</b>: <b>'+E(gap)+'</b> restano da parte.':gap<-.5?' Le voci libere chiedono <b>'+E(vb)+'</b>, <b>'+E(-gap)+'</b> più di quanto puoi.':''):'')+'</p></div>'+
    '<div class="'+(over?'ovr':'okc')+'"><div class="k">Stai spendendo · '+fd(CB.s)+' – '+fd(CB.last)+'</div><div class="big n '+(over?"r":"g")+'">'+E(sp)+'</div><p>Voci libere: speso più ricorrenti in arrivo.</p><span class="pill" style="background:var(--'+(over?"badS":"okS")+');color:var(--'+(over?"bad":"ok")+')">'+(over?E(-d)+' oltre'+(lim>0?' · '+Math.round(sp/lim*100)+'% del budget delle voci libere':''):'ti restano '+E(d)+' su '+E(lim))+'</span><button class="frbtn" data-tog="fr">'+(OPEN.fr?'Nascondi il dettaglio ▴':'Vedi voce per voce ▾')+'</button></div>'+
    (OPEN.fr?'<div class="fb frd">'+BG.filter(g=>!g.fixed&&!g.acc).sort((a,c)=>(S[c.id].spent+S[c.id].up)-(S[a.id].spent+S[a.id].up)).map(g=>vline(g,"fr:"+g.id)).join("")+'</div>':'')+'<div class="fb"><div class="fbar"><i style="width:'+(pc/1.6*100)+'%;background:var(--'+(over?"bad":"ok")+')"></i><b style="position:absolute;left:'+(100/1.6)+'%;top:0;bottom:0;width:3px;background:var(--ink)"></b></div><div class="fl" style="position:relative;height:18px"><span>€ 0</span><span style="position:absolute;left:'+(100/1.6)+'%;transform:translateX(-50%)">budget '+E(lim)+'</span></div></div>'}
-function renderBudget(prev,anim){calcB();try{drawGauge()}catch(e){console.error(e)}drawFree();try{drawConti()}catch(e){console.error(e)}drawSum(prev);drawBHero(anim);drawAlerts();drawVoci();drawMosaic();drawSave();drawFixed();drawAcc()}
+function renderBudget(prev,anim){calcB();try{drawGauge()}catch(e){console.error(e)}drawFree();drawSum(prev);drawBHero(anim);drawAlerts();drawVoci();drawMosaic();drawSave();drawFixed();drawAcc()}
 function setTarget(v){v=Math.round(v);if(!(v>0))return;const prev=TARGET;TARGET=v;try{P.__nxSetTarget(v)}catch(e){}renderBudget(planSum());try{drawLead();drawPeriod();drawSave()}catch(e){}toast("Obiettivo: "+E(v)+" al mese")}
 $$("[data-tg]").forEach(b=>b.onclick=()=>{const d=+b.dataset.tg;setTarget(d>0?Math.floor(TARGET/50)*50+50:Math.max(50,Math.ceil(TARGET/50)*50-50))});
 $("#tgIn").onfocus=e=>e.target.select();$("#tgIn").onkeydown=e=>{if(e.key==="Enter")e.target.blur()};$("#tgIn").onchange=e=>{const v=parseFloat(e.target.value.replace(/\./g,"").replace(",","."));if(v>0)setTarget(v);else e.target.value=TARGET};
@@ -1032,6 +1062,31 @@ function drawConti(){const el=$("#ctB");if(!el)return;const G=D.giro||null;let r
   el.innerHTML='<h2>Da quale conto</h2><div class="sub">Le voci del budget divise fra Ing Direct e Revolut, in base a chi le paga (ricorrenti). Le voci libere escono da Ing Direct.</div><div class="ctb" style="margin-top:14px">'+
    '<div><div class="k">🏦 Ing Direct</div><div class="big n">'+E(ig)+'</div><p>Stipendio '+E(inc)+(gi?' − bonifico a Revolut '+E(gi):'')+' = <b>'+E(ingDisp)+'</b> a disposizione. '+(mI>=0?'Restano <b style="color:var(--ok)">'+E(mI)+'</b>.':'Mancano <b style="color:var(--bad)">'+E(-mI)+'</b>.')+'</p><div class="vv">'+IG.sort((a,c)=>B(c)-B(a)).map(chip).join("")+'</div></div>'+
    '<div><div class="k">💳 Revolut</div><div class="big n" style="color:#5B3FD6">'+E(rv)+'</div><p>'+(gi?'Bonifico del '+G.day+': <b>'+E(gi)+'</b>. '+(mR>=0?'Avanzano <b style="color:var(--ok)">'+E(mR)+'</b> al mese.':'Il piano chiede <b style="color:var(--bad)">'+E(-mR)+'</b> in più del bonifico.'):'Nessun bonifico impostato.')+'</p><div class="vv">'+RV.sort((a,c)=>B(c)-B(a)).map(chip).join("")+'</div></div></div>'}
+/* ================= v244 REVOLUT DYNAMICS ================= */
+function drawRx(anim){try{drawRev(anim)}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxCal()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
+function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
+  const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
+  const lo=Math.min(0,...S.map(p=>p.v)),hi=Math.max(...S.map(p=>p.v),100),X=d=>pl+(pd(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo||1)*(H-pt-pb);
+  let path="";S.forEach((p,i)=>{const x=X(p.d).toFixed(1);if(!i)path+="M"+x+","+Y(p.v).toFixed(1);else path+="H"+x+"V"+Y(p.v).toFixed(1)});
+  const area=path+"V"+Y(lo).toFixed(1)+"H"+X(S[0].d).toFixed(1)+"Z";
+  const ticks=[];for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;ticks.push('<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="'+(pl-8)+'" y="'+(Y(v)+4)+'" text-anchor="end" font-size="11" fill="var(--mute)">'+E(Math.round(v))+'</text>')}
+  const months=[];const m0=pd(S[0].d);for(let k=1;k<=12;k++){const d=new Date(m0.getFullYear(),m0.getMonth()+k,1);if(d.getTime()>t1)break;const x=X(ymd(d));months.push('<text x="'+x+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="var(--mute)">'+MM[d.getMonth()]+'</text>')}
+  const mn=REV.min,big=S.filter((p,i)=>i&&S[i-1].v-p.v>=200);
+  el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;overflow:visible">'+ticks.join("")+(lo<0?'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>':'')+
+    '<path d="'+area+'" fill="#5B3FD6" opacity=".10"/><path d="'+path+'" fill="none" stroke="#5B3FD6" stroke-width="2.5" stroke-linejoin="round"/>'+months.join("")+
+    (mn?'<circle cx="'+X(mn.d)+'" cy="'+Y(mn.v)+'" r="5" fill="'+(mn.v<0?css("--bad"):"#5B3FD6")+'"/><text x="'+X(mn.d)+'" y="'+(Y(mn.v)+18)+'" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">min '+E(Math.round(mn.v))+'</text>':'')+
+    '<circle cx="'+X(S[0].d)+'" cy="'+Y(S[0].v)+'" r="5" fill="var(--card)" stroke="#5B3FD6" stroke-width="2.5"/></svg>';
+  const last=S[S.length-1];$("#rxChS").innerHTML='Oggi '+E(REV.oggi)+', fra un anno circa <b>'+E(last.v)+'</b>. '+(mn?'Il punto più basso è <b style="color:'+(mn.v<0?css("--bad"):"inherit")+'">'+E(mn.v)+'</b> il '+fd(mn.d)+'.':'')+(big.length?' Le discese ripide sono le scadenze grandi.':'')}
+function drawRxCal(){const el=$("#rxCal");if(!REV||!REV.cal){el.innerHTML="";return}const G={};REV.cal.forEach(x=>{const k=x.d.slice(0,7);(G[k]=G[k]||[]).push(x)});
+  el.innerHTML=Object.keys(G).sort().map(k=>{const L=G[k],o=L.filter(x=>x.a<0).reduce((a,x)=>a-x.a,0),i=L.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),d=pd(k+"-01");
+    return '<div class="rxm"><h3><span>'+MLONG[d.getMonth()]+' '+d.getFullYear()+'</span><small>escono '+E(o)+(i?' · arrivano '+E(i):'')+'</small></h3><ul>'+L.map(x=>'<li class="'+(x.a>0?"in":"")+(x.a<=-100&&x.f!=="monthly"?" big":"")+'"><span class="d">'+fd(x.d)+'</span><span class="t">'+(x.k==="giro"?"🔄 ":"")+esc(x.n)+'</span><span class="v n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</span></li>').join("")+'</ul></div>'}).join("")||'<p class="sub">Nessuna uscita Revolut nei prossimi 12 mesi.</p>'}
+function drawRxGiro(){const G=D.giro||{amount:0,day:25},el=$("#rxGi");let rv=0;BG.forEach(g=>{if(contoG(g)==="rev")rv+=B(g)});const m=G.amount-rv;
+  $("#rxGiS").textContent="Bonifico ricorrente da Ing Direct verso Revolut"+(G.from?", il primo il "+fd(G.from):"")+".";
+  el.innerHTML='<div class="rxgi"><div class="row"><label>Importo<br><input id="gA" inputmode="decimal" value="'+String(G.amount).replace(".",",")+'"></label><label>Giorno del mese<br><input id="gD" class="d" inputmode="numeric" value="'+G.day+'"></label><button class="btn pr" id="gS" style="align-self:flex-end">Salva</button></div>'+
+    '<div class="k2">Il piano delle voci pagate da Revolut è <b>'+E(rv)+'</b> al mese. '+(m>=0?'Il bonifico lo copre e avanzano <b style="color:var(--ok)">'+E(m)+'</b>.':'Il bonifico è <b style="color:var(--bad)">'+E(-m)+'</b> sotto il piano.')+'</div>'+
+    '<div class="k2">Ricordati di cambiare l\'importo anche nel bonifico ricorrente su Ing Direct.</div></div>';
+  $("#gS").onclick=()=>{const a=parseFloat($("#gA").value.replace(/\./g,"").replace(",",".")),d=parseInt($("#gD").value,10);if(!isFinite(a)||!(d>=1&&d<=28)){toast("Importo o giorno non validi (giorno 1–28)");return}
+    try{P.__nxSetGiro(a,d)}catch(e){}toast("Bonifico salvato: "+E2(a)+" il "+d);setTimeout(()=>{location.hash="#rx";location.reload()},700)}}
 /* ================= GIACENZA: MODIFICA ================= */
 $("#gEditB").onclick=$("#gRe").onclick=e=>{e.preventDefault();$("#gEdit").classList.add("on");$("#gIn").value=String(Math.round(giac*100)/100).replace(".",",");$("#gIn").focus();$("#gIn").select()};
 $("#gCancel").onclick=()=>$("#gEdit").classList.remove("on");
@@ -1325,7 +1380,7 @@ $("#ddBilX").onclick=()=>{if(!ddBilL.length){toast("Nessun periodo da esportare"
 $("#ddReset").onclick=()=>{DDF={};ddAdd={};ddQt=[];ddQd=[];$("#ddQ").value="";renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
-function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else{drawHero(true)}reveal()}
+function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else if(v==="rx"){drawRx(true)}else{drawHero(true)}reveal()}
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 function buildJump(){const secs=$$("#"+VIEW+" .sec");$("#jump").innerHTML=secs.map(s=>'<a href="#'+s.id+'">'+s.dataset.name+'</a>').join("")}
 addEventListener("scroll",()=>{const secs=$$("#"+VIEW+" .sec");let cur=null;secs.forEach(s=>{if(s.getBoundingClientRect().top<200)cur=s.id});$$("#jump a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))},{passive:true});
@@ -1354,14 +1409,14 @@ function drawIndex(){const el=$("#ixB");if(!el)return;const X=D.idx;if(!X){el.in
    row("Costanza",X.p[3],10,X.ok+' degli ultimi '+X.np+' periodi chiusi entro '+E(X.ref)+(X.np?' (tra '+E(X.pmin)+' e '+E(X.pmax)+')':''))+
    '<p class="dhint" style="margin-top:12px;font-size:12.5px;color:var(--mute)">Fasce: 85–100 ottima · 70–84 buona · 55–69 attenzione · sotto 55 fuori controllo. Giorno '+X.g+' di '+X.N+' del periodo.</p>';
   el.querySelectorAll("[data-ixv]").forEach(b=>b.onclick=()=>{IXV=b.dataset.ixv;drawIndex()});}
-function redraw(){drawHero();try{drawRev()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
-calcAnom();cdChip();drawLead();drawHero(true);try{drawRev(true)}catch(e){console.error(e)}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();buildJump();reveal();
+function redraw(){drawHero();if(VIEW==="rx")try{drawRx()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
+calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();buildJump();reveal();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
 $("#theme").addEventListener("click",()=>{const t=document.body.classList.contains("sera")?"sera":"giorno";try{localStorage.setItem("nx-theme",t)}catch(e){}try{P.__nxTheme(t)}catch(e){}});
 $("#nxClose").onclick=()=>{try{P.__nxClose()}catch(e){}};
 document.addEventListener("click",e=>{const r=e.target.closest("[data-e]");if(r){try{P.__nxOpen(r.dataset.e)}catch(x){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mod").classList.contains("on")){try{P.__nxClose()}catch(x){}}},true);
-if(location.hash==="#bu"||location.hash==="#budget")go("bu");else if(location.hash==="#dd")go("dd");
+if(location.hash==="#bu"||location.hash==="#budget")go("bu");else if(location.hash==="#dd")go("dd");else if(location.hash==="#rx")go("rx");
 </script>
 </body>
 </html>
