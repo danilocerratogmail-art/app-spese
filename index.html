@@ -3490,8 +3490,8 @@
   function revLabel(sub,note){return ((SUBS.find(x=>x.key===sub)||{}).label)||note||sub||"spesa";}
   function revEvents(fromExcl,toIncl){const ev=[];if(!toIncl)return ev;const s=parseYMD(fromExcl),e=parseYMD(toIncl),base=new Date(s.getFullYear(),s.getMonth()-1,1),n=(e.getFullYear()-s.getFullYear())*12+e.getMonth()-s.getMonth()+2;
     for(let k=0;k<=n;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
-      recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.rev&&o.date>fromExcl&&o.date<=toIncl&&!expenses.some(x=>x.recurrenceId===r.id&&x.date===o.date))ev.push({d:o.date,n:revLabel(r.sub,r.note),a:-o.amount,k:"ric",f:r.freq});});});}
-    expenses.forEach(x=>{if(isRev(x)&&x.date>fromExcl&&x.date<=toIncl)ev.push({d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:isIn(x)?x.amount:-x.amount,k:"reg"});});
+      recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.rev&&o.date>fromExcl&&o.date<=toIncl&&!expenses.some(x=>x.recurrenceId===r.id&&x.date===o.date))ev.push({d:o.date,n:revLabel(r.sub,r.note),a:-o.amount,k:"ric",f:r.freq,s:r.sub});});});}
+    expenses.forEach(x=>{if(isRev(x)&&x.date>fromExcl&&x.date<=toIncl)ev.push({d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:isIn(x)?x.amount:-x.amount,k:"reg",s:x.sub});});
     giroDates(fromExcl,toIncl).forEach(d=>ev.push({d,n:"Bonifico da Ing Direct",a:giroCfg().amount,k:"giro"}));
     return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(b.a-a.a));}
   // copia in giacHistory.rev: lo script Google dei widget legge giacHistory, così il saldo Revolut arriva anche lì senza ricopiare lo script
@@ -3509,7 +3509,7 @@
     const foto=[];const an=revAnc();if(g!=null&&an){let d=new Date(parseYMD(an.date).getFullYear(),parseYMD(an.date).getMonth(),cycleStart-1);if(ymd(d)<an.date)d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
       while(ymd(d)<t){const ds=ymd(d);let v=g;expenses.forEach(x=>{if(isRev(x)&&x.date>ds&&x.date<=t)v-=isIn(x)?x.amount:-x.amount;});v-=giroDates(ds,t).length*giroCfg().amount;foto.push({d:ds,v:r2(v)});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}}
     let sb=g||0;const serie=[{d:t,v:r2(sb)}];ev.forEach(x=>{sb+=x.a;serie.push({d:x.d,v:r2(sb)});});
-    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,foto,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
+    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,foto,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||"",s:x.s||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
   // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
   const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
     affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};

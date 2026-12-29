@@ -119,6 +119,63 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .rxgi input{width:110px;font:inherit;font-size:20px;font-weight:800;padding:8px 10px;border:2px solid #5B3FD6;border-radius:10px;background:var(--card);color:var(--ink)}
 .rxgi input.d{width:70px}
 .rxgi .k2{font-size:13.5px;color:var(--ink2);line-height:1.55;margin-top:12px}
+/* ---------- v249 Revolut dynamics, nuova grafica ---------- */
+.rxh{border-radius:26px;padding:28px 30px 22px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#7A5CFF 0%,#4B2FD0 38%,#1E1550 100%);box-shadow:0 20px 50px -24px #3B22B8;position:relative;overflow:hidden}
+.rxh:after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,#ffffff2e,#ffffff00 70%);pointer-events:none}
+.rxh-top{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:end}
+.rxh-k{font-size:13px;font-weight:700;opacity:.85;letter-spacing:.01em}
+.rxh-v{font-size:clamp(46px,7vw,76px);font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:10px}
+.rxh-s{font-size:13.5px;opacity:.85;margin-top:10px;line-height:1.5}.rxh-s a{color:#fff;font-weight:700}
+.rxh-ed{display:none;gap:8px;margin-top:12px}.rxh-ed.on{display:flex}
+.rxh-ed input{font:inherit;font-size:20px;font-weight:800;width:150px;padding:8px 12px;border-radius:12px;border:0;background:#fff;color:#1E1550}
+.rxh-ed button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:0 16px;background:#C6FF4D;color:#1E1550;cursor:pointer}.rxh-ed button.g{background:#ffffff26;color:#fff}
+.rxh-kpi{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.rxk{background:#ffffff1a;border:1px solid #ffffff26;border-radius:16px;padding:12px 14px;backdrop-filter:blur(4px)}
+.rxk .l{font-size:11.5px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.04em}
+.rxk .v{font-size:24px;font-weight:800;margin-top:6px;letter-spacing:-.01em}
+.rxk .d{font-size:12px;opacity:.8;margin-top:3px}
+.rxk.lo .v{color:#FFB3A6}.rxk.ok .v{color:#C6FF4D}
+.rxh-strip{margin-top:22px;border-top:1px solid #ffffff26;padding-top:14px}
+.rxh-sk{font-size:11.5px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.04em}
+.rxh-chips{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:none}
+.rxc{flex:0 0 auto;background:#ffffff14;border-radius:14px;padding:9px 12px;min-width:104px}
+.rxc .dd{font-size:11.5px;opacity:.75;font-weight:700}.rxc .nn{font-size:13.5px;font-weight:700;margin-top:2px;white-space:nowrap}.rxc .aa{font-size:15px;font-weight:800;margin-top:2px}
+.rxc.in{background:#C6FF4D;color:#1E1550}.rxc.in .dd{opacity:.7}
+.rxbig{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
+.rxb{border-radius:16px;padding:14px 16px;background:var(--soft);border-left:5px solid var(--ok)}
+.rxb.no{border-left-color:var(--bad)}.rxb.tight{border-left-color:#D9A400}
+.rxb .dd{font-size:12px;font-weight:700;color:var(--mute)}.rxb .nn{font-size:15.5px;font-weight:800;margin-top:3px}
+.rxb .aa{font-size:22px;font-weight:800;margin-top:6px}.rxb .af{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.rxb .af b{color:var(--ok)}.rxb.no .af b{color:var(--bad)}.rxb.tight .af b{color:#9A7400}
+.rxm.cl ul{display:none}.rxm h3{cursor:pointer}.rxm h3 .chev{transition:transform .2s;display:inline-block;margin-left:6px}.rxm:not(.cl) h3 .chev{transform:rotate(180deg)}
+.rxbar{height:6px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden;display:flex}.rxbar i{display:block;height:100%}
+@media(max-width:800px){.rxbig{grid-template-columns:1fr 1fr;gap:8px}.rxb{padding:11px 12px;border-left-width:4px}.rxb .nn{font-size:14px}.rxb .aa{font-size:18px}.rxb .af{font-size:11.5px}.rxh{padding:22px 20px 18px}.rxh-top{grid-template-columns:1fr}.rxh-kpi{grid-template-columns:1fr 1fr 1fr;gap:8px}.rxk{padding:10px}.rxk .v{font-size:18px}}
+/* ---------- v249 agenda ---------- */
+.rxag-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.rxag-seg{display:flex;background:var(--soft);border-radius:12px;padding:3px}
+.rxag-seg button{font:inherit;font-size:13px;font-weight:800;border:0;background:none;color:var(--ink2);padding:7px 12px;border-radius:9px;cursor:pointer}
+.rxag-seg button.on{background:#1E1550;color:#fff}
+.agm{margin-top:20px}
+.agm-h{position:sticky;top:96px;z-index:2;display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,#1E1550,#4B2FD0);color:#fff}
+.agm-h b{font-family:'Fraunces',serif;font-size:19px;font-weight:700;text-transform:capitalize}
+.agm-h span{font-size:12.5px;font-weight:700;opacity:.9;text-align:right}
+.agl{list-style:none;position:relative;margin:6px 0 0;padding:0}
+.agl:before{content:"";position:absolute;left:66px;top:8px;bottom:8px;width:3px;border-radius:3px;background:linear-gradient(#7A5CFF,#4B2FD0)}
+.agr{display:grid;grid-template-columns:52px 30px 1fr auto;gap:0 12px;align-items:center;padding:9px 4px;border-radius:12px;position:relative}
+.agr+.agr{border-top:1px dashed var(--line)}
+.agr .dt{text-align:center;line-height:1}.agr .dt b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}.agr .dt small{font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase}
+.agr .nd{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:15px;background:var(--card);border:3px solid #6A50E0;z-index:1;justify-self:center}
+.agr .tx b{font-size:15px;font-weight:800;display:block}.agr .tx small{font-size:12px;color:var(--mute);font-weight:700}
+.agr .tg{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px;background:var(--soft);color:var(--ink2)}
+.agr .am{text-align:right}.agr .am b{font-size:17px;font-weight:800;display:block}
+.agr .am small{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+.agr .bal{height:5px;border-radius:3px;background:var(--line);margin-top:5px;width:120px;margin-left:auto;overflow:hidden}.agr .bal i{display:block;height:100%;border-radius:3px;background:#6A50E0}
+.agr.in{background:linear-gradient(90deg,#C6FF4D55,#C6FF4D00)}.agr.in .nd{background:#C6FF4D;border-color:#1E1550}.agr.in .am b{color:#3D7A00}
+.agr.big{background:linear-gradient(90deg,#FF6B5A22,#FF6B5A00)}.agr.big .nd{border-color:var(--bad);width:36px;height:36px;font-size:18px}.agr.big .tx b{font-size:16.5px}.agr.big .am b{color:var(--bad);font-size:20px}
+.agr.low .am small{color:#9A7400}.agr.low .bal i{background:#D9A400}.agr.neg .am small{color:var(--bad)}.agr.neg .bal i{background:var(--bad)}
+.agr.agnow .nd{border-color:#1E1550;background:#1E1550;color:#fff}
+.agmore{margin-top:14px;text-align:center}
+@media(max-width:700px){.agl:before{left:58px}.agr{grid-template-columns:44px 28px 1fr auto;gap:0 9px}.agr .dt b{font-size:19px}.agr .nd{width:26px;height:26px;font-size:13px}.agr .tx b{font-size:14px}.agr .am b{font-size:15px}.agr .bal{width:76px}.agm-h{top:110px}.agr.big .am b{font-size:17px}}
 /* ---------- barra periodo ---------- */
 .pb{margin-top:46px}
 .pb .tr{position:relative;height:30px;border-radius:10px;background:var(--soft2)}
@@ -627,36 +684,31 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 </main>
 <!-- ===================================== REVOLUT DYNAMICS (v244) ===================================== -->
 <main class="view" id="rx">
-  <div class="lead"><div><div class="k">Revolut dynamics</div><h1>Il conto delle spese fisse <em>e delle scadenze</em></h1><p id="rxIntro">Revolut riceve il bonifico da Ing Direct e paga affitto, luce, abbonamenti, garage, bollette, bolli e assicurazioni. Qui vedi quanto c'è, cosa esce e quando.</p></div></div>
   <div class="grid">
-    <section class="card hero rvh c12 sec rv" id="s-revolut" data-name="Saldo">
-      <div>
-        <div class="hk">💳 Su Revolut oggi <button class="btn" id="rEditB">Modifica</button></div>
-        <div class="hv n" id="rVal"></div>
-        <div class="hedit" id="rEdit"><input id="rIn" inputmode="decimal"><button class="btn pr" id="rSave">Salva</button><button class="btn" id="rCancel">Annulla</button></div>
-        <div class="hnote" id="rNote"></div>
+    <section class="rxh c12 sec rv" id="s-rxhero" data-name="Saldo">
+      <div class="rxh-top">
+        <div>
+          <div class="rxh-k">💳 Revolut · conto delle spese fisse e delle scadenze</div>
+          <div class="rxh-v n" id="rxV">—</div>
+          <div class="rxh-s" id="rxVs"></div>
+          <div class="rxh-ed" id="rxEd"><input id="rxIn" inputmode="decimal" placeholder="Saldo di oggi"><button id="rxSave">Salva</button><button id="rxCanc" class="g">Annulla</button></div>
+        </div>
+        <div class="rxh-kpi" id="rxKpi"></div>
       </div>
-      <div>
-        <div class="hk">A fine periodo avrai su Revolut</div>
-        <div id="rAv" class="avb"></div>
-      </div>
-      <div>
-        <div class="hk" id="rRailK">Pagamenti Revolut nel periodo</div>
-        <ul class="rail" id="rRail"></ul>
-      </div>
+      <div class="rxh-strip"><div class="rxh-sk">Prossimi movimenti</div><div class="rxh-chips" id="rxChips"></div></div>
     </section>
-
-    <section class="card c7 sec rv" id="s-rxchart" data-name="Saldo 12 mesi">
+    <section class="card c12 sec rv rxag" id="s-rxag" data-name="Agenda">
+      <div class="rxag-h"><div><h2 id="rxAgT">Agenda Revolut</h2><div class="sub">Il futuro del conto giorno per giorno: ogni uscita, ogni bonifico e quanto resta dopo.</div></div>
+        <div class="rxag-seg" id="rxAgSeg"><button data-ag="90" class="on">90 giorni</button><button data-ag="365">12 mesi</button></div></div>
+      <div id="rxAg"></div>
+    </section>
+    <section class="card c7 sec rv" id="s-rxchart" data-name="Grafico">
       <h2>Saldo Revolut nei prossimi 12 mesi</h2><div class="sub" id="rxChS"></div>
       <div id="rxCh" style="margin-top:12px"></div>
     </section>
     <section class="card c5 sec rv" id="s-rxgiro" data-name="Bonifico">
       <h2>Bonifico da Ing Direct</h2><div class="sub" id="rxGiS"></div>
       <div id="rxGi" style="margin-top:14px"></div>
-    </section>
-    <section class="card c12 sec rv" id="s-rxcal" data-name="Scadenze">
-      <h2>Calendario delle uscite</h2><div class="sub">Mese per mese, i prossimi 12 mesi: cosa paga Revolut e cosa arriva da Ing Direct.</div>
-      <div id="rxCal" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:28px"></div>
     </section>
     <section class="card c12 sec rv" id="s-rxconti" data-name="Da quale conto"><div id="ctB"></div></section>
   </div>
@@ -1066,10 +1118,10 @@ function drawRev(anim){const el=$("#s-revolut");if(!el)return;if(!REV){el.style.
   $("#rRail").innerHTML=REV.voci.length?REV.voci.map(x=>'<li class="'+(x.a>0?"in":"")+'"><span class="d">'+fd(x.d)+'</span><span class="dot"></span><span class="t">'+(x.k==="giro"?"🔄 ":"")+esc(x.n)+'</span><span class="v '+(x.a<0?"m":"")+' n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</span></li>').join(""):'<li><span class="d"></span><span class="dot" style="border-color:var(--line)"></span><span class="t" style="color:var(--mute)">Nessun pagamento fino al '+fd(REV.data)+'</span><span></span></li>';
   $("#rRailK").textContent="Pagamenti Revolut fino al "+fd(REV.data);
   const re=$("#rRe");if(re)re.onclick=ev=>{ev.preventDefault();$("#rEditB").click()};}
-$("#rEditB").onclick=e=>{e.preventDefault();$("#rEdit").classList.add("on");$("#rIn").value=REV&&REV.oggi!=null?String(REV.oggi).replace(".",","):"";$("#rIn").focus();$("#rIn").select()};
-$("#rCancel").onclick=()=>$("#rEdit").classList.remove("on");
-$("#rSave").onclick=()=>{const v=parseFloat($("#rIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){try{const r=P.__nxSetRev(v);if(r)REV=r}catch(e){}$("#rEdit").classList.remove("on");drawRev(true);toast("Saldo Revolut salvato: "+E2(v))}};
-$("#rIn").onkeydown=e=>{if(e.key==="Enter")$("#rSave").click()};
+if($("#rEditB"))$("#rEditB").onclick=e=>{e.preventDefault();$("#rEdit").classList.add("on");$("#rIn").value=REV&&REV.oggi!=null?String(REV.oggi).replace(".",","):"";$("#rIn").focus();$("#rIn").select()};
+if($("#rEditB"))$("#rCancel").onclick=()=>$("#rEdit").classList.remove("on");
+if($("#rEditB"))$("#rSave").onclick=()=>{const v=parseFloat($("#rIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){try{const r=P.__nxSetRev(v);if(r)REV=r}catch(e){}$("#rEdit").classList.remove("on");drawRev(true);toast("Saldo Revolut salvato: "+E2(v))}};
+if($("#rEditB"))$("#rIn").onkeydown=e=>{if(e.key==="Enter")$("#rSave").click()};
 // v242: conto di ogni voce del budget (dalle sue ricorrenti); voci libere su Ing Direct
 function contoG(g){if(!g.fixed&&!g.acc)return "ing";let rv=0,ig=0;RC.forEach(r=>{if(!r.active||r.type==="in"||!g.subs.includes(r.sub))return;const m=r.amount/(STEP[r.freq]||1);if(r.revFrom)rv+=m;else ig+=m});return rv>ig?"rev":"ing"}
 function ctag(g){const c=contoG(g);return '<span class="ctg '+c+'">'+(c==="rev"?"💳 Revolut":"🏦 Ing")+'</span>'}
@@ -1081,7 +1133,35 @@ function drawConti(){const el=$("#ctB");if(!el)return;const G=D.giro||null;let r
    '<div><div class="k">🏦 Ing Direct</div><div class="big n">'+E(ig)+'</div><p>Stipendio '+E(inc)+(gi?' − bonifico a Revolut '+E(gi):'')+' = <b>'+E(ingDisp)+'</b> a disposizione. '+(mI>=0?'Restano <b style="color:var(--ok)">'+E(mI)+'</b>.':'Mancano <b style="color:var(--bad)">'+E(-mI)+'</b>.')+'</p><div class="vv">'+IG.sort((a,c)=>B(c)-B(a)).map(chip).join("")+'</div></div>'+
    '<div><div class="k">💳 Revolut</div><div class="big n" style="color:#5B3FD6">'+E(rv)+'</div><p>'+(gi?'Bonifico del '+G.day+': <b>'+E(gi)+'</b>. '+(mR>=0?'Avanzano <b style="color:var(--ok)">'+E(mR)+'</b> al mese.':'Il piano chiede <b style="color:var(--bad)">'+E(-mR)+'</b> in più del bonifico.'):'Nessun bonifico impostato.')+'</p><div class="vv">'+RV.sort((a,c)=>B(c)-B(a)).map(chip).join("")+'</div></div></div>'}
 /* ================= v244 REVOLUT DYNAMICS ================= */
-function drawRx(anim){try{drawRev(anim)}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxCal()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
+function drawRxHero(anim){if(!REV){$("#s-rxhero").style.display="none";return}const has=REV.oggi!=null,G=D.giro||{amount:0,day:25};
+  const v=$("#rxV");if(has){anim?countUp(v,REV.oggi):v.textContent=E(REV.oggi)}else v.textContent="—";
+  $("#rxVs").innerHTML=has?'su Revolut oggi · saldo impostato il '+fd(REV.dal)+', poi si aggiorna da solo. <a href="#" id="rxRe">Modifica</a>':'Scrivi quanto hai su Revolut oggi: poi l\'app lo aggiorna da sola con il bonifico e i pagamenti. <a href="#" id="rxRe">Imposta il saldo</a>';
+  const gi=(REV.cal||[]).find(x=>x.k==="giro"),dg=gi?Math.round((pd(gi.d)-pd(TODAY))/864e5):null,lo=REV.min;
+  $("#rxKpi").innerHTML='<div class="rxk '+(REV.fine<0?"lo":"")+'"><div class="l">Al '+fd(REV.data)+'</div><div class="v n">'+(has?E(REV.fine):"—")+'</div><div class="d">fine periodo</div></div>'+
+    '<div class="rxk ok"><div class="l">Prossimo bonifico</div><div class="v n">'+(gi?"+"+E(gi.a):"—")+'</div><div class="d">'+(gi?fd(gi.d)+(dg>0?' · tra '+dg+' gg':' · oggi'):'non impostato')+'</div></div>'+
+    '<div class="rxk '+(lo&&lo.v<0?"lo":"")+'"><div class="l">Punto più basso</div><div class="v n">'+(has&&lo?E(lo.v):"—")+'</div><div class="d">'+(lo?fd(lo.d)+' · 12 mesi':'')+'</div></div>';
+  const nx=(REV.cal||[]).slice(0,10);$("#rxChips").innerHTML=nx.length?nx.map(x=>'<div class="rxc '+(x.a>0?"in":"")+'"><div class="dd">'+fd(x.d)+'</div><div class="nn">'+(x.k==="giro"?"🔄 Bonifico":esc(x.n))+'</div><div class="aa n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</div></div>').join(""):'<div class="rxc"><div class="nn">Nessun movimento in arrivo</div></div>';
+  const re=$("#rxRe");if(re)re.onclick=e=>{e.preventDefault();$("#rxEd").classList.add("on");$("#rxIn").value=has?String(REV.oggi).replace(".",","):"";$("#rxIn").focus();$("#rxIn").select()};}
+$("#rxCanc").onclick=()=>$("#rxEd").classList.remove("on");
+$("#rxSave").onclick=()=>{const v=parseFloat($("#rxIn").value.replace(/\./g,"").replace(",","."));if(isFinite(v)){try{const r=P.__nxSetRev(v);if(r)REV=r}catch(e){}$("#rxEd").classList.remove("on");drawRx(true);try{drawGiac()}catch(e){}toast("Saldo Revolut salvato: "+E2(v))}};
+$("#rxIn").onkeydown=e=>{if(e.key==="Enter")$("#rxSave").click()};
+function drawRxBig(){const el=$("#rxBig");if(!REV||!REV.cal){el.innerHTML="";return}const S=REV.serie||[],has=REV.oggi!=null;
+  const L=REV.cal.map((x,i)=>({...x,after:S[i+1]?S[i+1].v:null})).filter(x=>x.k!=="giro"&&x.a<=-100&&x.f!=="monthly");
+  $("#rxBigT").textContent=L.length?"Le "+L.length+" scadenze grandi dei prossimi 12 mesi":"Nessuna scadenza grande nei prossimi 12 mesi";
+  el.innerHTML=L.map(x=>{const st=!has?"":x.after<0?"no":x.after<100?"tight":"";return '<div class="rxb '+st+'"><div class="dd">'+fd(x.d)+' '+pd(x.d).getFullYear()+'</div><div class="nn">'+esc(x.n)+'</div><div class="aa n">−'+E(-x.a)+'</div><div class="af">'+(has?(x.after<0?'⚠ Scoperta: mancano <b>'+E(-x.after)+'</b>':'Dopo il pagamento restano <b>'+E(x.after)+'</b>'):'Imposta il saldo per sapere se è coperta')+'</div></div>'}).join("")}
+let AGD=90;
+function drawRxAgenda(){const el=$("#rxAg");if(!REV||!REV.cal){el.innerHTML="";return}const S=REV.serie||[],has=REV.oggi!=null,lim=ymd(new Date(pd(TODAY).getTime()+AGD*864e5));
+  const L=REV.cal.map((x,i)=>({...x,after:S[i+1]?S[i+1].v:null})).filter(x=>x.d<=lim);const mx=Math.max(1,...S.map(p=>p.v));
+  $("#rxAgSeg").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",+b.dataset.ag===AGD);b.onclick=()=>{AGD=+b.dataset.ag;drawRxAgenda()}});
+  const out=L.filter(x=>x.a<0).reduce((a,x)=>a-x.a,0);$("#rxAgT").innerHTML='Agenda Revolut <span style="font-family:inherit;font-size:15px;color:var(--mute);font-weight:700">· '+L.length+' movimenti, '+E(out)+' in uscita</span>';
+  const G={};L.forEach(x=>{const k=x.d.slice(0,7);(G[k]=G[k]||[]).push(x)});
+  const today='<li class="agr agnow"><div class="dt"><b>'+pd(TODAY).getDate()+'</b><small>oggi</small></div><div class="nd">●</div><div class="tx"><b>Saldo di oggi</b><small style="display:block">'+(has?'impostato il '+fd(REV.dal):'da impostare in alto')+'</small></div><div class="am"><b class="n">'+(has?E(REV.oggi):"—")+'</b>'+(has?'<div class="bal"><i style="width:'+Math.max(2,REV.oggi/mx*100)+'%"></i></div>':'')+'</div></li>';
+  el.innerHTML=Object.keys(G).sort().map((k,mi)=>{const R=G[k],o=R.filter(x=>x.a<0).reduce((a,x)=>a-x.a,0),inn=R.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),d=pd(k+"-01"),last=R[R.length-1];
+    return '<div class="agm"><div class="agm-h"><b>'+MLONG[d.getMonth()]+' '+d.getFullYear()+'</b><span>−'+E(o)+(inn?' · +'+E(inn):'')+(has&&last.after!=null?' · fine mese '+E(last.after):'')+'</span></div><ul class="agl">'+(mi===0?today:'')+
+      R.map(x=>{const big=x.k!=="giro"&&x.a<=-150&&x.f!=="monthly",cls=[x.a>0?"in":"",big?"big":"",has&&x.after!=null&&x.after<0?"neg":has&&x.after!=null&&x.after<100?"low":""].join(" ");
+        const FQ={monthly:"Mensile",quarterly:"Trimestrale",yearly:"Annuale",bimonthly:"Bimestrale",semiannual:"Semestrale",weekly:"Settimanale"};const tag=x.k==="giro"?"Bonifico":big?"Scadenza":x.k==="reg"?"Registrata":(FQ[x.f]||"Ricorrente");const dd=pd(x.d);
+        return '<li class="agr '+cls+'"><div class="dt"><b>'+dd.getDate()+'</b><small>'+["dom","lun","mar","mer","gio","ven","sab"][dd.getDay()]+'</small></div><div class="nd">'+(x.k==="giro"?"🔄":ico(x.s))+'</div><div class="tx"><b>'+(x.k==="giro"?"Bonifico da Ing Direct":esc(x.n))+'</b><span class="tg" style="margin-left:0">'+tag+'</span></div><div class="am"><b class="n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</b>'+(has&&x.after!=null?'<small>resta '+E(x.after)+'</small><div class="bal"><i style="width:'+Math.max(2,Math.max(0,x.after)/mx*100)+'%"></i></div>':'')+'</div></li>'}).join("")+'</ul></div>'}).join("")||'<p class="sub" style="margin-top:14px">Nessun movimento in arrivo.</p>';}
+function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxAgenda()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
   const lo=Math.min(0,...S.map(p=>p.v)),hi=Math.max(...S.map(p=>p.v),100),X=d=>pl+(pd(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo||1)*(H-pt-pb);
@@ -1093,11 +1173,12 @@ function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){
   el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block;overflow:visible">'+ticks.join("")+(lo<0?'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--bad)" stroke-dasharray="4 4"/>':'')+
     '<path d="'+area+'" fill="#5B3FD6" opacity=".10"/><path d="'+path+'" fill="none" stroke="#5B3FD6" stroke-width="2.5" stroke-linejoin="round"/>'+months.join("")+
     (mn?'<circle cx="'+X(mn.d)+'" cy="'+Y(mn.v)+'" r="5" fill="'+(mn.v<0?css("--bad"):"#5B3FD6")+'"/><text x="'+X(mn.d)+'" y="'+(Y(mn.v)+18)+'" text-anchor="middle" font-size="11.5" font-weight="800" fill="var(--ink)">min '+E(Math.round(mn.v))+'</text>':'')+
-    '<circle cx="'+X(S[0].d)+'" cy="'+Y(S[0].v)+'" r="5" fill="var(--card)" stroke="#5B3FD6" stroke-width="2.5"/></svg>';
+    '<circle cx="'+X(S[0].d)+'" cy="'+Y(S[0].v)+'" r="5" fill="var(--card)" stroke="#5B3FD6" stroke-width="2.5"/>'+
+    (REV.cal||[]).map((x,i)=>x.k!=="giro"&&x.a<=-200&&x.f!=="monthly"&&S[i+1]?(-x.a<400?'<circle cx="'+X(x.d)+'" cy="'+Y(S[i+1].v)+'" r="4" fill="var(--bad)"/>':'<circle cx="'+X(x.d)+'" cy="'+Y(S[i+1].v)+'" r="4" fill="var(--bad)"/><text x="'+X(x.d)+'" y="'+(Y(S[i+1].v)+16)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--ink2)">'+esc(x.n)+'</text>'):'').join("")+'</svg>';
   const last=S[S.length-1];$("#rxChS").innerHTML='Oggi '+E(REV.oggi)+', fra un anno circa <b>'+E(last.v)+'</b>. '+(mn?'Il punto più basso è <b style="color:'+(mn.v<0?css("--bad"):"inherit")+'">'+E(mn.v)+'</b> il '+fd(mn.d)+'.':'')+(big.length?' Le discese ripide sono le scadenze grandi.':'')}
 function drawRxCal(){const el=$("#rxCal");if(!REV||!REV.cal){el.innerHTML="";return}const G={};REV.cal.forEach(x=>{const k=x.d.slice(0,7);(G[k]=G[k]||[]).push(x)});
   el.innerHTML=Object.keys(G).sort().map(k=>{const L=G[k],o=L.filter(x=>x.a<0).reduce((a,x)=>a-x.a,0),i=L.filter(x=>x.a>0).reduce((a,x)=>a+x.a,0),d=pd(k+"-01");
-    return '<div class="rxm"><h3><span>'+MLONG[d.getMonth()]+' '+d.getFullYear()+'</span><small>escono '+E(o)+(i?' · arrivano '+E(i):'')+'</small></h3><ul>'+L.map(x=>'<li class="'+(x.a>0?"in":"")+(x.a<=-100&&x.f!=="monthly"?" big":"")+'"><span class="d">'+fd(x.d)+'</span><span class="t">'+(x.k==="giro"?"🔄 ":"")+esc(x.n)+'</span><span class="v n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</span></li>').join("")+'</ul></div>'}).join("")||'<p class="sub">Nessuna uscita Revolut nei prossimi 12 mesi.</p>'}
+    const mx=Math.max(o,i,1);return '<div class="rxm cl"><h3 data-rxm><span>'+MLONG[d.getMonth()]+' '+d.getFullYear()+'<span class="chev">▾</span></span><small>escono '+E(o)+(i?' · arrivano '+E(i):'')+'</small></h3><div class="rxbar"><i style="width:'+(o/mx*100)+'%;background:var(--bad);opacity:.75"></i></div><div class="rxbar"><i style="width:'+(i/mx*100)+'%;background:#5B3FD6"></i></div><ul>'+L.map(x=>'<li class="'+(x.a>0?"in":"")+(x.a<=-100&&x.f!=="monthly"?" big":"")+'"><span class="d">'+fd(x.d)+'</span><span class="t">'+(x.k==="giro"?"🔄 ":"")+esc(x.n)+'</span><span class="v n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</span></li>').join("")+'</ul></div>'}).join("")||'<p class="sub">Nessuna uscita Revolut nei prossimi 12 mesi.</p>';el.querySelectorAll("[data-rxm]").forEach(h=>h.onclick=()=>h.parentNode.classList.toggle("cl"));const f=el.querySelector(".rxm");if(f)f.classList.remove("cl")}
 function drawRxGiro(){const G=D.giro||{amount:0,day:25},el=$("#rxGi");let rv=0;BG.forEach(g=>{if(contoG(g)==="rev")rv+=B(g)});const m=G.amount-rv;
   $("#rxGiS").textContent="Bonifico ricorrente da Ing Direct verso Revolut"+(G.from?", il primo il "+fd(G.from):"")+".";
   el.innerHTML='<div class="rxgi"><div class="row"><label>Importo<br><input id="gA" inputmode="decimal" value="'+String(G.amount).replace(".",",")+'"></label><label>Giorno del mese<br><input id="gD" class="d" inputmode="numeric" value="'+G.day+'"></label><button class="btn pr" id="gS" style="align-self:flex-end">Salva</button></div>'+
