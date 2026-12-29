@@ -2198,7 +2198,7 @@
   const $=id=>document.getElementById(id);
 
   let budgetPlan={};
-  let expenses=[], recurrences=[], budgetDefault=1500, budgetOverrides={}, lastReportSent="", hiddenPanels=[], panelTabs={}, panelOrder=[], categoryLimits={}, cycleStart=23, giacAnchor=null, giacRate=null, giacHistory={};
+  let expenses=[], recurrences=[], budgetDefault=1500, budgetOverrides={}, lastReportSent="", hiddenPanels=[], panelTabs={}, panelOrder=[], categoryLimits={}, cycleStart=23, giacAnchor=null, revAnchor=null, giacRate=null, giacHistory={};
   const DEFAULT_PIN_HASH="a553915fe519598570280a603e401c4eec36fac18207468f888325654a0cc27c";
   let pinHash=DEFAULT_PIN_HASH, pinLockOn=true, webauthnCredId="";
   let pinUnlocked=false, pinBuf="";
@@ -2221,8 +2221,8 @@
 
   const CACHE_KEY="spese-cache-v4";
   function detectStorage(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");storageOK=true;}catch(e){storageOK=false;}}
-  function cacheLocal(){if(!storageOK)return;try{localStorage.setItem(CACHE_KEY,JSON.stringify({expenses,recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,giacRate,giacHistory,budgetPlan,payAlias,payDone,payKey,payUrl}));}catch(e){}}
-  function loadCache(){if(!storageOK)return;try{const r=localStorage.getItem(CACHE_KEY);if(r){const o=JSON.parse(r);expenses=o.expenses||[];recurrences=o.recurrences||[];budgetDefault=(typeof o.budgetDefault==="number")?o.budgetDefault:((typeof o.budget==="number"&&o.budget>0)?o.budget:1500);budgetOverrides=o.budgetOverrides||{};lastReportSent=o.lastReportSent||"";hiddenPanels=Array.isArray(o.hiddenPanels)?o.hiddenPanels:[];panelTabs=(o.panelTabs&&typeof o.panelTabs==="object")?o.panelTabs:{};panelOrder=Array.isArray(o.panelOrder)?o.panelOrder:[];categoryLimits=(o.categoryLimits&&typeof o.categoryLimits==="object")?o.categoryLimits:{};budgetPlan=(o.budgetPlan&&typeof o.budgetPlan==="object")?o.budgetPlan:{};payLoadSettings(o);cycleStart=(typeof o.cycleStart==="number"&&o.cycleStart>=1&&o.cycleStart<=28)?o.cycleStart:23;pinHash=(typeof o.pinHash==="string"&&o.pinHash)?o.pinHash:DEFAULT_PIN_HASH;pinLockOn=(typeof o.pinLockOn==="boolean")?o.pinLockOn:true;webauthnCredId=(typeof o.webauthnCredId==="string")?o.webauthnCredId:"";giacAnchor=(o.giacAnchor&&typeof o.giacAnchor==="object")?o.giacAnchor:null;giacRate=(typeof o.giacRate==="number")?o.giacRate:null;giacHistory=(o.giacHistory&&typeof o.giacHistory==="object")?o.giacHistory:{};}}catch(e){}}
+  function cacheLocal(){if(!storageOK)return;try{localStorage.setItem(CACHE_KEY,JSON.stringify({expenses,recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,revAnchor,giacRate,giacHistory,budgetPlan,payAlias,payDone,payKey,payUrl}));}catch(e){}}
+  function loadCache(){if(!storageOK)return;try{const r=localStorage.getItem(CACHE_KEY);if(r){const o=JSON.parse(r);expenses=o.expenses||[];recurrences=o.recurrences||[];budgetDefault=(typeof o.budgetDefault==="number")?o.budgetDefault:((typeof o.budget==="number"&&o.budget>0)?o.budget:1500);budgetOverrides=o.budgetOverrides||{};lastReportSent=o.lastReportSent||"";hiddenPanels=Array.isArray(o.hiddenPanels)?o.hiddenPanels:[];panelTabs=(o.panelTabs&&typeof o.panelTabs==="object")?o.panelTabs:{};panelOrder=Array.isArray(o.panelOrder)?o.panelOrder:[];categoryLimits=(o.categoryLimits&&typeof o.categoryLimits==="object")?o.categoryLimits:{};budgetPlan=(o.budgetPlan&&typeof o.budgetPlan==="object")?o.budgetPlan:{};payLoadSettings(o);cycleStart=(typeof o.cycleStart==="number"&&o.cycleStart>=1&&o.cycleStart<=28)?o.cycleStart:23;pinHash=(typeof o.pinHash==="string"&&o.pinHash)?o.pinHash:DEFAULT_PIN_HASH;pinLockOn=(typeof o.pinLockOn==="boolean")?o.pinLockOn:true;webauthnCredId=(typeof o.webauthnCredId==="string")?o.webauthnCredId:"";giacAnchor=(o.giacAnchor&&typeof o.giacAnchor==="object")?o.giacAnchor:null;revAnchor=(o.revAnchor&&typeof o.revAnchor==="object")?o.revAnchor:null;giacRate=(typeof o.giacRate==="number")?o.giacRate:null;giacHistory=(o.giacHistory&&typeof o.giacHistory==="object")?o.giacHistory:{};}}catch(e){}}
   // (v161) importi: «12,50», «1.234,56», ma anche «12.5» (tastiera inglese) e «1,234.56». Prima «12.5» diventava 125.
   function parseAmount(s){if(s==null||s==="")return NaN;let t=String(s).replace(/[\s\u00a0€]/g,"");if(!/^[-+]?[\d.,]+$/.test(t))return NaN;
     const lc=t.lastIndexOf(","),ld=t.lastIndexOf(".");
@@ -3482,6 +3482,26 @@
   function recRev(r,ds){return !!r&&r.conto==="rev"&&(!r.contoDal||ds>=r.contoDal);}
   function isRev(e){return !!e&&e.conto==="rev";}
   function giroDates(fromExcl,toIncl){const out=[];if(!GIRO_REV||!toIncl)return out;let d=parseYMD(GIRO_REV.from),g=0;while(g<600){const ds=ymd(d);if(ds>toIncl)break;if(!fromExcl||ds>fromExcl)out.push(ds);g++;d=new Date(d.getFullYear(),d.getMonth()+1,GIRO_REV.day);}return out;}
+  // (v242) Revolut: saldo da impostare a mano (revAnchor {date, amount, ts}) che poi si aggiorna da solo con il bonifico del 25 e le voci pagate da Revolut
+  function revLabel(sub,note){return ((SUBS.find(x=>x.key===sub)||{}).label)||note||sub||"spesa";}
+  function revEvents(fromExcl,toIncl){const ev=[];if(!toIncl)return ev;const s=parseYMD(fromExcl),e=parseYMD(toIncl),base=new Date(s.getFullYear(),s.getMonth()-1,1),n=(e.getFullYear()-s.getFullYear())*12+e.getMonth()-s.getMonth()+2;
+    for(let k=0;k<=n;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
+      recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.rev&&o.date>fromExcl&&o.date<=toIncl&&!expenses.some(x=>x.recurrenceId===r.id&&x.date===o.date))ev.push({d:o.date,n:revLabel(r.sub,r.note),a:-o.amount,k:"ric"});});});}
+    expenses.forEach(x=>{if(isRev(x)&&x.date>fromExcl&&x.date<=toIncl)ev.push({d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:isIn(x)?x.amount:-x.amount,k:"reg"});});
+    giroDates(fromExcl,toIncl).forEach(d=>ev.push({d,n:"Bonifico da Ing Direct",a:GIRO_REV.amount,k:"giro"}));
+    return ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:(b.a-a.a));}
+  // copia in giacHistory.rev: lo script Google dei widget legge giacHistory, così il saldo Revolut arriva anche lì senza ricopiare lo script
+  function revAnc(){if(revAnchor&&typeof revAnchor.amount==="number")return revAnchor;const h=giacHistory&&giacHistory.rev;return (h&&typeof h.amount==="number"&&h.date)?h:null;}
+  function dRevToday(){const a=revAnc();if(!a||typeof a.amount!=="number"||!a.date)return null;const t=todayStr();let bal=a.amount;
+    expenses.forEach(x=>{if(!isRev(x)||!x.date||x.date>t)return;const ets=dMovTs(x);const after=(a.ts&&ets)?(ets>a.ts):(x.date>a.date);if(after)bal+=isIn(x)?x.amount:-x.amount;});
+    revEvents(a.date,t).forEach(x=>{if(x.k!=="reg")bal+=x.a;});return Math.round(bal*100)/100;}
+  function revPayload(){try{const t=todayStr(),g=dRevToday(),c=currentCycle(),b=cycleBoundsYM(c.y,c.m),e0=ymd(new Date(b.endExcl-86400000));
+    const h=new Date(parseYMD(t));h.setFullYear(h.getFullYear()+1);const H=ymd(h),ev=revEvents(t,H),r2=v=>Math.round(v*100)/100;
+    let bal=g||0,fine=bal,min=null,ends=[],nx=null;let nextEnd=e0;
+    ev.forEach(x=>{while(x.d>nextEnd&&ends.length<12){ends.push({d:nextEnd,v:r2(bal)});const nd=parseYMD(nextEnd);nextEnd=ymd(new Date(nd.getFullYear(),nd.getMonth()+1,cycleStart-1));}
+      bal+=x.a;if(x.d<=e0)fine=bal;if(min===null||bal<min.v)min={d:x.d,v:r2(bal)};if(!nx&&x.d>e0&&x.a<=-200)nx={d:x.d,n:x.n,a:r2(-x.a)};});
+    while(ends.length<12&&nextEnd<=H){ends.push({d:nextEnd,v:r2(bal)});const nd=parseYMD(nextEnd);nextEnd=ymd(new Date(nd.getFullYear(),nd.getMonth()+1,cycleStart-1));}
+    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:GIRO_REV};}catch(e){return null;}}
   // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
   const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
     affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};
@@ -3640,6 +3660,7 @@
         if(typeof b.pinLockOn==="boolean")pinLockOn=b.pinLockOn;
         if(typeof b.webauthnCredId==="string")webauthnCredId=b.webauthnCredId;
         if(b.giacAnchor&&typeof b.giacAnchor.amount==="number")giacAnchor=b.giacAnchor;
+        if(b.revAnchor&&typeof b.revAnchor.amount==="number")revAnchor=b.revAnchor;
         if(b.giacHistory&&typeof b.giacHistory==="object")giacHistory=Object.assign({},b.giacHistory,giacHistory);
         if(b.budgetPlan&&typeof b.budgetPlan==="object")budgetPlan=b.budgetPlan;
         processRecurrences();persist();
@@ -3768,7 +3789,7 @@
     el.className="bud-hint "+(g.acc?"":(newT>B?"over":(newT>B*.8?"":"ok")));el.innerHTML=t;}catch(e){el.classList.add("hidden");}}
   // v143: riepilogo minimo per il widget dell'iPhone (solo cifre: nessun movimento, nome o saldo)
   let _wgT=null;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload()};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data};}catch(e){return null;}})()};}
   // (v210) dati della schermata di apertura per il widget «Apertura»: stipendio, spese del periodo (registrate + in arrivo), ricorrenti del periodo
   // (v228) Indice di gestione 0–100 (proposta approvata da Danilo il 24/12): riferimento € 1.750 a periodo
   // 1 proiezione a fine periodo (40) · 2 avanzo del periodo (30) · 3 tendenza 90 giorni (20) · 4 costanza ultimi 6 periodi (10)
@@ -4916,7 +4937,7 @@
   }
   // JSON con le chiavi in ordine: Firestore può restituire le mappe in un altro ordine
   function stableStr(v){if(v===undefined)v=null;if(v===null||typeof v!=="object")return JSON.stringify(v);if(Array.isArray(v))return "["+v.map(stableStr).join(",")+"]";return "{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stableStr(v[k])).join(",")+"}";}
-  const SET_FIELDS=["recurrences","budgetDefault","budgetOverrides","lastReportSent","hiddenPanels","panelTabs","panelOrder","categoryLimits","cycleStart","pinHash","pinLockOn","webauthnCredId","giacAnchor","giacRate","giacHistory","budgetPlan","payAlias","payDone","payKey","payUrl","expMigrated"];
+  const SET_FIELDS=["recurrences","budgetDefault","budgetOverrides","lastReportSent","hiddenPanels","panelTabs","panelOrder","categoryLimits","cycleStart","pinHash","pinLockOn","webauthnCredId","giacAnchor","revAnchor","giacRate","giacHistory","budgetPlan","payAlias","payDone","payKey","payUrl","expMigrated"];
   // (v219) al risveglio i dati in memoria possono essere vecchi: niente salvataggi finché il server non conferma la versione
   async function settingsRecheck(){if(!(mode==="cloud"&&userRef))return;settingsFresh=false;
     try{const sn=await getDocFromServer(userRef);const ts=sn.exists()&&sn.data().updatedAt&&sn.data().updatedAt.toMillis?sn.data().updatedAt.toMillis():null;if(ts===lastSrvTs)settingsFresh=true;}catch(e){}}
@@ -4926,7 +4947,7 @@
     clearTimeout(settingsTimer);settingsTimer=null;
     // (v219) solo i campi che questo dispositivo ha davvero cambiato rispetto all'ultima versione letta dal server (merge):
     // un dispositivo rimasto indietro non riscrive più ricorrenti, budget o URL cambiati altrove
-    const all={recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},payAlias:payAlias||{},payDone:payDone||[],payKey:payKey||"",payUrl:payUrl||"",expMigrated:true};
+    const all={recurrences,budgetDefault,budgetOverrides,lastReportSent,hiddenPanels,panelTabs,panelOrder,categoryLimits,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor:giacAnchor||null,revAnchor:revAnchor||null,giacRate:(typeof giacRate==="number"?giacRate:null),giacHistory:giacHistory||{},budgetPlan:budgetPlan||{},payAlias:payAlias||{},payDone:payDone||[],payKey:payKey||"",payUrl:payUrl||"",expMigrated:true};
     const part={};SET_FIELDS.forEach(f=>{const js=stableStr(all[f]);if(js!==lastSrv[f])part[f]=all[f];});
     if(!Object.keys(part).length){settingsDirty=false;setSync("ok","Sincronizzato");return;}
     try{await setDoc(userRef,{...part,updatedAt:serverTimestamp()},{mergeFields:Object.keys(part).concat("updatedAt")});Object.keys(part).forEach(f=>{lastSrv[f]=stableStr(part[f]);});settingsDirty=false;setSync("ok","Sincronizzato");}
@@ -5425,7 +5446,7 @@
   }
 
   function exportBackup(){
-    const data={app:"spese-danilo",version:1,exportedAt:new Date().toISOString(),expenses,recurrences,budgetDefault,budgetOverrides,categoryLimits,hiddenPanels,panelTabs,panelOrder,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,giacHistory};
+    const data={app:"spese-danilo",version:1,exportedAt:new Date().toISOString(),expenses,recurrences,budgetDefault,budgetOverrides,categoryLimits,hiddenPanels,panelTabs,panelOrder,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,revAnchor,giacHistory};
     const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
     const url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download="backup-spese-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();
@@ -5468,7 +5489,7 @@
     const r=await fetch("https://content.dropboxapi.com/2/files/upload",{method:"POST",headers:{Authorization:"Bearer "+token,"Content-Type":"application/octet-stream","Dropbox-API-Arg":JSON.stringify({path,mode:"overwrite",autorename:false,mute:true})},body:data});
     if(!r.ok)throw new Error("upload "+r.status+" "+(await r.text()));
   }
-  function backupDataObject(){return {app:"spese-danilo",version:1,exportedAt:new Date().toISOString(),expenses,recurrences,budgetDefault,budgetOverrides,categoryLimits,hiddenPanels,panelTabs,panelOrder,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,giacHistory,budgetPlan};}
+  function backupDataObject(){return {app:"spese-danilo",version:1,exportedAt:new Date().toISOString(),expenses,recurrences,budgetDefault,budgetOverrides,categoryLimits,hiddenPanels,panelTabs,panelOrder,cycleStart,pinHash,pinLockOn,webauthnCredId,giacAnchor,revAnchor,giacHistory,budgetPlan};}
   function stampIT(){const p=new Intl.DateTimeFormat("it-IT",{timeZone:"Europe/Rome",day:"2-digit",month:"2-digit",year:"numeric"}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return g("day")+"-"+g("month")+"-"+g("year");}
   async function runDropboxBackup(manual){
     if(!dbxConnected()){if(manual)alert("Prima collega Dropbox.");return;}
@@ -5543,6 +5564,7 @@
       if(typeof d.pinLockOn==="boolean")pinLockOn=d.pinLockOn;
       if(typeof d.webauthnCredId==="string")webauthnCredId=d.webauthnCredId;
       if(d.giacAnchor&&typeof d.giacAnchor==="object")giacAnchor=d.giacAnchor;
+      if(d.revAnchor&&typeof d.revAnchor==="object")revAnchor=d.revAnchor;
       if(d.giacHistory&&typeof d.giacHistory==="object")giacHistory=Object.assign({},giacHistory,d.giacHistory);
       persist();
     };
@@ -5751,7 +5773,7 @@
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {idx:(()=>{try{return indexPayload()}catch(e){return null}})(),MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
         ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0,isRev(e)?1:0]),
-        rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0,r.conto==="rev"?(r.contoDal||"2000-01-01"):""]),giro:GIRO_REV,
+        rev:revPayload(),rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0,r.conto==="rev"?(r.contoDal||"2000-01-01"):""]),giro:GIRO_REV,
         giacHist:Object.assign({},giacHistory||{}),giac:(g!=null?g:0),today:todayStr(),cycleStart:cycleStart,income:((sim&&sim.incM)||1750)-t13InInc(),t13:t13Monthly(),stip:(()=>{try{return dNextStipendioDate(todayStr());}catch(e){return null;}})(),
         target:(()=>{const c=currentCycle();return budgetFor(c.y,c.m)||1750;})(),budgetPlan:Object.assign({},budgetPlan||{}),since:bvSince()};};
     window.__nxSetPlan=function(id,v){budgetPlan=Object.assign({},budgetPlan,{[id]:Math.max(0,Math.round(v*100)/100)});_bvEditAt=Date.now();bvSave();};
@@ -5759,6 +5781,7 @@
     window.__nxSetSince=function(v){budgetPlan=Object.assign({},budgetPlan,{__since:v});_bvEditAt=Date.now();bvSave();};
     window.__nxSetTarget=function(v){v=Math.round(v*100)/100;if(!(v>0))return;budgetDefault=v;{const c=currentCycle();delete budgetOverrides[monthKey(c.y,c.m)];}_bvEditAt=Date.now();persist();};
     window.__nxSetGiac=function(v){dSetGiacAnchor(v);};
+    window.__nxSetRev=function(v){revAnchor={date:todayStr(),amount:Math.round(v*100)/100,ts:Date.now()};giacHistory=Object.assign({},giacHistory||{},{rev:Object.assign({},revAnchor)});persist();return revPayload();};
     window.__nxClose=nxClose;window.__nxOpenTab=nxOpen;
     window.__nxOpen=function(id){const ex=expenses.find(x=>x.id===id);if(!ex)return;nxClose();setTimeout(function(){openSheet(ex);},80);};
     window.__nxTheme=function(t){$("nx").classList.toggle("sera",t==="sera");};
@@ -5904,7 +5927,7 @@
         pinHash=(typeof data.pinHash==="string"&&data.pinHash)?data.pinHash:DEFAULT_PIN_HASH;
         pinLockOn=(typeof data.pinLockOn==="boolean")?data.pinLockOn:true;
         webauthnCredId=(typeof data.webauthnCredId==="string")?data.webauthnCredId:"";
-        if(data.giacAnchor&&typeof data.giacAnchor==="object"&&typeof data.giacAnchor.amount==="number"&&data.giacAnchor.date)giacAnchor=data.giacAnchor;
+        if(data.giacAnchor&&typeof data.giacAnchor==="object"&&typeof data.giacAnchor.amount==="number"&&data.giacAnchor.date)giacAnchor=data.giacAnchor;if(data.revAnchor&&typeof data.revAnchor==="object"&&typeof data.revAnchor.amount==="number"&&data.revAnchor.date)revAnchor=data.revAnchor;
         giacRate=(typeof data.giacRate==="number")?data.giacRate:null;
         if(data.giacHistory&&typeof data.giacHistory==="object")giacHistory=Object.assign({},giacHistory,data.giacHistory);
         payLoadSettings(data);
