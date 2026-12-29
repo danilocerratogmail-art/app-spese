@@ -255,7 +255,7 @@ function calcolaWidget_(DATA) {
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null};}catch(e){return null;}})()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
-      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
       recurrences.forEach(r=>{
         if(!r.active)return;
         const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -656,9 +656,10 @@ function calcolaWidget_(DATA) {
       let sb=g||0;const serie=[{d:t,v:r2(sb)}];ev.forEach(x=>{sb+=x.a;serie.push({d:x.d,v:r2(sb)});});
       return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
   function revAnc(){if(revAnchor&&typeof revAnchor.amount==="number")return revAnchor;const h=giacHistory&&giacHistory.rev;return (h&&typeof h.amount==="number"&&h.date)?h:null;}
-  var GIRO_DEF={amount:1140,day:25,from:"2027-01-25"};
+  var GIRO_DEF={amount:1160,day:25,from:"2027-01-25"};
   function giroCfg(){const g=budgetPlan&&budgetPlan.__giro;if(g&&typeof g.amount==="number"&&g.amount>=0)return {amount:g.amount,day:Math.min(28,Math.max(1,+g.day||25)),from:g.from||GIRO_DEF.from};return GIRO_DEF;}
   function recMigrateAffRev(){let ch=false;recurrences.forEach(r=>{if((r.sub==="affitto"||r.sub==="postepay"||r.sub==="coro")&&r.type!=="in"&&r.conto==="rev"&&r.contoDal==="2027-01-25"&&!r.affRev){r.contoDal="2026-12-29";r.affRev=1;ch=true;}});return ch;}
+  function recMigrateGiro(){const g=budgetPlan&&budgetPlan.__giro;if(g&&g.amount===1140&&!g.v1160){budgetPlan=Object.assign({},budgetPlan,{__giro:Object.assign({},g,{amount:1160,v1160:1})});return true;}return false;}
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; revAnchor = DATA.revAnchor || null; giacHistory = DATA.giacHistory || {};
   processRecurrences();

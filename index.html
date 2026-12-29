@@ -3423,7 +3423,7 @@
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -3479,7 +3479,9 @@
   // (v241) conto di pagamento: Ing Direct (predefinito) o Revolut. Le spese pagate da Revolut contano nel budget come sempre,
   // ma non abbassano la Giacenza Ing Direct. Il bonifico mensile Ing → Revolut (giroCfg()) abbassa solo la giacenza: non è una spesa.
   // (v244) importo e giorno modificabili dall'app: budgetPlan.__giro (viaggia col piano, anche verso lo script Google)
-  const GIRO_DEF={amount:1140,day:25,from:"2027-01-25"};
+  const GIRO_DEF={amount:1160,day:25,from:"2027-01-25"};
+  // (v247) Danilo porta il bonifico da 1.140 a 1.160 € (TARI stimata 300 €/anno accantonata da gennaio, decisione del 29/12 sera)
+  function recMigrateGiro(){const g=budgetPlan&&budgetPlan.__giro;if(g&&g.amount===1140&&!g.v1160){budgetPlan=Object.assign({},budgetPlan,{__giro:Object.assign({},g,{amount:1160,v1160:1})});return true;}return false;}
   function giroCfg(){const g=budgetPlan&&budgetPlan.__giro;if(g&&typeof g.amount==="number"&&g.amount>=0)return {amount:g.amount,day:Math.min(28,Math.max(1,+g.day||25)),from:g.from||GIRO_DEF.from};return GIRO_DEF;}
   function recRev(r,ds){return !!r&&r.conto==="rev"&&(!r.contoDal||ds>=r.contoDal);}
   function isRev(e){return !!e&&e.conto==="rev";}
