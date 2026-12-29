@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v247. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v248. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,revAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null};}catch(e){return null;}})()};}
@@ -403,8 +403,11 @@ function calcolaWidget_(DATA) {
       ev.forEach(x=>{while(x.d>nextEnd&&ends.length<12){ends.push({d:nextEnd,v:r2(bal)});const nd=parseYMD(nextEnd);nextEnd=ymd(new Date(nd.getFullYear(),nd.getMonth()+1,cycleStart-1));}
         bal+=x.a;if(x.d<=e0)fine=bal;if(min===null||bal<min.v)min={d:x.d,v:r2(bal)};if(!nx&&x.d>e0&&x.a<=-200&&x.f!=="monthly")nx={d:x.d,n:x.n,a:r2(-x.a)};});
       while(ends.length<12&&nextEnd<=H){ends.push({d:nextEnd,v:r2(bal)});const nd=parseYMD(nextEnd);nextEnd=ymd(new Date(nd.getFullYear(),nd.getMonth()+1,cycleStart-1));}
+      // (v248) foto di fine periodo (22) del saldo Revolut dal giorno in cui è stato impostato: oggi meno i movimenti Revolut avvenuti dopo quella data
+      const foto=[];const an=revAnc();if(g!=null&&an){let d=new Date(parseYMD(an.date).getFullYear(),parseYMD(an.date).getMonth(),cycleStart-1);if(ymd(d)<an.date)d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
+        while(ymd(d)<t){const ds=ymd(d);let v=g;expenses.forEach(x=>{if(isRev(x)&&x.date>ds&&x.date<=t)v-=isIn(x)?x.amount:-x.amount;});v-=giroDates(ds,t).length*giroCfg().amount;foto.push({d:ds,v:r2(v)});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}}
       let sb=g||0;const serie=[{d:t,v:r2(sb)}];ev.forEach(x=>{sb+=x.a;serie.push({d:x.d,v:r2(sb)});});
-      return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
+      return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,foto,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
   function revAnc(){if(revAnchor&&typeof revAnchor.amount==="number")return revAnchor;const h=giacHistory&&giacHistory.rev;return (h&&typeof h.amount==="number"&&h.date)?h:null;}
   var GIRO_DEF={amount:1160,day:25,from:"2027-01-25"};
   function giroCfg(){const g=budgetPlan&&budgetPlan.__giro;if(g&&typeof g.amount==="number"&&g.amount>=0)return {amount:g.amount,day:Math.min(28,Math.max(1,+g.day||25)),from:g.from||GIRO_DEF.from};return GIRO_DEF;}

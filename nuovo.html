@@ -483,6 +483,8 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     <section class="card c7 sec rv" id="s-giacenza" data-name="Giacenza Ing Direct"><button class="ex" data-ex>⤢</button>
       <h2 id="giT"></h2><div class="sub">Foto a fine periodo, il 22 di ogni mese (prima dello stipendio). Tratteggio: solo stipendi e ricorrenti già noti. Passa sui punti per i valori.</div>
       <svg id="giSvg" viewBox="0 0 640 260" style="width:100%;margin-top:14px;overflow:visible"></svg>
+      <div id="rgW" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h3 id="rgT" style="font-family:var(--serif,inherit);font-size:20px;font-weight:700"></h3><div class="sub">Saldo Revolut, foto a fine periodo il 22. Tratteggio: bonifico del 25 e pagamenti già noti.</div>
+      <svg id="rgSvg" viewBox="0 0 640 230" style="width:100%;margin-top:12px;overflow:visible"></svg></div>
     </section>
     <section class="card c5 sec rv" id="s-dove" data-name="Dove vanno"><button class="ex" data-ex>⤢</button>
       <h2>Dove vanno i soldi</h2><div class="sub" id="dvS"></div>
@@ -774,7 +776,23 @@ function drawCmp(){const P=CUR-1,pb=cb(P),off=DAY-1;const lim=new Date(pb.s);lim
     '<div style="display:flex;gap:10px;align-items:center"><span class="pill '+(d>0?"bad":"ok")+'">'+(d>0?"▲ +":"▼ ")+pc+'%</span><span class="sub" style="margin:0">differenza '+E(d)+' allo stesso giorno</span></div>';
   const ad=c/DAY,apd=p/DAY,am=cn?c/cn:0,apm=pn?p/pn:0,ar=(a,b,inv)=>{const x=b?Math.round((a-b)/b*100):0;return '<small class="'+(x>0?"up":"dn")+'">'+(x>0?"▲ +":"▼ ")+x+'% vs '+(inv||"")+'</small>'};
   $("#cTiles").innerHTML='<div>Al giorno<b class="n">'+E(ad)+'</b>'+ar(ad,apd,E(apd))+'</div><div>Movimenti<b class="n">'+cn+'</b><small>'+pn+' nel periodo scorso</small></div><div>Spesa media<b class="n">'+E(am)+'</b>'+ar(am,apm,E(apm))+'</div>';}
-function drawGiac(){const s=$("#giSvg");s.innerHTML="";const W=640,H=260,L=52,R=16,T=26,B=30;
+// v248: stesso grafico per Revolut (foto del 22 da D.rev.foto, oggi, rotta da D.rev.fini)
+function drawRevGiac(){const w=$("#rgW"),s=$("#rgSvg");if(!w)return;if(!REV||REV.oggi==null){w.style.display="none";return}w.style.display="";s.innerHTML="";const W=640,H=230,L=52,R=16,T=26,B=30,VI="#5B3FD6";
+  const pts=(REV.foto||[]).map(p=>({d:p.d,v:p.v}));pts.push({d:TODAY,v:REV.oggi,today:true});const fut=(REV.fini||[]).slice(0,6).filter(p=>p.d>TODAY).map(p=>({d:p.d,v:p.v}));
+  const all=pts.concat(fut),t0=pd(all[0].d).getTime(),t1=Math.max(t0+864e5,pd(all[all.length-1].d).getTime());
+  const hi=Math.max(...all.map(p=>p.v)),lo=Math.min(0,...all.map(p=>p.v)),st=hi-lo>4000?1000:hi-lo>1500?500:250,mx=Math.ceil(hi/st)*st||st,mn=Math.floor(lo/st)*st;
+  const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+  for(let g=mn;g<=mx;g+=st){mk("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:css("--line"),"stroke-dasharray":g===0?"":"2 4"},s);tx(s,L-8,Y(g)+4,g?(Math.abs(g)>=1000?(g/1000)+"k":String(g)):"0",{"text-anchor":"end","font-weight":600})}
+  if(pts.length>1){const dP=pts.map((p,i)=>(i?"L":"M")+X(p.d)+" "+Y(p.v)).join(" ");const gr=mk("linearGradient",{id:"rgg",x1:0,x2:0,y1:0,y2:1},mk("defs",{},s));mk("stop",{offset:0,"stop-color":VI,"stop-opacity":.25},gr);mk("stop",{offset:1,"stop-color":VI,"stop-opacity":0},gr);
+    mk("path",{d:dP+" L"+X(TODAY)+" "+Y(mn)+" L"+X(pts[0].d)+" "+Y(mn)+" Z",fill:"url(#rgg)"},s);mk("path",{d:dP,fill:"none",stroke:VI,"stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round"},s)}
+  if(fut.length)mk("path",{d:"M"+X(TODAY)+" "+Y(REV.oggi)+fut.map(p=>" L"+X(p.d)+" "+Y(p.v)).join(""),fill:"none",stroke:css("--mute"),"stroke-width":2,"stroke-dasharray":"5 6"},s);
+  const mon={};all.forEach(p=>{const d=pd(p.d);const k=d.getFullYear()+"-"+d.getMonth();if(!mon[k]&&!p.today){mon[k]=1;tx(s,X(p.d),H-8,MM[d.getMonth()]+(d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""),{"text-anchor":"middle","font-weight":600})}});
+  all.forEach(p=>{const f=fut.includes(p);mk("circle",{cx:X(p.d),cy:Y(p.v),r:p.today?7:4,fill:(p.today||f)?css("--card"):VI,stroke:f?css("--mute"):VI,"stroke-width":p.today?3.5:2},s);
+    const h=mk("circle",{cx:X(p.d),cy:Y(p.v),r:14,fill:"transparent",style:"cursor:pointer"},s);h.onmousemove=e=>tip(e,(p.today?"Oggi":f?"Previsto al "+fd(p.d):"Al "+fd(p.d))+" · "+E(p.v));h.onmouseleave=e=>tip(e)});
+  tx(s,X(TODAY),Y(REV.oggi)-16,"oggi "+E(REV.oggi),{"text-anchor":X(TODAY)<L+60?"start":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
+  if(fut.length){const lf=fut[fut.length-1];tx(s,X(lf.d),Y(lf.v)-12,E(lf.v),{"text-anchor":"end",fill:css("--mute"),"font-size":12,"font-weight":800})}
+  const f0=(REV.foto||[])[0];$("#rgT").innerHTML=f0?'Revolut: '+(REV.oggi>=f0.v?'salito di <span class="g">'+E(REV.oggi-f0.v)+'</span>':'sceso di <em>'+E(f0.v-REV.oggi)+'</em>')+' dal '+fd(f0.d):'Revolut: '+E(REV.oggi)+' oggi'+(fut.length?', '+E(fut[fut.length-1].v)+' previsti al '+fd(fut[fut.length-1].d):'');}
+function drawGiac(){try{drawRevGiac()}catch(e){console.error(e)}const s=$("#giSvg");s.innerHTML="";const W=640,H=260,L=52,R=16,T=26,B=30;
   const ks=Object.keys(GIAC_HIST).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<TODAY).sort();const pts=ks.map(k=>({d:k,v:GIAC_HIST[k]}));pts.push({d:TODAY,v:giac,today:true});
   // rotta futura a ogni fine periodo (22): giacenza − uscite in arrivo + entrate da ricorrenti (stipendio, tredicesima)
   const fut=[];const tm=new Date(pd(TODAY).getTime()+864e5),b0=cb(CUR);const fN=(f,t,inOnly)=>EX.reduce((a,e)=>{if(e.rev||e.date<=TODAY||e.date<f||e.date>t)return a;if(isIn(e))return a+e.amount;return inOnly?a:a-e.amount},0);let v=giac-outIng+incUp(tm,b0.e)+fN(TODAY,a1,true);fut.push({d:ymd(b0.last),v});for(let i=1;i<=5;i++){const b=cb(CUR+i);v+=incUp(b.s,b.e)-upcoming(b.s,b.e).filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0)-giroIn(b.s,b.e).length*(GIRO?GIRO.amount:0)+fN(ymd(b.s),ymd(b.last));fut.push({d:ymd(b.last),v})}
