@@ -1871,6 +1871,11 @@
       <small id="fLocInfo" class="merch-hint" style="color:var(--ink-faint)"></small><div id="fLocAll"></div></div>
     <div class="field"><label for="fNote">Nota (facolt.)</label><input id="fNote" type="text" placeholder="es. spesa settimanale" autocomplete="off"></div>
   </div>
+  <div class="field" id="contoWrap">
+    <label>Pagata con</label>
+    <div class="chips" id="fConto" role="group" aria-label="Conto di pagamento"></div>
+    <div class="picker-hint" id="contoHint"></div>
+  </div>
   <div class="field" id="recurWrap">
     <label for="fRecur">Ripetizione</label>
     <select id="fRecur">
@@ -2208,7 +2213,7 @@
   function pushUndo(){undoSnap=JSON.parse(JSON.stringify({expenses,recurrences,budgetDefault,budgetOverrides,categoryLimits,hiddenPanels,panelTabs,panelOrder}));}
   function showUndo(msg){const t=$("undoToast");if(!t)return;$("undoText").textContent=msg||"Modifica eseguita";t.classList.add("show");clearTimeout(undoTimer);undoTimer=setTimeout(()=>t.classList.remove("show"),6000);}
   function doUndo(){if(!undoSnap)return;const u=undoSnap;expenses=u.expenses;recurrences=u.recurrences;budgetDefault=u.budgetDefault;budgetOverrides=u.budgetOverrides;categoryLimits=u.categoryLimits;hiddenPanels=u.hiddenPanels;panelTabs=u.panelTabs;panelOrder=u.panelOrder;undoSnap=null;const t=$("undoToast");if(t)t.classList.remove("show");persist();}
-  let formType="out", formSub=null, selMacro=DEF_MACRO;
+  let formType="out", formSub=null, selMacro=DEF_MACRO, formConto="ing";
   let mode="local", storageOK=true;
   let db=null, auth=null, userRef=null, user=null, unsub=null, unsubExp=null, saveTimer=null, settingsTimer=null, pendingSave=false;
   let syncedMap=new Map(), settingsDirty=false, settingsLoaded=false, expLoaded=false, settingsReal=false, settingsFresh=false, lastSrv={}, lastSrvTs=null;
@@ -2338,20 +2343,21 @@
   function dGiacToday(){
     const a=dGiacAnchor();if(!a)return null;
     const t=todayStr();let bal=a.amount;
-    expenses.forEach(e=>{if(!e.date||e.date>t)return;
+    expenses.forEach(e=>{if(!e.date||e.date>t||isRev(e))return;
       const ets=dMovTs(e);const after=(a.ts&&ets)?(ets>a.ts):(e.date>a.date);
       if(after)bal+=isIn(e)?e.amount:-e.amount;});
     // ricorrenti maturate dopo l'ancora e non già registrate: stipendio alza (+), spese fisse abbassano (−)
     const ad=parseYMD(a.date),base=new Date(ad.getFullYear(),ad.getMonth()-1,1);
     for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
       recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{
-        if(o.date>a.date&&o.date<=t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){bal+=(o.type==="in"?o.amount:-o.amount);}
+        if(!o.rev&&o.date>a.date&&o.date<=t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){bal+=(o.type==="in"?o.amount:-o.amount);}
       });});}
+    giroDates(a.date,t).forEach(()=>{bal-=GIRO_REV.amount;});
     return Math.round(bal*100)/100;
   }
   // ===== STORICO GIACENZA (foto a fine periodo: ogni 22, prima del nuovo stipendio) =====
   // ricostruisce il saldo a fine giornata di una data passata partendo dalla giacenza di oggi e togliendo i movimenti successivi
-  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date)return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});return Math.round(bal*100)/100;}
+  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date||isRev(e))return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});bal+=giroDates(dstr,t).length*GIRO_REV.amount;return Math.round(bal*100)/100;}
   // (v151) una foto per ogni fine periodo già chiuso, dalla prima spesa in poi (le foto passate si congelano).
   // Migrazione una tantum: le vecchie foto del 23 (inizio periodo, dopo lo stipendio) vengono tolte e rifatte al 22.
   function dEnsureGiacHistory(){
@@ -2410,7 +2416,7 @@
   function dAnnualDeltas(fromStr,months){
     const map={};const base=new Date();base.setDate(1);
     for(let k=0;k<=months+1;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
-      recurrences.filter(r=>r.active&&(STEP[r.freq]||1)>1).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>fromStr){map[o.date]=(map[o.date]||0)+(o.type==="in"?o.amount:-o.amount);}});});}
+      recurrences.filter(r=>r.active&&(STEP[r.freq]||1)>1).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(!o.rev&&o.date>fromStr){map[o.date]=(map[o.date]||0)+(o.type==="in"?o.amount:-o.amount);}});});}
     return map;
   }
   function dNextStipendioDate(fromStr){
@@ -2435,12 +2441,13 @@
     const base=new Date(start.getFullYear(),start.getMonth()-1,1);
     for(let k=0;k<=14;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
       recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{
-        if(o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){
+        if(!o.rev&&o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){
           const signed=(o.type==="in"?o.amount:-o.amount);evRic[o.date]=(evRic[o.date]||0)+signed;
           if(o.date<=lim&&o.type!=="in")ricList.push({date:o.date,label:labelOf(o),amount:o.amount});
         }
       });});}
-    expenses.forEach(e=>{if(e.date>t){evReg[e.date]=(evReg[e.date]||0)+(isIn(e)?e.amount:-e.amount);if(e.date<=lim&&!isIn(e))regList.push({date:e.date,label:(e.esercente||(ALL_CATS[e.sub]||{}).label||e.note||"spesa"),amount:e.amount});}});
+    giroDates(t,ymd(new Date(start.getTime()+401*86400000))).forEach(ds=>{evRic[ds]=(evRic[ds]||0)-GIRO_REV.amount;if(ds<=lim)ricList.push({date:ds,label:"Bonifico a Revolut",amount:GIRO_REV.amount});});
+    expenses.forEach(e=>{if(e.date>t&&!isRev(e)){evReg[e.date]=(evReg[e.date]||0)+(isIn(e)?e.amount:-e.amount);if(e.date<=lim&&!isIn(e))regList.push({date:e.date,label:(e.esercente||(ALL_CATS[e.sub]||{}).label||e.note||"spesa"),amount:e.amount});}});
     const evAt=ds=>(evRic[ds]||0)+(evReg[ds]||0);
     const d6=new Date(start);d6.setMonth(d6.getMonth()+6);const d12=new Date(start);d12.setMonth(d12.getMonth()+12);
     let bal=giac,endOfCycle=giac,at6=giac,at12=giac;
@@ -3031,8 +3038,9 @@
     const t=todayStr(),gt=dGiacToday();if(gt==null)return [];
     const ev={};const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
     for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
-      recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))ev[o.date]=(ev[o.date]||0)+(o.type==="in"?o.amount:-o.amount);});});}
-    expenses.forEach(e=>{if(e.date>t)ev[e.date]=(ev[e.date]||0)+(isIn(e)?e.amount:-e.amount);});
+      recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(!o.rev&&o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))ev[o.date]=(ev[o.date]||0)+(o.type==="in"?o.amount:-o.amount);});});}
+    expenses.forEach(e=>{if(e.date>t&&!isRev(e))ev[e.date]=(ev[e.date]||0)+(isIn(e)?e.amount:-e.amount);});
+    giroDates(t,ymd(new Date(start.getFullYear(),start.getMonth()+16,28))).forEach(ds=>{ev[ds]=(ev[ds]||0)-GIRO_REV.amount;});
     const cur=currentCycle();let d=new Date(cycleBoundsYM(cur.y,cur.m).start);d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
     const out=[];for(let i=0;i<n;i++){const target=ymd(d);let b=gt;Object.keys(ev).forEach(ds=>{if(ds>t&&ds<=target)b+=ev[ds];});out.push({d:target,v:Math.round(b*100)/100,proj:true});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}
     return out;
@@ -3225,7 +3233,7 @@
     const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),e0=f.e0;
     const r=recurrences.find(x=>x.active&&x.type==="in"&&x.sub==="stipendio");const stip=r?r.amount:1750;
     let sp=expenses.filter(e=>!isIn(e)&&e.date>=s0&&e.date<=t).reduce((a,e)=>a+e.amount,0);
-    try{const g=giacFinePayload();if(g)sp+=g.uscite;}catch(e){}
+    try{const g=giacFinePayload();if(g)sp+=(g.spesa!=null?g.spesa:g.uscite);}catch(e){}
     return {f,stip,sp,diff:stip-sp};
   }
   window.__showSplash=()=>showTrendSplash();
@@ -3415,7 +3423,7 @@
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -3425,7 +3433,7 @@
         guard++;const key=ymd(eff);
         if(!r.generatedUntil || key>r.generatedUntil){
           const mk=key.slice(0,7);const exists=expenses.some(e=>e.recurrenceId===r.id && (e.date===key||String(e.date).slice(0,7)===mk));
-          if(!exists){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id});changed=true;}
+          if(!exists){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id,...(recRev(r,key)?{conto:"rev"}:{})});changed=true;}
           newLast=key;
         }
         occ=addMonthsClamped(occ,step,anchorDay);
@@ -3468,10 +3476,20 @@
     while(recEff(r,occ)<=today && guard<3000){guard++;occ=addMonthsClamped(occ,step,anchorDay);}
     return recEff(r,occ);
   }
+  // (v241) conto di pagamento: Ing Direct (predefinito) o Revolut. Le spese pagate da Revolut contano nel budget come sempre,
+  // ma non abbassano la Giacenza Ing Direct. Il bonifico mensile Ing → Revolut (GIRO_REV) abbassa solo la giacenza: non è una spesa.
+  const GIRO_REV={amount:1140,day:25,from:"2027-01-25"};
+  function recRev(r,ds){return !!r&&r.conto==="rev"&&(!r.contoDal||ds>=r.contoDal);}
+  function isRev(e){return !!e&&e.conto==="rev";}
+  function giroDates(fromExcl,toIncl){const out=[];if(!GIRO_REV||!toIncl)return out;let d=parseYMD(GIRO_REV.from),g=0;while(g<600){const ds=ymd(d);if(ds>toIncl)break;if(!fromExcl||ds>fromExcl)out.push(ds);g++;d=new Date(d.getFullYear(),d.getMonth()+1,GIRO_REV.day);}return out;}
+  // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
+  const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
+    affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};
+  function recMigrateConto(){let ch=false;recurrences.forEach(r=>{if(r.contoV)return;r.contoV=1;ch=true;if(r.type!=="in"&&CONTO_MAP[r.sub]){r.conto="rev";r.contoDal=CONTO_MAP[r.sub];}});return ch;}
   function occurrencesInMonth(r,y,m){
     const res=[];const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
     const b=cycleBoundsYM(y,m);let occ=new Date(start),guard=0;
-    while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start)res.push({date:ymd(ef),amount:r.amount,sub:r.sub,type:r.type||"out"});occ=addMonthsClamped(occ,step,anchorDay);}
+    while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start){const ds=ymd(ef);res.push({date:ds,amount:r.amount,sub:r.sub,type:r.type||"out",rev:recRev(r,ds)});}occ=addMonthsClamped(occ,step,anchorDay);}
     return res;
   }
   function plannedItemsFor(y,m){
@@ -3788,13 +3806,14 @@
     const r2=v=>Math.round((v||0)*100)/100;
     return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id]),q:r2(Q[g.id]),w:r2(W[g.id])}));}catch(e){return null;}}
   // (v154) giacenza a fine periodo per il widget: oggi, al 22 (stesso calcolo della rotta del Cruscotto), uscite ed entrate in arrivo, ultime foto di fine periodo
-  function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0;const items=[];
+  function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0,spesa=0;const items=[];
     const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
-    for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
-    expenses.forEach(e=>{if(e.date>t&&e.date<=e0){if(isIn(e))inc+=e.amount;else{out+=e.amount;items.push({d:e.date,n:e.merchant||((SUBS.find(x=>x.key===e.sub)||{}).label)||e.sub,a:Math.round(e.amount*100)/100});}}});
+    for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type!=="in")spesa+=o.amount;if(o.rev)return;if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
+    giroDates(t,e0).forEach(ds=>{out+=GIRO_REV.amount;items.push({d:ds,n:"Bonifico a Revolut",a:GIRO_REV.amount});});
+    expenses.forEach(e=>{if(e.date>t&&e.date<=e0){if(!isIn(e))spesa+=e.amount;if(isRev(e))return;if(isIn(e))inc+=e.amount;else{out+=e.amount;items.push({d:e.date,n:e.merchant||((SUBS.find(x=>x.key===e.sub)||{}).label)||e.sub,a:Math.round(e.amount*100)/100});}}});
     items.sort((x,y)=>x.d<y.d?-1:1);
     const foto=Object.keys(giacHistory||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<t).sort().slice(-5).map(k=>({d:k,v:Math.round(giacHistory[k])}));
-    const r2=v=>Math.round(v*100)/100;return {oggi:r2(gt),fine:r2(fp.v),data:e0,uscite:r2(out),entrate:r2(inc),voci:items.slice(0,8),foto};}catch(e){return null;}}
+    const r2=v=>Math.round(v*100)/100;return {oggi:r2(gt),fine:r2(fp.v),data:e0,uscite:r2(out),spesa:r2(spesa),entrate:r2(inc),voci:items.slice(0,8),foto};}catch(e){return null;}}
   // (v149) settimana da lunedì a domenica per i widget di alimentari e carburante: spesa giorno per giorno e totali delle 4 settimane prima
   // (v203) frasi pronte per le notifiche di Comandi Rapidi all'arrivo in un posto (supermercato, Arcobar).
   // Il budget della settimana è quello dei widget Alimentari/Carburante/Pranzi: quote dei giorni + riporto delle settimane prima, dal 23 si riparte.
@@ -4052,7 +4071,7 @@
       const tdTot=tdItems.reduce((s,e)=>s+e.amount,0);
       $("tlDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
       $("tlTotal").textContent=eur.format(tdTot);
-      $("tlList").innerHTML=tdItems.length?tdItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata oggi.</div>`;
+      $("tlList").innerHTML=tdItems.length?tdItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata oggi.</div>`;
     }
 
     // spese di ieri (importo + dettaglio)
@@ -4062,7 +4081,7 @@
       const yTot=yItems.reduce((s,e)=>s+e.amount,0);
       $("ydDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long"}).format(yd);
       $("ydTotal").textContent=eur.format(yTot);
-      $("ydList").innerHTML=yItems.length?yItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata ieri.</div>`;
+      $("ydList").innerHTML=yItems.length?yItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata ieri.</div>`;
     }
 
     // spesa media giornaliera del mese (inserite + previste) vs media consolidata del mese scorso
@@ -4606,7 +4625,7 @@
         const inc=items.length?isIn(items[0]):false;const open=expandedTx.has(sk);
         const rows=items.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).map(e=>{
           const d=parseYMD(e.date);const ein=isIn(e);
-          return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${dayFmt.format(d)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${ein?"in":""}">${ein?"+ ":""}${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;
+          return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${dayFmt.format(d)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${ein?"in":""}">${ein?"+ ":""}${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;
         }).join("");
         return `<div class="tx-group ${open?"open":""}" data-grp="${sk}"><div class="txg-head" data-grptoggle="${sk}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}</div><div class="txg-main"><div class="cat">${esc(s.label)}</div><div class="meta">${items.length} ${items.length===1?"movimento":"movimenti"} · ${m.label}</div></div><div class="tx-amt ${inc?"in":""}">${inc?"+ ":""}${eur.format(tot)}</div><div class="chev">▶</div></div><div class="txg-items">${rows}</div></div>`;
       }).join("");
@@ -4655,7 +4674,7 @@
     $("recurList").innerHTML=recurrences.map(r=>{
       const c=ALL_CATS[r.sub]||{icon:"•",label:r.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999"};
       const freq=FREQ_LABEL[r.freq]||r.freq;const nx=nextOccurrence(r);const inc=r.type==="in";const q=r.amount/(STEP[r.freq]||1);
-      return `<div class="tx-item"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}</div><div class="tx-main"><div class="cat">${esc(c.label)}${r.active?"":" · (interrotta)"}</div><div class="meta">${inc?"+ ":""}${eur.format(r.amount)} · ${freq} · ≈ ${eur.format(q)}/mese${nx?" · prossima "+dayFmt.format(nx):""}</div></div><button class="tool-btn" data-redit="${r.id}" aria-label="Modifica">✎</button><button class="tool-btn" data-toggle="${r.id}">${r.active?"Stop":"Avvia"}</button><button class="tx-del" data-rdel="${r.id}" aria-label="Elimina">✕</button></div>`;
+      return `<div class="tx-item"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}</div><div class="tx-main"><div class="cat">${esc(c.label)}${r.active?"":" · (interrotta)"}</div><div class="meta">${inc?"+ ":""}${eur.format(r.amount)} · ${freq} · ≈ ${eur.format(q)}/mese${nx?" · prossima "+dayFmt.format(nx):""}${r.conto==="rev"?" · 💳 Revolut"+(r.contoDal&&r.contoDal>todayStr()?" dal "+dayFmt.format(parseYMD(r.contoDal)):""):""}</div></div><button class="tool-btn" data-redit="${r.id}" aria-label="Modifica">✎</button><button class="tool-btn" data-toggle="${r.id}">${r.active?"Stop":"Avvia"}</button><button class="tx-del" data-rdel="${r.id}" aria-label="Elimina">✕</button></div>`;
     }).join("");
   }
 
@@ -4675,7 +4694,14 @@
     $("voceChips").innerHTML=voci.map(v=>{const sel=v.key===formSub;const st=sel?`background:#14130F;border-color:#14130F;color:#F4F1EA`:`background:#FFFDF8;color:#14130F;border-color:#D9D3C4`;return `<button type="button" class="chip ${sel?'sel':''}" data-v="${v.key}" style="${st}">${v.icon} ${v.label}</button>`;}).join("");
     updBudHint();
   }
-  function applyTypeUI(){document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.t===formType));}
+  function applyTypeUI(){document.querySelectorAll('#typeSeg button').forEach(b=>b.classList.toggle('active',b.dataset.t===formType));try{renderConto();}catch(e){}}
+  // (v241) Ing Direct / Revolut sulla voce (o sulla serie, se è una ricorrente)
+  function renderConto(){const w=$("contoWrap");if(!w)return;if(formType==="in"){w.style.display="none";return;}w.style.display="block";
+    const st=sel=>sel?`background:#14130F;border-color:#14130F;color:#F4F1EA`:`background:#FFFDF8;color:#14130F;border-color:#D9D3C4`;
+    $("fConto").innerHTML=[["ing","🏦 Ing Direct"],["rev","💳 Revolut"]].map(([k,l])=>`<button type="button" class="chip ${formConto===k?'sel':''}" data-conto="${k}" aria-pressed="${formConto===k}" style="${st(formConto===k)}">${l}</button>`).join("");
+    $("contoHint").textContent=formConto==="rev"?"Conta nel budget, ma non abbassa la Giacenza Ing Direct.":"";}
+  function recWithConto(r,c){const o={...r,contoV:1};if(c==="rev"){if(o.conto!=="rev"){o.conto="rev";o.contoDal=todayStr();}}else{delete o.conto;delete o.contoDal;}return o;}
+  function expWithConto(e,c){const o={...e};if(c==="rev")o.conto="rev";else delete o.conto;return o;}
 
   function openSheet(exp){_catTouched=false;_payCtx=null;try{renderPayBox();}catch(e){}try{$("fMerchHint").classList.add("hidden");}catch(e){}
     editingId=exp?exp.id:null;editingRecId=null;
@@ -4684,6 +4710,7 @@
     formType=exp?(exp.type||"out"):"out";
     if(exp){formSub=exp.sub;if(formType==="out")selMacro=(ALL_CATS[exp.sub]||{macro:MACROS[0].key}).macro;}
     else{if(formType==="in")formSub=INCOMES[0].key;else{selMacro=DEF_MACRO;formSub=vociFor(selMacro)[0].key;}}
+    formConto=(exp&&isRev(exp))?"rev":"ing";
     applyTypeUI();renderCatPicker();
     $("fAmount").value=exp?String(exp.amount).replace(".",","):"";
     $("fDate").value=exp?exp.date:todayStr();
@@ -4706,6 +4733,7 @@
     $("saveBtn").textContent="Salva modifiche";
     formType=r.type||"out";
     if(formType==="in")formSub=r.sub;else{selMacro=(ALL_CATS[r.sub]||{macro:MACROS[0].key}).macro;formSub=r.sub;}
+    formConto=r.conto==="rev"?"rev":"ing";
     applyTypeUI();renderCatPicker();
     $("fAmount").value=String(r.amount).replace(".",",");
     $("fDate").value=r.startDate;
@@ -4807,7 +4835,7 @@
     if(!formSub){return;}
     pushUndo();_undoMsg="Spesa salvata";
     const sub=formSub,date=$("fDate").value||todayStr(),note=$("fNote").value.trim(),merchant=$("fMerchant").value.trim(),type=formType,amt=Math.round(amount*100)/100;
-    const rec=$("fRecur").value;
+    const rec=$("fRecur").value;const cn=(type==="in")?"ing":formConto;
     if(editingRecId){
       const ri=recurrences.findIndex(r=>r.id===editingRecId);
       if(ri>=0){
@@ -4815,18 +4843,18 @@
         if(rec==="once"){
           recurrences.splice(ri,1);
           recKeepHistory(rid);
-          if(!expenses.some(e=>e.recurrenceId===rid&&e.date===date))expenses.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:amt,sub,date,note,merchant,type});
+          if(!expenses.some(e=>e.recurrenceId===rid&&e.date===date))expenses.push(expWithConto({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:amt,sub,date,note,merchant,type},cn));
           _undoMsg="Serie fermata · gli addebiti passati restano";
         }else{
           const gu=recKeepHistory(rid);
-          recurrences[ri]={...recurrences[ri],amount:amt,sub,type,freq:rec,startDate:date,note,merchant,generatedUntil:gu};
+          recurrences[ri]=recWithConto({...recurrences[ri],amount:amt,sub,type,freq:rec,startDate:date,note,merchant,generatedUntil:gu},cn);
           processRecurrences();_undoMsg="Ricorrente aggiornata · gli addebiti passati restano";
         }
       }
       editingRecId=null;closeSheets();persist();return;
     }
     if(!editingId && rec!=="once"){
-      const r={id:"r-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),amount:amt,sub,type,freq:rec,startDate:date,note,merchant,active:true,generatedUntil:null};
+      const r=recWithConto({id:"r-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),amount:amt,sub,type,freq:rec,startDate:date,note,merchant,active:true,generatedUntil:null},cn);
       recurrences.push(r);processRecurrences();closeSheets();persist();return;
     }
     if(editingId){
@@ -4841,24 +4869,24 @@
             const orig=recurrences[ri];let newStart=orig.startDate;
             if(date!==ex.date){const oldStart=parseYMD(orig.startDate);const nd=parseYMD(date).getDate();newStart=ymd(new Date(oldStart.getFullYear(),oldStart.getMonth(),nd));}
             const gu=recKeepHistory(rid);
-            recurrences[ri]={...orig,amount:amt,sub,type,freq:rec,startDate:newStart,note,merchant,generatedUntil:gu};
+            recurrences[ri]=recWithConto({...orig,amount:amt,sub,type,freq:rec,startDate:newStart,note,merchant,generatedUntil:gu},cn);
             // la modifica vale per questo addebito e per i prossimi; quelli passati restano com'erano
-            const j=expenses.findIndex(e=>e.id===editingId);if(j>=0)expenses[j]={...expenses[j],amount:amt,sub,date,note,merchant,type};
+            const j=expenses.findIndex(e=>e.id===editingId);if(j>=0)expenses[j]=expWithConto({...expenses[j],amount:amt,sub,date,note,merchant,type},cn);
             processRecurrences();_undoMsg="Ricorrente aggiornata · gli addebiti passati restano";
           }else{
             // l'utente ha scelto "Una tantum": sciogli la serie, tieni solo questa voce come singola
             if(ri>=0)recurrences.splice(ri,1);
             expenses=expenses.filter(e=>e.recurrenceId!==rid || e.id===editingId || String(e.date)<=todayStr());
             const j=expenses.findIndex(e=>e.id===editingId);
-            if(j>=0){const {recurrenceId,...rest}=expenses[j];expenses[j]={...rest,amount:amt,sub,date,note,merchant,type};}
+            if(j>=0){const {recurrenceId,...rest}=expenses[j];expenses[j]=expWithConto({...rest,amount:amt,sub,date,note,merchant,type},cn);}
           }
         }else{
           if(rec==="once"){
-            expenses[i]={...ex,amount:amt,sub,date,note,merchant,type};
+            expenses[i]=expWithConto({...ex,amount:amt,sub,date,note,merchant,type},cn);
           }else{
             // converti la voce singola in ricorrente
             expenses.splice(i,1);
-            const r={id:"r-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),amount:amt,sub,type,freq:rec,startDate:date,note,merchant,active:true,generatedUntil:null};
+            const r=recWithConto({id:"r-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),amount:amt,sub,type,freq:rec,startDate:date,note,merchant,active:true,generatedUntil:null},cn);
             recurrences.push(r);processRecurrences();
           }
         }
@@ -4868,7 +4896,7 @@
     // nuova voce singola
     const nid=Date.now()+"-"+Math.random().toString(36).slice(2,7);
     const pc=_payCtx;
-    expenses.push({id:nid,amount:amt,sub,date,note,merchant,type,...(pc&&pc.pid?{payId:pc.pid}:{})});
+    expenses.push(expWithConto({id:nid,amount:amt,sub,date,note,merchant,type,...(pc&&pc.pid?{payId:pc.pid}:{})},cn));
     if(pc&&type==="out")payLearn(pc,merchant,sub);
     const nd2=parseYMD(date);const cc=cycleOfDate(nd2);cursor=new Date(cc.y,cc.m,1);showAllTime=false;
     closeSheets();persist();
@@ -5534,7 +5562,7 @@
     if(!matches.length){box.innerHTML=`<div class="resid-sub" style="margin-top:8px">Nessun movimento trovato.</div>`;return;}
     box.innerHTML=`<div class="resid-sub" style="margin:6px 0">${matches.length}${matches.length===60?"+":""} risultati</div>`+matches.map(e=>{
       const s=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"},m=MACRO_MAP[s.macro]||{color:"#999",label:""},d=parseYMD(e.date),inc=isIn(e);
-      return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(s.label)}</div><div class="meta">${dayFmt.format(d)}${e.merchant?" · "+esc(e.merchant):""}${e.note?" · "+esc(e.note):""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${inc?"in":""}">${inc?"+ ":""}${eur.format(e.amount)}</div></div>`;
+      return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(s.label)}</div><div class="meta">${dayFmt.format(d)}${e.merchant?" · "+esc(e.merchant):""}${e.note?" · "+esc(e.note):""}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${inc?"in":""}">${inc?"+ ":""}${eur.format(e.amount)}</div></div>`;
     }).join("");
   }
 
@@ -5722,8 +5750,8 @@
     function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {idx:(()=>{try{return indexPayload()}catch(e){return null}})(),MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
-        ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0]),
-        rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0]),
+        ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0,isRev(e)?1:0]),
+        rc:recurrences.map(r=>[r.id,r.sub,r.amount,r.freq,r.startDate,r.active!==false,r.type||"out",r.note||"",r.decDay||0,r.conto==="rev"?(r.contoDal||"2000-01-01"):""]),giro:GIRO_REV,
         giacHist:Object.assign({},giacHistory||{}),giac:(g!=null?g:0),today:todayStr(),cycleStart:cycleStart,income:((sim&&sim.incM)||1750)-t13InInc(),t13:t13Monthly(),stip:(()=>{try{return dNextStipendioDate(todayStr());}catch(e){return null;}})(),
         target:(()=>{const c=currentCycle();return budgetFor(c.y,c.m)||1750;})(),budgetPlan:Object.assign({},budgetPlan||{}),since:bvSince()};};
     window.__nxSetPlan=function(id,v){budgetPlan=Object.assign({},budgetPlan,{[id]:Math.max(0,Math.round(v*100)/100)});_bvEditAt=Date.now();bvSave();};
@@ -5793,6 +5821,7 @@
     $("syncSetupBtn").onclick=()=>showScreen("setup");
     document.querySelectorAll('#typeSeg button').forEach(b=>b.onclick=()=>{formType=b.dataset.t;if(formType==="in")formSub=INCOMES[0].key;else{selMacro=DEF_MACRO;formSub=vociFor(selMacro)[0].key;}applyTypeUI();renderCatPicker();});
     $("macroChips").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(!b)return;_catTouched=true;selMacro=b.dataset.m;const v=vociFor(selMacro);formSub=v.length?v[0].key:null;renderCatPicker();});
+    $("fConto").addEventListener("click",e=>{const b=e.target.closest("[data-conto]");if(!b)return;formConto=b.dataset.conto;renderConto();});
     $("voceChips").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;_catTouched=true;formSub=b.dataset.v;renderCatPicker();});
     $("fAmount").addEventListener("keydown",e=>{if(e.key==="Enter")commit();});
     $("breakdown").addEventListener("click",e=>{const head=e.target.closest(".macro-head");if(!head)return;const mk=head.parentElement.getAttribute("data-macro");if(expanded.has(mk))expanded.delete(mk);else expanded.add(mk);render();});

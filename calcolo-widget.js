@@ -1,11 +1,11 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v238. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v241. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
-      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
       recurrences.forEach(r=>{
         if(!r.active)return;
         const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -15,7 +15,7 @@ function calcolaWidget_(DATA) {
           guard++;const key=ymd(eff);
           if(!r.generatedUntil || key>r.generatedUntil){
             const mk=key.slice(0,7);const exists=expenses.some(e=>e.recurrenceId===r.id && (e.date===key||String(e.date).slice(0,7)===mk));
-            if(!exists){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id});changed=true;}
+            if(!exists){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id,...(recRev(r,key)?{conto:"rev"}:{})});changed=true;}
             newLast=key;
           }
           occ=addMonthsClamped(occ,step,anchorDay);
@@ -121,13 +121,14 @@ function calcolaWidget_(DATA) {
       expenses.forEach(x=>{if(isIn(x)||!x.date||x.date>td)return;const g=bGrpOf(x.sub);if(x.date>=q0)Q[g.id]=(Q[g.id]||0)+x.amount;if(x.date<s0)return;if(x.date>=w0)W[g.id]=(W[g.id]||0)+x.amount;if(x.date===td)T[g.id]=(T[g.id]||0)+x.amount;else P[g.id]=(P[g.id]||0)+x.amount;});
       const r2=v=>Math.round((v||0)*100)/100;
       return BUD_GROUPS.filter(g=>!g.fixed&&!g.acc&&bVal(g)>0).map(g=>({id:g.id,n:g.label,s:r2((f.per||{})[g.id]),b:Math.round(bVal(g)),p:r2(P[g.id]),t:r2(T[g.id]),q:r2(Q[g.id]),w:r2(W[g.id])}));}catch(e){return null;}}
-  function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0;const items=[];
+  function giacFinePayload(){try{try{dEnsureGiacHistory();}catch(e){}const t=todayStr(),gt=dGiacToday();if(gt==null)return null;const fp=dFutureGiacPoints(1)[0];if(!fp)return null;const e0=fp.d;let inc=0,out=0,spesa=0;const items=[];
       const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
-      for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
-      expenses.forEach(e=>{if(e.date>t&&e.date<=e0){if(isIn(e))inc+=e.amount;else{out+=e.amount;items.push({d:e.date,n:e.merchant||((SUBS.find(x=>x.key===e.sub)||{}).label)||e.sub,a:Math.round(e.amount*100)/100});}}});
+      for(let k=0;k<=3;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){if(o.type!=="in")spesa+=o.amount;if(o.rev)return;if(o.type==="in")inc+=o.amount;else{out+=o.amount;items.push({d:o.date,n:((SUBS.find(x=>x.key===r.sub)||{}).label)||r.note||r.sub,a:Math.round(o.amount*100)/100});}}});});}
+      giroDates(t,e0).forEach(ds=>{out+=GIRO_REV.amount;items.push({d:ds,n:"Bonifico a Revolut",a:GIRO_REV.amount});});
+      expenses.forEach(e=>{if(e.date>t&&e.date<=e0){if(!isIn(e))spesa+=e.amount;if(isRev(e))return;if(isIn(e))inc+=e.amount;else{out+=e.amount;items.push({d:e.date,n:e.merchant||((SUBS.find(x=>x.key===e.sub)||{}).label)||e.sub,a:Math.round(e.amount*100)/100});}}});
       items.sort((x,y)=>x.d<y.d?-1:1);
       const foto=Object.keys(giacHistory||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<t).sort().slice(-5).map(k=>({d:k,v:Math.round(giacHistory[k])}));
-      const r2=v=>Math.round(v*100)/100;return {oggi:r2(gt),fine:r2(fp.v),data:e0,uscite:r2(out),entrate:r2(inc),voci:items.slice(0,8),foto};}catch(e){return null;}}
+      const r2=v=>Math.round(v*100)/100;return {oggi:r2(gt),fine:r2(fp.v),data:e0,uscite:r2(out),spesa:r2(spesa),entrate:r2(inc),voci:items.slice(0,8),foto};}catch(e){return null;}}
   function dNextStipendioDate(fromStr){
       let best=null;const base=new Date();base.setDate(1);
       for(let k=0;k<=13;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
@@ -137,21 +138,22 @@ function calcolaWidget_(DATA) {
   function occurrencesInMonth(r,y,m){
       const res=[];const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
       const b=cycleBoundsYM(y,m);let occ=new Date(start),guard=0;
-      while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start)res.push({date:ymd(ef),amount:r.amount,sub:r.sub,type:r.type||"out"});occ=addMonthsClamped(occ,step,anchorDay);}
+      while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start){const ds=ymd(ef);res.push({date:ds,amount:r.amount,sub:r.sub,type:r.type||"out",rev:recRev(r,ds)});}occ=addMonthsClamped(occ,step,anchorDay);}
       return res;
     }
   function dGiacToday(){
       const a=dGiacAnchor();if(!a)return null;
       const t=todayStr();let bal=a.amount;
-      expenses.forEach(e=>{if(!e.date||e.date>t)return;
+      expenses.forEach(e=>{if(!e.date||e.date>t||isRev(e))return;
         const ets=dMovTs(e);const after=(a.ts&&ets)?(ets>a.ts):(e.date>a.date);
         if(after)bal+=isIn(e)?e.amount:-e.amount;});
       // ricorrenti maturate dopo l'ancora e non già registrate: stipendio alza (+), spese fisse abbassano (−)
       const ad=parseYMD(a.date),base=new Date(ad.getFullYear(),ad.getMonth()-1,1);
       for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
         recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{
-          if(o.date>a.date&&o.date<=t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){bal+=(o.type==="in"?o.amount:-o.amount);}
+          if(!o.rev&&o.date>a.date&&o.date<=t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date)){bal+=(o.type==="in"?o.amount:-o.amount);}
         });});}
+      giroDates(a.date,t).forEach(()=>{bal-=GIRO_REV.amount;});
       return Math.round(bal*100)/100;
     }
   function dGiacAnchor(){
@@ -166,13 +168,14 @@ function calcolaWidget_(DATA) {
       const t=todayStr(),gt=dGiacToday();if(gt==null)return [];
       const ev={};const start=parseYMD(t),base=new Date(start.getFullYear(),start.getMonth()-1,1);
       for(let k=0;k<=15;k++){const dt=new Date(base.getFullYear(),base.getMonth()+k,1),y=dt.getFullYear(),mo=dt.getMonth();
-        recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))ev[o.date]=(ev[o.date]||0)+(o.type==="in"?o.amount:-o.amount);});});}
-      expenses.forEach(e=>{if(e.date>t)ev[e.date]=(ev[e.date]||0)+(isIn(e)?e.amount:-e.amount);});
+        recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,mo).forEach(o=>{if(!o.rev&&o.date>t&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))ev[o.date]=(ev[o.date]||0)+(o.type==="in"?o.amount:-o.amount);});});}
+      expenses.forEach(e=>{if(e.date>t&&!isRev(e))ev[e.date]=(ev[e.date]||0)+(isIn(e)?e.amount:-e.amount);});
+      giroDates(t,ymd(new Date(start.getFullYear(),start.getMonth()+16,28))).forEach(ds=>{ev[ds]=(ev[ds]||0)-GIRO_REV.amount;});
       const cur=currentCycle();let d=new Date(cycleBoundsYM(cur.y,cur.m).start);d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
       const out=[];for(let i=0;i<n;i++){const target=ymd(d);let b=gt;Object.keys(ev).forEach(ds=>{if(ds>t&&ds<=target)b+=ev[ds];});out.push({d:target,v:Math.round(b*100)/100,proj:true});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}
       return out;
     }
-  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date)return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});return Math.round(bal*100)/100;}
+  function dGiacAt(dstr){const gt=dGiacToday();if(gt==null)return null;const t=todayStr();let bal=gt;expenses.forEach(e=>{if(!e.date||isRev(e))return;if(e.date>dstr&&e.date<=t)bal-=(isIn(e)?e.amount:-e.amount);});bal+=giroDates(dstr,t).length*GIRO_REV.amount;return Math.round(bal*100)/100;}
   function persist(){}
   var SUBS=[
       {key:"affitto",label:"Affitto",icon:"🏠",macro:"affitto"},
@@ -328,7 +331,7 @@ function calcolaWidget_(DATA) {
       const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),e0=f.e0;
       const r=recurrences.find(x=>x.active&&x.type==="in"&&x.sub==="stipendio");const stip=r?r.amount:1750;
       let sp=expenses.filter(e=>!isIn(e)&&e.date>=s0&&e.date<=t).reduce((a,e)=>a+e.amount,0);
-      try{const g=giacFinePayload();if(g)sp+=g.uscite;}catch(e){}
+      try{const g=giacFinePayload();if(g)sp+=(g.spesa!=null?g.spesa:g.uscite);}catch(e){}
       return {f,stip,sp,diff:stip-sp};
     }
   function ricPeriodo(){const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),f=freeCalc(),e0=f&&f.e0;if(!e0)return null;let paid=0,up=0;
@@ -378,6 +381,13 @@ function calcolaWidget_(DATA) {
       recurrences.push({id:"r-gaia-acqua",amount:120,sub:"acqua",type:"out",freq:"quarterly",startDate:"2027-03-25",decDay:28,note:"Bolletta acqua (trimestrale, stima)",merchant:"Gaia",active:true,generatedUntil:null});
       return true;
     }
+  var GIRO_REV={amount:1140,day:25,from:"2027-01-25"};
+  function recRev(r,ds){return !!r&&r.conto==="rev"&&(!r.contoDal||ds>=r.contoDal);}
+  function isRev(e){return !!e&&e.conto==="rev";}
+  function giroDates(fromExcl,toIncl){const out=[];if(!GIRO_REV||!toIncl)return out;let d=parseYMD(GIRO_REV.from),g=0;while(g<600){const ds=ymd(d);if(ds>toIncl)break;if(!fromExcl||ds>fromExcl)out.push(ds);g++;d=new Date(d.getFullYear(),d.getMonth()+1,GIRO_REV.day);}return out;}
+  var CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
+      affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};
+  function recMigrateConto(){let ch=false;recurrences.forEach(r=>{if(r.contoV)return;r.contoV=1;ch=true;if(r.type!=="in"&&CONTO_MAP[r.sub]){r.conto="rev";r.contoDal=CONTO_MAP[r.sub];}});return ch;}
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; giacHistory = DATA.giacHistory || {};
   processRecurrences();

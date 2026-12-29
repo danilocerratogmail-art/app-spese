@@ -627,8 +627,8 @@ function tx(p,x,y,s,o){const t=mk("text",Object.assign({x,y,"font-size":12,fill:
 const STEP={monthly:1,bimonthly:2,quarterly:3,yearly:12};
 const MAC=Object.fromEntries(MACROS.map(m=>[m.key,m])),CAT=Object.fromEntries([...SUBS,...INCOMES].map(c=>[c.key,c]));
 const PAL={canoni:"#3560C4",utenze:"#D2862A",supermarket:"#2F8F5B",trasporti:"#2B8FA8",servizi:"#7457C8",personali:"#C2508F",ecommerce:"#B8862A",carta_credito:"#5E548E",paghetta_giulia:"#A0466F",varie:"#8C8170"};
-const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null}));
-const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0}));
+const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null,rev:!!a[9]}));
+const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0,revFrom:a[9]||""}));
 const isIn=e=>e.type==="in";
 const lab=s=>(CAT[s]||{label:s}).label,ico=s=>(CAT[s]||{icon:"•"}).icon,macOf=s=>(CAT[s]||{macro:"varie"}).macro;
 function cyc(s){const d=pd(s);let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<CS){m--;if(m<0){m=11;y--}}return y*12+m}
@@ -640,7 +640,7 @@ function occ(r,from,to){const out=[],st=pd(r.start),day=st.getDate(),k=STEP[r.fr
 // entrate da ricorrenti (stipendio, tredicesima) non ancora registrate in un intervallo
 function incUp(from,to){let t=0;RC.forEach(r=>{if(!r.active||r.type!=="in")return;occ(r,from,to).forEach(ds=>{if(!regMonth(r,ds))t+=r.amount})});return t}
 const regMonth=(r,ds)=>EX.some(e=>e.rid===r.id&&e.date.slice(0,7)===ds.slice(0,7));
-function upcoming(from,to){const L=[];RC.forEach(r=>{if(!r.active||r.type==="in")return;occ(r,from,to).forEach(ds=>{if(!regMonth(r,ds))L.push({date:ds,sub:r.sub,amount:r.amount,r})})});return L.sort((a,b)=>a.date<b.date?-1:1)}
+function upcoming(from,to){const L=[];RC.forEach(r=>{if(!r.active||r.type==="in")return;occ(r,from,to).forEach(ds=>{if(!regMonth(r,ds))L.push({date:ds,sub:r.sub,amount:r.amount,r,rev:!!(r.revFrom&&ds>=r.revFrom)})})});return L.sort((a,b)=>a.date<b.date?-1:1)}
 const tom=new Date(tday);tom.setDate(tom.getDate()+1);
 const UP=upcoming(tom,CB.e);
 const a0=ymd(CB.s),a1=ymd(CB.last);
@@ -664,6 +664,14 @@ function countUp(el,to,fmt,dur){fmt=fmt||E;dur=dur||900;const t0=performance.now
 let giac=D.giac||0;
 const futReg=EX.filter(e=>!isIn(e)&&e.date>TODAY&&e.date<=a1).reduce((a,e)=>a+e.amount,0);
 const upTot=UP.reduce((a,x)=>a+x.amount,0);
+// (v241) Giacenza Ing Direct: le voci pagate da Revolut non la toccano; il bonifico mensile verso Revolut sì (non è una spesa)
+const GIRO=D.giro||null;
+function giroIn(from,to){const L=[];if(!GIRO)return L;let d=pd(GIRO.from),g=0;while(d<to&&g<600){if(d>=from)L.push(ymd(d));g++;d=new Date(d.getFullYear(),d.getMonth()+1,GIRO.day)}return L}
+const GIRO_UP=giroIn(tom,CB.e);
+const upIng=UP.filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0)+GIRO_UP.length*(GIRO?GIRO.amount:0);
+const upRev=UP.filter(x=>x.rev).reduce((a,x)=>a+x.amount,0)+EX.filter(e=>!isIn(e)&&e.rev&&e.date>TODAY&&e.date<=a1).reduce((a,e)=>a+e.amount,0);
+const futRegIng=EX.filter(e=>!isIn(e)&&!e.rev&&e.date>TODAY&&e.date<=a1).reduce((a,e)=>a+e.amount,0);
+const outIng=upIng+futRegIng;
 function nextPay(){return D.stip||ymd(CB.e)}
 function payTo(){return nextPay()===ymd(CB.e)?"allo stipendio del "+fd(CB.e):"alla fine del periodo ("+fd(CB.last)+")"}
 
@@ -673,13 +681,14 @@ function curSpent(){let s=0;EX.forEach(e=>{if(!isIn(e)&&inCyc(e,CUR))s+=e.amount
 function drawLead(){const tot=curSpent()+upTot,ov=tot-TARGET;
   $("#crK").textContent=["Domenica","Lunedì","Martedì","Mercoledì","Giovedì","Venerdì","Sabato"][tday.getDay()]+" "+tday.getDate()+" "+MML[tday.getMonth()]+" · periodo "+fd(CB.s)+" – "+fd(CB.last)+" · giorno "+DAY+" di "+TOT_DAYS;
   $("#crH").innerHTML='Hai <span class="g">'+E(giac)+'</span> in banca. Questo periodo '+(ov>0?'stai spendendo <em>'+E(ov)+' più del budget</em>.':'sei <span class="g">'+E(-ov)+' sotto il budget</span>.');
-  $("#crP").textContent="Fino "+payTo()+" escono ancora "+E(upTot+futReg)+(UP.length?" ("+UP.map(x=>lab(x.sub)).join(", ")+")":"")+". Poi ti resteranno circa "+E(giac-upTot-futReg)+".";}
+  {const ni=UP.filter(x=>!x.rev).map(x=>lab(x.sub)).concat(GIRO_UP.length?["bonifico a Revolut"]:[]);
+  $("#crP").textContent="Fino "+payTo()+" escono ancora da Ing Direct "+E(outIng)+(ni.length?" ("+ni.join(", ")+")":"")+(upRev>0.005?", più "+E(upRev)+" pagati da Revolut":"")+". Su Ing Direct ti resteranno circa "+E(giac-outIng)+".";}}
 function drawHero(anim){const gv=$("#gVal");anim?countUp(gv,giac):gv.textContent=E(giac);
   const ks=Object.keys(GIAC_HIST).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();if(!ks.length){$("#gDelta").innerHTML=""}else{const f=GIAC_HIST[ks[0]],dl=giac-f;$("#gDelta").innerHTML='<span class="pill '+(dl<0?"bad":"ok")+'">'+(dl<0?"▼ ":"▲ ")+E(Math.abs(dl))+' da '+MML[pd(ks[0]).getMonth()]+'</span>';}
-  const av=giac-upTot-futReg;
-  $("#avTxt").innerHTML='<b class="n" id="avV" style="color:'+(av<0?css("--bad"):css("--ok"))+'">'+E(av)+'</b><span class="avs">entro il '+fd(CB.last)+', dopo '+E(upTot+futReg)+' ancora in uscita</span>'+
+  const av=giac-outIng;
+  $("#avTxt").innerHTML='<b class="n" id="avV" style="color:'+(av<0?css("--bad"):css("--ok"))+'">'+E(av)+'</b><span class="avs">entro il '+fd(CB.last)+', dopo '+E(outIng)+' ancora in uscita da Ing Direct'+(upRev>0.005?' (più '+E(upRev)+' da Revolut)':'')+'</span>'+
     (ADV?'<span class="avs">comprende lo stipendio del periodo dopo ('+E(ADV.amount)+', arrivato il '+fd(ADV.date)+')</span>':'')+'<div class="dbar"><div class="dt"><i style="width:'+(TFRAC*100)+'%"></i><em style="left:'+(TFRAC*100)+'%"></em></div><div class="dl3"><span>'+fd(CB.s)+'</span><span><b>oggi · giorno '+DAY+' di '+TOT_DAYS+'</b></span><span>'+fd(CB.last)+'</span></div></div>';if(anim)countUp($("#avV"),av);
-  $("#rail").innerHTML=UP.map(x=>'<li><span class="d">'+fd(x.date)+'</span><span class="dot"></span><span class="t">'+ico(x.sub)+" "+esc(lab(x.sub))+'</span><span class="v m n">−'+E(x.amount)+'</span></li>').join("")+(nextPay()===ymd(CB.e)?'<li class="pay"><span class="d">'+fd(CB.e)+'</span><span class="dot"></span><span class="t">💼 Stipendio</span><span class="v n">+'+E(INCOME)+'</span></li>':'<li class="pay"><span class="d">'+fd(CB.last)+'</span><span class="dot"></span><span class="t">🏁 Fine periodo'+(ADV?' · stipendio già arrivato il '+fd(ADV.date):'')+'</span><span class="v n">'+E(av)+'</span></li>');
+  $("#rail").innerHTML=UP.map(x=>({d:x.date,h:'<li><span class="d">'+fd(x.date)+'</span><span class="dot"></span><span class="t">'+ico(x.sub)+" "+esc(lab(x.sub))+(x.rev?' <small style="opacity:.7">· Revolut</small>':'')+'</span><span class="v m n">−'+E(x.amount)+'</span></li>'})).concat(GIRO_UP.map(ds=>({d:ds,h:'<li><span class="d">'+fd(ds)+'</span><span class="dot"></span><span class="t">🔄 Bonifico a Revolut</span><span class="v m n">−'+E(GIRO.amount)+'</span></li>'}))).sort((a,b)=>a.d<b.d?-1:1).map(o=>o.h).join("")+(nextPay()===ymd(CB.e)?'<li class="pay"><span class="d">'+fd(CB.e)+'</span><span class="dot"></span><span class="t">💼 Stipendio</span><span class="v n">+'+E(INCOME)+'</span></li>':'<li class="pay"><span class="d">'+fd(CB.last)+'</span><span class="dot"></span><span class="t">🏁 Fine periodo'+(ADV?' · stipendio già arrivato il '+fd(ADV.date):'')+'</span><span class="v n">'+E(av)+'</span></li>');
   $("#railK").textContent=nextPay()===ymd(CB.e)?"Da qui allo stipendio":"Da qui a fine periodo";}
 function drawPeriod(){const sp=curSpent(),tot=sp+upTot,ov=tot-TARGET;const sc=Math.max(tot,TARGET)*1.02;
   $("#pT").innerHTML=ov>0?'Periodo oltre budget di <em>'+E(ov)+'</em>':'Nel budget: restano <span class="g">'+E(-ov)+'</span>';
@@ -702,7 +711,7 @@ function drawCmp(){const P=CUR-1,pb=cb(P),off=DAY-1;const lim=new Date(pb.s);lim
 function drawGiac(){const s=$("#giSvg");s.innerHTML="";const W=640,H=260,L=52,R=16,T=26,B=30;
   const ks=Object.keys(GIAC_HIST).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<TODAY).sort();const pts=ks.map(k=>({d:k,v:GIAC_HIST[k]}));pts.push({d:TODAY,v:giac,today:true});
   // rotta futura a ogni fine periodo (22): giacenza − uscite in arrivo + entrate da ricorrenti (stipendio, tredicesima)
-  const fut=[];const tm=new Date(pd(TODAY).getTime()+864e5),b0=cb(CUR);const fN=(f,t,inOnly)=>EX.reduce((a,e)=>{if(e.date<=TODAY||e.date<f||e.date>t)return a;if(isIn(e))return a+e.amount;return inOnly?a:a-e.amount},0);let v=giac-upTot-futReg+incUp(tm,b0.e)+fN(TODAY,a1,true);fut.push({d:ymd(b0.last),v});for(let i=1;i<=5;i++){const b=cb(CUR+i);v+=incUp(b.s,b.e)-upcoming(b.s,b.e).reduce((a,x)=>a+x.amount,0)+fN(ymd(b.s),ymd(b.last));fut.push({d:ymd(b.last),v})}
+  const fut=[];const tm=new Date(pd(TODAY).getTime()+864e5),b0=cb(CUR);const fN=(f,t,inOnly)=>EX.reduce((a,e)=>{if(e.rev||e.date<=TODAY||e.date<f||e.date>t)return a;if(isIn(e))return a+e.amount;return inOnly?a:a-e.amount},0);let v=giac-outIng+incUp(tm,b0.e)+fN(TODAY,a1,true);fut.push({d:ymd(b0.last),v});for(let i=1;i<=5;i++){const b=cb(CUR+i);v+=incUp(b.s,b.e)-upcoming(b.s,b.e).filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0)-giroIn(b.s,b.e).length*(GIRO?GIRO.amount:0)+fN(ymd(b.s),ymd(b.last));fut.push({d:ymd(b.last),v})}
   const all=pts.concat(fut),t0=pd(all[0].d).getTime(),t1=pd(all[all.length-1].d).getTime();
   const mx=Math.ceil(Math.max(...all.map(p=>p.v))/5000)*5000,mn=Math.min(0,Math.floor(Math.min(...all.map(p=>p.v))/5000)*5000);
   const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
