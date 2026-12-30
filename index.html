@@ -368,8 +368,8 @@
   .fhero .s{font-size:15px;font-weight:600;color:#DCD7C9;margin-top:6px}
   .fhero .tr{height:10px;border-radius:6px;background:#3A3830;margin-top:16px;position:relative;overflow:hidden}.fhero .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.fhero .tr b{position:absolute;top:0;bottom:0;width:3px;background:#F4F1EA}
   .fhero .lb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#C9C4B6;margin-top:6px}
-  #bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;width:min(calc(100% - 28px),560px);height:68px;background:#14130F;border-radius:24px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 30px rgba(20,19,15,.28)}
-  #bnav button{background:none;border:0;color:#C9C4B6;font:700 12px 'Hanken Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:56px;min-height:48px;justify-content:center}
+  #bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;width:min(calc(100% - 20px),640px);height:68px;background:#14130F;border-radius:24px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 30px rgba(20,19,15,.28)}
+  #bnav button{background:none;border:0;color:#C9C4B6;font:700 12px 'Hanken Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:44px;min-height:48px;justify-content:center}
   #bnav button.on{color:#F4F1EA}
   #bnav .plus{width:56px;height:56px;min-width:56px;border-radius:18px;background:#1F7A4D;color:#fff;font-size:30px;font-weight:600;margin-top:-28px;box-shadow:0 8px 20px rgba(31,122,77,.45)}
   body.has-bnav .undo-toast{bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -559,6 +559,7 @@
   .y-tbl tbody tr:last-child td{border-bottom:none;}
   .y-pos{color:var(--green);font-weight:700;}
   .y-neg{color:var(--red);font-weight:700;}
+  @media(max-width:420px){#bnav button{font-size:10.5px;min-width:40px}#bnav button svg{width:20px;height:20px}#bnav .plus{width:50px;height:50px;min-width:50px}}
 </style>
 </head>
 <body>
@@ -1019,8 +1020,10 @@
 <nav id="bnav" class="hidden" aria-label="Navigazione">
   <button type="button" class="on" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
   <button type="button" data-nav="cr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Cruscotto</button>
-  <button type="button" class="plus" data-nav="add" aria-label="Aggiungi spesa">+</button>
   <button type="button" data-nav="bu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Budget</button>
+  <button type="button" class="plus" data-nav="add" aria-label="Aggiungi spesa">+</button>
+  <button type="button" data-nav="dd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Scopri</button>
+  <button type="button" data-nav="rx"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Revolut</button>
   <button type="button" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Altro</button>
 </nav>
 
@@ -5747,7 +5750,7 @@
     {const bn=$("bnav"),fb=$("fab");document.body.classList.add("has-bnav");
      const sync=()=>bn.classList.toggle("hidden",fb.classList.contains("hidden"));sync();new MutationObserver(sync).observe(fb,{attributes:true,attributeFilter:["class"]});
      bn.addEventListener("click",ev=>{const b=ev.target.closest("[data-nav]");if(!b)return;const k=b.dataset.nav;
-       if(k==="add")fb.click();else if(k==="cr"||k==="bu")nxOpen(k);
+       if(k==="add")fb.click();else if(k==="cr"||k==="bu"||k==="dd"||k==="rx")nxOpen(k);
        else if(k==="home"){const t=document.querySelector('#tabBar [data-tab="oggi"]');if(t)t.click();scrollTo({top:0,behavior:"smooth"});}
        else if(k==="more"){const t=document.querySelector('#tabBar [data-tab="str"]');if(t)t.click();const tb=$("tabBar");if(tb)tb.scrollIntoView({behavior:"smooth",block:"start"});}});
      $("freeHero").onclick=()=>nxOpen("bu");
