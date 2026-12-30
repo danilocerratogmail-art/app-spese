@@ -255,7 +255,7 @@ function calcolaWidget_(DATA) {
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
-      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
       recurrences.forEach(r=>{
         if(!r.active)return;
         const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -738,6 +738,12 @@ function calcolaWidget_(DATA) {
           D.forEach((d,i)=>{if(d<until)room=Math.min(room,sl[i])});const q=Math.max(0,Math.floor(Math.min(o.want,room)*100)/100);o.q1=q;if(q>0)D.forEach((d,i)=>{if(d<until)sl[i]-=q})});
         items.forEach(o=>{o.bal+=o.q1||0;o.st.push({bal:o.bal,q:o.q1||0,next:o.next,target:o.tg,paid:o.paid,before:o.before})})});
       items.forEach(o=>{delete o.bal;delete o.pi;delete o.paid;delete o.before;delete o.next;delete o.tg;delete o.want;delete o.q1});return items}
+  function recMigrateTari(){
+      if(todayStr()>="2028-01-25")return false;
+      if(recurrences.some(r=>r.id==="r-tari"||r.sub==="tari"))return false;
+      recurrences.push({id:"r-tari",amount:300,sub:"tari",type:"out",freq:"yearly",startDate:"2028-01-25",note:"TARI rata unica (stima, da correggere con l'avviso)",merchant:"Comune di Massa",active:true,generatedUntil:null,conto:"rev",contoDal:"2028-01-25",contoV:1});
+      return true;
+    }
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; revAnchor = DATA.revAnchor || null; giacHistory = DATA.giacHistory || {};
   processRecurrences();
