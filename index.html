@@ -3509,7 +3509,9 @@
     const foto=[];const an=revAnc();if(g!=null&&an){let d=new Date(parseYMD(an.date).getFullYear(),parseYMD(an.date).getMonth(),cycleStart-1);if(ymd(d)<an.date)d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);
       while(ymd(d)<t){const ds=ymd(d);let v=g;expenses.forEach(x=>{if(isRev(x)&&x.date>ds&&x.date<=t)v-=isIn(x)?x.amount:-x.amount;});v-=giroDates(ds,t).length*giroCfg().amount;foto.push({d:ds,v:r2(v)});d=new Date(d.getFullYear(),d.getMonth()+1,cycleStart-1);}}
     let sb=g||0;const serie=[{d:t,v:r2(sb)}];ev.forEach(x=>{sb+=x.a;serie.push({d:x.d,v:r2(sb)});});
-    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,foto,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||"",s:x.s||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
+    // (v255) serie lunga 36 mesi per il Margine di Sicurezza a 24 mesi (ogni giorno guarda avanti almeno 12 mesi)
+    const h3=new Date(parseYMD(t));h3.setFullYear(h3.getFullYear()+3);let s3=g||0;const serie3=[{d:t,v:r2(s3)}];revEvents(t,ymd(h3)).forEach(x=>{s3+=x.a;serie3.push({d:x.d,v:r2(s3)});});
+    return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,serie3,foto,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||"",s:x.s||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
   // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
   const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
     affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};
