@@ -835,7 +835,7 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
       <div class="rxs-r"><div class="rxs-h">Se non spendi, cresce così</div><div class="rxs-bars" id="rxSb"></div><div class="rxs-f" id="rxSf"></div></div>
     </section>
     <section class="card c12 sec rv rxj" id="s-rxjar" data-name="Accantonamenti">
-      <div class="rxj-h"><div><h2>Accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente: si riempie con la quota di ogni bonifico e diventa verde quando basta per pagarla.</div></div>
+      <div class="rxj-h"><div><h2>Accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente. A ogni bonifico riceve quanto serve per essere pieno giusto alla scadenza e si ferma quando basta; il bonifico resta lo stesso, e se i soldi non bastano per tutti hanno la precedenza le scadenze più vicine. Diventa verde quando può pagare.</div></div>
         <div class="rxj-ctl"><button class="rxj-play" id="rxJp" aria-label="Riproduci">▶</button><div class="rxj-m" id="rxJm"></div></div></div>
       <input type="range" class="rxj-rg" id="rxJr" min="0" max="23" step="1" value="0">
       <div class="rxj-ticks" id="rxJt"></div>
@@ -1355,6 +1355,26 @@ function drawRxAgenda(){const el=$("#rxAg");if(!REV||!REV.cal){el.innerHTML="";r
 // v250: recipienti. Per ogni spesa non mensile pagata da Revolut una "busta" che riceve quota = costo annuo / 12 a ogni bonifico
 // e si svuota quando la spesa viene pagata. Verde quando il contenuto basta per la prossima scadenza.
 const PERY={monthly:12,bimonthly:6,quarterly:4,yearly:1};let JM=0,JT=null;
+/* (v264) recipienti degli accantonamenti, con il bonifico che resta uguale:
+   - ogni recipiente chiede quanto serve per arrivare pieno giusto alla prossima scadenza ((importo − già dentro) ÷ bonifici che mancano);
+   - senza scadenza (TARI stimata) chiede la quota normale; nessuno supera l'importo che deve pagare (tetto);
+   - ma i recipienti tutti insieme non possono tenere più soldi di quelli che su Revolut ci sono davvero (saldo previsto giorno per giorno):
+     a ogni bonifico le quote si assegnano prima alle scadenze più vicine, finché c'è posto. Quello che manca lo copre il saldo comune. */
+function jarAlloc(items,ms,S3,day){const nd=s=>{const a=s.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])},ys=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const left=(md,until)=>{let c=0,x=nd(md);while(ys(x)<until&&c<60){c++;x=new Date(x.getFullYear(),x.getMonth()+1,day)}return Math.max(1,c)};
+  const P=(S3||[]).filter(p=>p&&p.d).slice().sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+  const sAt=d=>{let v=null;for(const p of P){if(p.d<=d)v=p.v;else break}return v};
+  items.forEach(o=>{o.bal=0;o.pi=0;o.st=[]});
+  ms.forEach((md,mi)=>{
+    items.forEach(o=>{o.paid=null;o.before=null;while(o.pi<o.pays.length&&o.pays[o.pi].d<md){if(mi>0){o.paid=o.pays[o.pi];o.before=o.bal}o.bal=Math.max(0,o.bal-o.pays[o.pi].a);o.pi++}
+      o.next=o.pays[o.pi]||null;o.tg=o.next?o.next.a:(o.est?300:o.q*12);
+      const want=o.next?Math.max(0,o.next.a-o.bal)/left(md,o.next.d):o.q;o.want=Math.max(0,Math.min(want,o.tg-o.bal))});
+    // posto libero: saldo previsto − recipienti (con i loro pagamenti) in ogni giorno da questo bonifico in poi
+    const D=[md].concat(P.filter(p=>p.d>md).map(p=>p.d)),sl=D.map(d=>{let v=sAt(d);if(v==null)return Infinity;items.forEach(o=>{let b=o.bal;for(let i=o.pi;i<o.pays.length&&o.pays[i].d<=d;i++)b=Math.max(0,b-o.pays[i].a);v-=b});return v});
+    items.slice().sort((a,b)=>(a.next?a.next.d:"9999")<(b.next?b.next.d:"9999")?-1:1).forEach(o=>{if(!(o.want>0)){o.q1=0;return}const until=o.next?o.next.d:"9999";let room=Infinity;
+      D.forEach((d,i)=>{if(d<until)room=Math.min(room,sl[i])});const q=Math.max(0,Math.floor(Math.min(o.want,room)*100)/100);o.q1=q;if(q>0)D.forEach((d,i)=>{if(d<until)sl[i]-=q})});
+    items.forEach(o=>{o.bal+=o.q1||0;o.st.push({bal:o.bal,q:o.q1||0,next:o.next,target:o.tg,paid:o.paid,before:o.before})})});
+  items.forEach(o=>{delete o.bal;delete o.pi;delete o.paid;delete o.before;delete o.next;delete o.tg;delete o.want;delete o.q1});return items}
 function jarModel(){const G=D.giro;if(!G||!G.amount)return null;const f0=pd(G.from);let d0=new Date(f0.getFullYear(),f0.getMonth(),G.day);if(d0<f0)d0=new Date(f0.getFullYear(),f0.getMonth()+1,G.day);
   const T=pd(TODAY);while(d0<T){d0=new Date(d0.getFullYear(),d0.getMonth()+1,G.day)}
   const months=[];for(let k=0;k<24;k++)months.push(new Date(d0.getFullYear(),d0.getMonth()+k,G.day));const end=new Date(d0.getFullYear(),d0.getMonth()+36,G.day);
@@ -1364,9 +1384,7 @@ function jarModel(){const G=D.giro;if(!G||!G.amount)return null;const f0=pd(G.fr
   Object.values(byKey).forEach(o=>{o.pays.sort((a,b)=>a.d<b.d?-1:1);items.push(o)});
   if(!items.some(o=>o.k==="tari"))items.push({k:"tari",n:"TARI (stima)",ic:ico("tari")||"🗑️",q:300/12,pays:[],est:1});
   // simulazione: a ogni mese (giorno del bonifico) entra la quota; le spese escono nella loro data
-  items.forEach(o=>{let bal=0,pi=0;o.st=months.map((m,mi)=>{const md=ymd(m);let paid=null,before=null;
-      while(pi<o.pays.length&&o.pays[pi].d<md){if(mi>0){paid=o.pays[pi];before=bal}bal=Math.max(0,bal-o.pays[pi].a);pi++}/* dopo il pagamento il recipiente riparte: l'eventuale differenza l'ha coperta il saldo comune */
-      bal+=o.q;const next=o.pays[pi]||null;return {bal,next,target:next?next.a:(o.est?300:o.q*12),paid,before}})});
+  jarAlloc(items,months.map(ymd),(REV&&(REV.serie3||REV.serie))||[],G.day);
   items.sort((a,b)=>b.q-a.q);return {months,items}}
 function jarSvg(o,st,i){const W=120,H=150,fill=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,neg=false;
   const c1=ok?"#7BE36A":neg?"#FF8A7A":"#8E7BFF",c2=ok?"#1F9E4A":neg?"#D94A36":"#4B2FD0",id="jc"+i,lv=H-12-(H-34)*fill;
@@ -1397,11 +1415,11 @@ function ringSvg(o,st,i){const rc=RCOL[o.n]||RPAL[i%RPAL.length],f=Math.max(0,Ma
 function drawRxJars(){$("#rxJg").className="rxj-g "+(JST==="jar"?"":JST);const M=jarModel(),g=$("#rxJg");if(!M){g.innerHTML='<p class="sub">Imposta il bonifico per vedere gli accantonamenti.</p>';return}const k=Math.min(JM,23),m=M.months[k];
   $("#rxJm").innerHTML=MLONG[m.getMonth()]+' '+m.getFullYear()+'<small>dopo il bonifico del '+m.getDate()+' '+MM[m.getMonth()]+'</small>';$("#rxJr").value=k;
   $("#rxJt").innerHTML=M.months.map((x,i)=>'<span class="'+(i===k?"on":"")+'">'+(x.getMonth()===0?"<b>"+String(x.getFullYear()).slice(2)+"</b>":MM[x.getMonth()].slice(0,3))+'</span>').join("");
-  let tot=0,okn=0,qs=0;g.innerHTML=M.items.map((o,i)=>{const st=o.st[k];const v=st.bal;tot+=v;qs+=o.q;const ok=v>=st.target-0.01;if(ok)okn++;
+  let tot=0,okn=0,qs=0;g.innerHTML=M.items.map((o,i)=>{const st=o.st[k];const v=st.bal;tot+=v;qs+=st.q;const ok=v>=st.target-0.01;if(ok)okn++;
     const cls=ok?"ok":st.paid?"paid":"";
     const dl=st.paid?(st.before>=st.paid.a-0.01?'Pagata il '+fd(st.paid.d)+' ✓':'Pagata il '+fd(st.paid.d)+' · '+E(st.paid.a-st.before)+' dal saldo comune'):ok?'Pronta'+(st.next?' per il '+fd(st.next.d):''):st.next?'Scade il '+fd(st.next.d)+' '+pd(st.next.d).getFullYear():'Data da definire';
-    return '<div class="jar '+cls+'">'+(JST==="gauge"?gaugeSvg(o,st,i):JST==="ring"?ringSvg(o,st,i):jarSvg(o,st,i))+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">+'+E2(o.q)+' a ogni bonifico</div><span class="jd">'+dl+'</span></div>'}).join("");
-  $("#rxJsum").innerHTML='<div>Messo da parte nei recipienti<b class="n">'+E(tot)+'</b></div><div>Quota mensile per le scadenze<b class="n">'+E(qs)+'</b></div><div>Recipienti pronti<b>'+okn+' di '+M.items.length+'</b></div>';}
+    return '<div class="jar '+cls+'">'+(JST==="gauge"?gaugeSvg(o,st,i):JST==="ring"?ringSvg(o,st,i):jarSvg(o,st,i))+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">'+(st.q>0.005?'+'+E2(st.q)+' con questo bonifico':st.bal>=st.target-0.01?'piena: niente quota':'questo mese niente: prima le scadenze più vicine')+'</div><span class="jd">'+dl+'</span></div>'}).join("");
+  $("#rxJsum").innerHTML='<div>Messo da parte nei recipienti<b class="n">'+E(tot)+'</b></div><div>Quote di questo bonifico<b class="n">'+E(qs)+'</b></div><div>Recipienti pronti<b>'+okn+' di '+M.items.length+'</b></div>';}
 $("#rxJr").oninput=e=>{JM=+e.target.value;drawRxJars()};
 $("#rxJp").onclick=()=>{if(JT){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}if(JM>=23)JM=0;$("#rxJp").textContent="❚❚";drawRxJars();JT=setInterval(()=>{if(JM>=23){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}JM++;drawRxJars()},700)};
 /* (v251) Margine di Sicurezza: per ogni giorno, il saldo più basso che Revolut toccherà da quel giorno in poi (12 mesi di movimenti previsti). È quanto si può togliere senza che un pagamento resti scoperto. */
