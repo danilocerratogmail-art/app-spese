@@ -215,6 +215,20 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .rxm-r{position:relative;min-height:220px;padding-top:58px}.rxm-ch svg{width:100%;display:block;touch-action:none}
 .rxm-tip{position:absolute;top:0;right:0;font-size:13px;color:#ffffffcc;text-align:right}.rxm-tip b{display:block;font-size:20px;color:#fff}
 @media(max-width:700px){.rxm{grid-template-columns:1fr;gap:12px}.rxm-v{font-size:52px}.rxm-r{min-height:190px}}
+/* ---------- v258 import estratto conto ---------- */
+.rxi-h{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+.rxi-btn{padding:12px 18px;border-radius:12px;font-weight:800;background:#7C5CFF;color:#fff;cursor:pointer;box-shadow:0 8px 20px -8px #7C5CFF;white-space:nowrap}
+.rxi-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 12px}
+.rxi-sum div{background:var(--card2,#F4F1EA);border-radius:14px;padding:10px 12px}.rxi-sum b{display:block;font-size:22px}.rxi-sum span{font-size:12px;color:var(--ink2)}
+.rxi-row{display:grid;grid-template-columns:24px 86px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line);font-size:14px}
+.rxi-row .d{color:var(--ink2);font-size:12.5px}.rxi-row .a{font-weight:800;text-align:right;white-space:nowrap}
+.rxi-row .t{font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;display:inline-block;margin-top:3px}
+.t-ok{background:#D6F2E2;color:#0F5132}.t-fix{background:#FDE7CC;color:#7A4200}.t-new{background:#E7E0FF;color:#3B22B8}.t-giro{background:#ECE7DC;color:#5E594E}.t-dup{background:#ECE7DC;color:#8A857A}
+.rxi-row select,.rxi-row input[type=text]{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);max-width:100%}
+.rxi-ed{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.rxi-go{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.rxi-go button{padding:12px 18px;border-radius:12px;font-weight:800;border:0;cursor:pointer}
+.rxi-go .y{background:#1F7A4D;color:#fff}.rxi-go .n{background:var(--card2,#ECE7DC);color:var(--ink)}
+@media(max-width:700px){.rxi-row{grid-template-columns:22px 1fr auto}.rxi-row>.d{grid-column:2/4;order:-1}}
 /* ---------- v253 disponibilità spendibile ---------- */
 .rxs{display:grid;grid-template-columns:320px 1fr;gap:28px;padding:26px 28px;border:0;color:#fff;background:linear-gradient(150deg,#123B5E,#0A1F33);box-shadow:0 18px 44px -26px #1A5A8C;position:relative;overflow:hidden}
 .rxs-k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ffffffb0}
@@ -788,6 +802,11 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div class="rxj-g" id="rxJg"></div>
       <div class="rxj-sum" id="rxJsum"></div>
     </section>
+    <section class="card c12 sec rv rxi" id="s-rximp" data-name="Estratto conto">
+      <div class="rxi-h"><div><h2>Carica l'estratto conto Revolut</h2><div class="sub">Dall'app Revolut: Conto → Estratti conto → Excel/CSV. L'app abbina i movimenti a quelli previsti, corregge gli importi, ti propone le spese che mancano e riallinea il saldo. Il file resta sul telefono.</div></div>
+        <label class="rxi-btn">⬆ Carica CSV<input type="file" id="rxImpF" accept=".csv,text/csv" hidden></label></div>
+      <div id="rxImpOut"></div>
+    </section>
     <section class="card c12 sec rv" id="s-rxxls" data-name="Excel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div><h2>Movimenti Revolut in Excel</h2><div class="sub" id="rxXs">Le spese già pagate con Revolut e i movimenti previsti nei prossimi 12 mesi, con il saldo dopo ognuno.</div></div>
       <button class="btn" id="rxXls" style="padding:12px 18px;border-radius:12px;font-weight:800;background:#1E1550;color:#fff;border:0;cursor:pointer">⬇ Scarica Excel</button>
@@ -837,7 +856,7 @@ function tx(p,x,y,s,o){const t=mk("text",Object.assign({x,y,"font-size":12,fill:
 const STEP={monthly:1,bimonthly:2,quarterly:3,yearly:12};
 const MAC=Object.fromEntries(MACROS.map(m=>[m.key,m])),CAT=Object.fromEntries([...SUBS,...INCOMES].map(c=>[c.key,c]));
 const PAL={canoni:"#3560C4",utenze:"#D2862A",supermarket:"#2F8F5B",trasporti:"#2B8FA8",servizi:"#7457C8",personali:"#C2508F",ecommerce:"#B8862A",carta_credito:"#5E548E",paghetta_giulia:"#A0466F",varie:"#8C8170"};
-const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null,rev:!!a[9]}));
+const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null,rev:!!a[9],revTx:a[10]||null}));
 const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0,revFrom:a[9]||""}));
 const isIn=e=>e.type==="in";
 const lab=s=>(CAT[s]||{label:s}).label,ico=s=>(CAT[s]||{icon:"•"}).icon,macOf=s=>(CAT[s]||{macro:"varie"}).macro;
@@ -1682,6 +1701,49 @@ function rxExport(){const R0=EX.filter(e=>e.rev).sort((a,b)=>a.date<b.date?1:a.d
     const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download="Movimenti Revolut "+TODAY+".xlsx";doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     toast("Excel pronto: "+R0.length+" registrati, "+C.length+" previsti")}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
 $("#rxXls").onclick=rxExport;
+/* (v258) Estratto conto Revolut (CSV): Tipo,Prodotto,Data di inizio,Data di completamento,Descrizione,Importo,Costo,Valuta,State,Saldo */
+function csvRows(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","||c===";"){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);if(row.some(x=>x.trim()))out.push(row);row=[];f=""}else f+=c}row.push(f);if(row.some(x=>x.trim()))out.push(row);return out}
+const nrm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+let RXI=null;
+function rxParse(text){const R0=csvRows(text.replace(/^\uFEFF/,""));if(R0.length<2)throw new Error("File vuoto");const H=R0[0].map(h=>nrm(h)),ix=n=>H.findIndex(h=>h.startsWith(n));
+  const iT=ix("tipo"),iS=ix("data di inizio"),iD=ix("descrizione"),iA=ix("importo"),iC=ix("costo"),iV=ix("valuta"),iSt=ix("state"),iB=ix("saldo");
+  if(iS<0||iD<0||iA<0)throw new Error("Non sembra un estratto Revolut in CSV");
+  const num=v=>{v=String(v||"").trim().replace(/\s/g,"");if(!v)return 0;if(/,\d{1,2}$/.test(v)&&v.indexOf(".")>-1&&v.lastIndexOf(".")<v.lastIndexOf(","))v=v.replace(/\./g,"").replace(",",".");else if(/,\d{1,2}$/.test(v))v=v.replace(",",".");return parseFloat(v)||0};
+  return R0.slice(1).map(r=>{const st=nrm(r[iSt]||"completato"),start=(r[iS]||"").trim();return {tipo:(r[iT]||"").trim(),start,date:start.slice(0,10),desc:(r[iD]||"").trim(),amt:num(r[iA]),fee:num(r[iC]),cur:(r[iV]||"EUR").trim(),st,bal:(r[iB]||"").trim()===""?null:num(r[iB])}})
+   .filter(x=>/^\d{4}-\d{2}-\d{2}/.test(x.date)&&!/rifiutat|annullat|revert|declin|fallit/.test(x.st)&&(!x.cur||x.cur==="EUR"))}
+function rxMatch(rows){const used=new Set(),RV=EX.filter(e=>e.rev);const have=new Set(EX.map(e=>e.revTx).filter(Boolean));
+  const dd=(a,b)=>Math.abs((pd(a)-pd(b))/864e5);
+  const sim=(desc,e)=>{const d=nrm(desc),w=[nrm(e.merchant),nrm(e.note),nrm(lab(e.sub))].filter(Boolean);return w.some(x=>x&&(d.includes(x)||x.includes(d)||x.split(" ").some(t=>t.length>=4&&d.includes(t))))};
+  return rows.map(r=>{const net=r.amt-r.fee,key=r.start+"|"+net.toFixed(2)+"|"+nrm(r.desc);const o={...r,net,key,pend:/sospes|pending/.test(r.st)};
+    if(have.has(key)){o.k="dup";return o}
+    if(net>0){o.k=/ricarica|top/i.test(r.tipo)||/pagamento da danilo cerrato/i.test(r.desc)?"giro":"in";o.on=o.k==="in";o.sub="entrate_extra";o.name=r.desc;return o}
+    const out=-net,cand=RV.filter(e=>!isIn(e)&&!used.has(e.id)&&!e.revTx&&dd(e.date,r.date)<=4);
+    let m=cand.find(e=>Math.abs(e.amount-out)<0.01&&dd(e.date,r.date)<=4);
+    if(m){used.add(m.id);o.k="ok";o.e=m;return o}
+    m=cand.filter(e=>e.rid&&sim(r.desc,e)).sort((a,b)=>dd(a.date,r.date)-dd(b.date,r.date))[0];
+    if(m){used.add(m.id);o.k="fix";o.e=m;o.on=true;return o}
+    o.k="new";o.on=true;o.name=r.desc.replace(/^pagamento (con carta )?(a|presso) /i,"");o.sub=(()=>{try{return P.__nxGuessSub(o.name)}catch(e){return null}})()||"varie";return o})}
+function rxImpDraw(){const el=$("#rxImpOut");if(!RXI){el.innerHTML="";return}const L=RXI.rows,cnt=k=>L.filter(x=>x.k===k).length;
+  const opts=sel=>SUBS.filter(c=>c.macro!=="entrate").slice().sort((a,b)=>a.label.localeCompare(b.label)).map(c=>'<option value="'+c.key+'"'+(c.key===sel?" selected":"")+'>'+c.icon+' '+esc(c.label)+'</option>').join("");
+  const T={ok:["t-ok","✓ Già in app"],fix:["t-fix","Importo diverso"],new:["t-new","Da aggiungere"],giro:["t-giro","Giroconto, non è una spesa"],in:["t-new","Entrata"],dup:["t-dup","Già importato"]};
+  el.innerHTML='<div class="rxi-sum"><div><b class="n">'+E2(RXI.saldo)+'</b><span>saldo dall\'estratto'+(RXI.pend?' (con '+E2(-RXI.pend)+' in sospeso)':'')+'</span></div><div><b>'+cnt("ok")+'</b><span>già in app</span></div><div><b>'+cnt("fix")+'</b><span>importi da correggere</span></div><div><b>'+(cnt("new")+cnt("in"))+'</b><span>da aggiungere</span></div><div><b>'+cnt("giro")+'</b><span>giroconti</span></div></div>'+
+   L.map((x,i)=>{const [c,t]=T[x.k];const tick=(x.k==="fix"||x.k==="new"||x.k==="in")?'<input type="checkbox" data-on="'+i+'"'+(x.on?" checked":"")+'>':'<span></span>';
+     let extra="";if(x.k==="ok")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' · '+fd(x.e.date)+'</div>';
+     if(x.k==="fix")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' del '+fd(x.e.date)+': in app '+E2(x.e.amount)+' → reale <b>'+E2(-x.net)+'</b> (solo questo addebito)</div>';
+     if(x.k==="new"||x.k==="in")extra='<div class="rxi-ed"><input type="text" data-nm="'+i+'" value="'+esc(x.name)+'"><select data-sb="'+i+'">'+(x.k==="in"?INCOMES.map(c=>'<option value="'+c.key+'"'+(c.key===x.sub?" selected":"")+'>'+c.icon+' '+esc(c.label)+'</option>').join(""):opts(x.sub))+'</select></div>';
+     return '<div class="rxi-row">'+tick+'<div class="d">'+fd(x.date)+' '+x.date.slice(0,4)+(x.pend?' · in sospeso':'')+'</div><div>'+esc(x.desc)+'<br><span class="t '+c+'">'+t+'</span>'+extra+'</div><div class="a n" style="color:'+(x.net>0?"var(--ok)":"inherit")+'">'+(x.net>0?"+":"")+E2(x.net)+'</div></div>'}).join("")+
+   '<div class="rxi-go"><button class="y" id="rxImpGo">Applica e riallinea il saldo a '+E2(RXI.saldo)+'</button><button class="n" id="rxImpNo">Annulla</button></div>';
+  $$("#rxImpOut [data-on]").forEach(b=>b.onchange=()=>{L[+b.dataset.on].on=b.checked});
+  $$("#rxImpOut [data-nm]").forEach(b=>b.oninput=()=>{L[+b.dataset.nm].name=b.value});
+  $$("#rxImpOut [data-sb]").forEach(b=>b.onchange=()=>{L[+b.dataset.sb].sub=b.value});
+  $("#rxImpNo").onclick=()=>{RXI=null;rxImpDraw()};
+  $("#rxImpGo").onclick=()=>{const op={add:[],fix:[],conf:[],saldo:RXI.saldo};
+    L.forEach(x=>{if(x.k==="ok")op.conf.push({id:x.e.id,revTx:x.key});else if(x.k==="fix"&&x.on)op.fix.push({id:x.e.id,amount:-x.net,revTx:x.key});
+      else if((x.k==="new"||x.k==="in")&&x.on)op.add.push({date:x.date,amount:Math.abs(x.net),sub:x.sub,merchant:x.name,note:"",type:x.k==="in"?"in":"out",revTx:x.key})});
+    try{const r=P.__nxRevImport(op);toast("Estratto applicato: "+r.a+" aggiunte, "+r.f+" corrette, saldo "+E2(RXI.saldo));setTimeout(()=>{location.hash="#rx";location.reload()},900)}catch(e){console.error(e);toast("Non riuscito")}}}
+$("#rxImpF").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const rows=rxParse(String(rd.result));if(!rows.length)throw new Error("Nessun movimento in euro");
+    const done=rows.filter(x=>!/sospes|pending/.test(x.st)&&x.bal!=null),last=done.length?done.slice().sort((a,b)=>a.start<b.start?-1:1).pop().bal:(REV&&REV.oggi)||0,pend=rows.filter(x=>/sospes|pending/.test(x.st)).reduce((a,x)=>a+(x.amt-x.fee),0);
+    RXI={rows:rxMatch(rows).sort((a,b)=>a.start<b.start?1:-1),saldo:Math.round((last+pend)*100)/100,pend:Math.round(pend*100)/100};rxImpDraw();$("#rxImpOut").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){toast(e.message||"File non letto")}ev.target.value=""};rd.readAsText(f)};
 // v198: esporta in Excel la tabella «Spese, entrate e avanzo, periodo per periodo» (stesso ordine: dal più recente)
 $("#ddBilX").onclick=()=>{if(!ddBilL.length){toast("Nessun periodo da esportare");return}
   const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),r2=v=>Math.round(v*100)/100;
