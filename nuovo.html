@@ -765,6 +765,10 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div class="rxj-g" id="rxJg"></div>
       <div class="rxj-sum" id="rxJsum"></div>
     </section>
+    <section class="card c12 sec rv" id="s-rxxls" data-name="Excel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div><h2>Movimenti Revolut in Excel</h2><div class="sub" id="rxXs">Le spese già pagate con Revolut e i movimenti previsti nei prossimi 12 mesi, con il saldo dopo ognuno.</div></div>
+      <button class="btn" id="rxXls" style="padding:12px 18px;border-radius:12px;font-weight:800;background:#1E1550;color:#fff;border:0;cursor:pointer">⬇ Scarica Excel</button>
+    </section>
     <section class="card c7 sec rv" id="s-rxchart" data-name="Grafico">
       <h2>Saldo Revolut nei prossimi 12 mesi</h2><div class="sub" id="rxChS"></div>
       <div id="rxCh" style="margin-top:12px"></div>
@@ -1499,14 +1503,21 @@ function ddTrend(FT,bud){const s=$("#ddTr");s.innerHTML="";const W=Math.max(560,
   if(first>T90){$("#ddTrT").textContent="Andamento della selezione";$("#ddTrS").textContent="Servono almeno 90 giorni di spese per disegnare l'andamento.";return}
   const cum=[];let c=0;for(let n=D0-1;n<=T90;n++){c+=day.get(n)||0;cum.push(c)}const at=n=>cum[n-(D0-1)];
   const P=[];for(let n=first;n<=T90;n++)P.push({n,v:(at(n)-at(n-90))/3});
+  /* (v251) entrate con la stessa finestra: entrate dei 90 giorni fino a quel giorno ÷ 3, per vedere quanto manca al pareggio */
+  const dayI=new Map();EX.forEach(e=>{if(isIn(e)&&e.date<=TODAY){const n=DAYN(e.date);if(n<=T90)dayI.set(n,(dayI.get(n)||0)+e.amount)}});
+  const cumI=[];let ci=0;for(let n=D0-1;n<=T90;n++){ci+=dayI.get(n)||0;cumI.push(ci)}const atI=n=>cumI[n-(D0-1)];
+  const PI=[];for(let n=first;n<=T90;n++)PI.push({n,v:(atI(n)-atI(n-90))/3});const inNow=PI.length?PI[PI.length-1].v:0;
   const past=T90-90,pv=past>=first?P[past-first].v:null,now=P[P.length-1].v;
-  const vals=P.map(o=>o.v).concat(bud!==null&&bud>0?[bud]:[]),top=Math.max(...vals,1),stp=top>20000?5000:top>8000?2000:top>3000?1000:top>1200?500:top>500?200:top>200?100:50,mx=Math.ceil(top*1.12/stp)*stp;
+  const vals=P.map(o=>o.v).concat(PI.map(o=>o.v),bud!==null&&bud>0?[bud]:[]),top=Math.max(...vals,1),stp=top>20000?5000:top>8000?2000:top>3000?1000:top>1200?500:top>500?200:top>200?100:50,mx=Math.ceil(top*1.12/stp)*stp;
   const X=n=>L+(n-first)/Math.max(1,T90-first)*(W-L-R),Y=v=>T+(1-v/mx)*(H-T-B);
   for(let g=0;g<=mx+.001;g+=stp){mk("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:css("--line"),"stroke-dasharray":g===0?"":"2 4"},s);tx(s,L-8,Y(g)+4,g?(g>=1000?(g/1000).toLocaleString("it-IT")+"k":String(g)):"0",{"text-anchor":"end","font-weight":600})}
   if(bud!==null&&bud>0){mk("line",{x1:L,x2:W-R,y1:Y(bud),y2:Y(bud),stroke:"#C2412D","stroke-width":1.5,"stroke-dasharray":"2 5",opacity:.7},s);tx(s,L+6,Y(bud)-6,"budget "+E(bud)+" al mese",{fill:"#C2412D","font-size":11.5,"font-weight":700})}
   const dP=P.map((o,i)=>(i?"L":"M")+X(o.n).toFixed(1)+" "+Y(o.v).toFixed(1)).join(" ");
   const gr=mk("linearGradient",{id:"ddgg",x1:0,x2:0,y1:0,y2:1},mk("defs",{},s));mk("stop",{offset:0,"stop-color":css("--ok"),"stop-opacity":.28},gr);mk("stop",{offset:1,"stop-color":css("--ok"),"stop-opacity":0},gr);
   mk("path",{d:dP+" L"+X(T90)+" "+Y(0)+" L"+X(first)+" "+Y(0)+" Z",fill:"url(#ddgg)"},s);
+  if(PI.some(o=>o.v>0)){const dI=PI.map((o,i)=>(i?"L":"M")+X(o.n).toFixed(1)+" "+Y(o.v).toFixed(1)).join(" ");
+    mk("path",{d:dI,fill:"none",stroke:"#1E3F94","stroke-width":2.5,"stroke-linejoin":"round",opacity:.9},s);
+    tx(s,X(T90)-4,Y(inNow)+18,"entrate "+E(inNow),{"text-anchor":"end",fill:"#1E3F94","font-size":12.5,"font-weight":800})}
   const ln=mk("path",{d:dP,fill:"none",stroke:css("--ok"),"stroke-width":3,"stroke-linejoin":"round","stroke-linecap":"round"},s);
   try{const Lg=ln.getTotalLength();ln.style.strokeDasharray=Lg;ln.style.strokeDashoffset=Lg;ln.style.transition="stroke-dashoffset 1.4s cubic-bezier(.3,1,.3,1)";requestAnimationFrame(()=>requestAnimationFrame(()=>ln.style.strokeDashoffset=0))}catch(e){}
   // mesi sull'asse
@@ -1517,11 +1528,11 @@ function ddTrend(FT,bud){const s=$("#ddTr");s.innerHTML="";const W=Math.max(560,
     mk("circle",{cx:X(past),cy:Y(pv),r:6,fill:css("--card"),stroke:css("--ink2"),"stroke-width":2.5},s);tx(s,X(past),Y(pv)-14,"90 giorni fa "+E(pv),{"text-anchor":"middle",fill:css("--ink2"),"font-size":12.5,"font-weight":800})}
   mk("circle",{cx:X(T90),cy:Y(now),r:7,fill:css("--card"),stroke:css("--ok"),"stroke-width":3.5},s);tx(s,X(T90),Y(now)-16,"oggi "+E(now),{"text-anchor":"end",fill:css("--ink"),"font-size":13,"font-weight":800});
   const hit=mk("rect",{x:L,y:T,width:W-L-R,height:H-T-B,fill:"transparent",style:"cursor:crosshair"},s);
-  hit.onmousemove=e=>{const bb=s.getBoundingClientRect(),xx=(e.clientX-bb.left)*W/bb.width,n=Math.max(first,Math.min(T90,Math.round(first+(xx-L)/(W-L-R)*(T90-first)))),o=P[n-first];tip(e,fd(dsOf(n))+": "+E(o.v)+" ogni 30 giorni<br><small>(spesa dei 90 giorni fino a quel giorno ÷ 3)</small>")};hit.onmouseleave=e=>tip(e);
+  hit.onmousemove=e=>{const bb=s.getBoundingClientRect(),xx=(e.clientX-bb.left)*W/bb.width,n=Math.max(first,Math.min(T90,Math.round(first+(xx-L)/(W-L-R)*(T90-first)))),o=P[n-first],oi=PI[n-first]||{v:0},g=oi.v-o.v;tip(e,fd(dsOf(n))+": spesa "+E(o.v)+" · entrate "+E(oi.v)+" ogni 30 giorni<br><b>"+(g>=0?"avanzo +"+E(g):"disavanzo "+E(g))+"</b><br><small>(90 giorni fino a quel giorno ÷ 3)</small>")};hit.onmouseleave=e=>tip(e);
   // titolo
   const pc=pv>0?(now-pv)/pv:null;
   $("#ddTrT").innerHTML=pc===null?"Andamento della selezione":(Math.abs(pc)<.08?'Spesa <span class="g">stabile</span> negli ultimi 90 giorni':(pc>0?'La spesa sale del <em>'+Math.round(pc*100)+'%</em> negli ultimi 90 giorni':'La spesa scende del <span class="g">'+Math.round(-pc*100)+'%</span> negli ultimi 90 giorni'));
-  $("#ddTrS").textContent="Linea verde: per ogni giorno, la spesa dei 90 giorni fino a quel giorno divisa per 3 (quanto spendi ogni 30 giorni). Tratteggio: tendenza da 90 giorni fa ("+fd(dsOf(past))+") a oggi, cioè ultimi 90 giorni contro i 90 prima"+(bud!==null&&bud>0?" · rosso: budget mensile":"")+"."}
+  const gap=inNow-now;$("#ddTrS").textContent=(PI.some(o=>o.v>0)?(gap>=0?"Sei oltre il pareggio: le entrate superano la spesa di "+E(gap)+" ogni 30 giorni. ":"Al pareggio mancano "+E(-gap)+" ogni 30 giorni (entrate "+E(inNow)+", spesa "+E(now)+"). ")+"Linea blu: entrate (tutte), stessa finestra. ":"")+"Linea verde: per ogni giorno, la spesa dei 90 giorni fino a quel giorno divisa per 3 (quanto spendi ogni 30 giorni). Tratteggio: tendenza da 90 giorni fa ("+fd(dsOf(past))+") a oggi, cioè ultimi 90 giorni contro i 90 prima"+(bud!==null&&bud>0?" · rosso: budget mensile":"")+"."}
 // v195: tre card per ogni periodo (uscite, entrate, avanzo o disavanzo), dal più recente al più vecchio; ogni periodo nuovo aggiunge la sua riga da solo.
 // Tutte le voci (non seguono le scelte su voci, esercenti o ricerca); seguono solo anno e periodo scelti. Entrate come nel Cruscotto (stipendio anticipato nel periodo che paga).
 let ddBilL=[];
@@ -1600,6 +1611,29 @@ function ddExport(){if(!ddLastL||!ddLastL.F.length){toast("Nessuna spesa da espo
     const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download=name;doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
     toast("Excel pronto: "+F.length+(F.length===1?" spesa":" spese"))}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
 $("#ddXls").onclick=ddExport;
+/* (v251) Excel dei movimenti Revolut: registrati (Pagato con Revolut) e previsti 12 mesi con saldo dopo ogni movimento */
+function rxExport(){const R0=EX.filter(e=>e.rev).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),C=(REV&&REV.cal)||[];
+  if(!R0.length&&!C.length){toast("Nessun movimento Revolut da esportare");return}
+  const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},r2=v=>Math.round(v*100)/100,FQ={monthly:"Mensile",bimonthly:"Bimestrale",quarterly:"Trimestrale",semiannual:"Semestrale",annual:"Annuale",yearly:"Annuale"};
+  ddLoadXlsx(X=>{try{
+    const a1=[["Data","Esercente","Nota","Sottovoce","Voce del budget","Tipo","Importo (€)","Pagato con"]];
+    R0.forEach(e=>{const g=grpOf(e.sub);a1.push([xd(e.date),e.merchant||"",e.note||"",lab(e.sub),g?g.label:"",isIn(e)?"Entrata":(e.rid?"Ricorrente":"Spesa"),r2(isIn(e)?e.amount:-e.amount),"Revolut"])});
+    if(R0.length){a1.push([]);a1.push(["Totale","","","","","",{f:"SUM(G2:G"+(R0.length+1)+")"},""])}else a1.push(["Nessuna spesa registrata con Revolut finora"]);
+    const w1=X.utils.aoa_to_sheet(a1);for(let i=2;i<=R0.length+1;i++){if(w1["A"+i])w1["A"+i].z="dd/mm/yyyy";if(w1["G"+i])w1["G"+i].z="#,##0.00"}
+    const t1=w1["G"+(R0.length+3)];if(t1){t1.z="#,##0.00";t1.t="n";t1.v=r2(R0.reduce((s,e)=>s+(isIn(e)?e.amount:-e.amount),0))}
+    w1["!cols"]=[{wch:11},{wch:24},{wch:30},{wch:22},{wch:24},{wch:11},{wch:12},{wch:11}];if(R0.length)w1["!autofilter"]={ref:"A1:H"+(R0.length+1)};
+    let bal=REV.oggi||0;const a2=[["Data","Movimento","Tipo","Importo (€)","Saldo dopo (€)"],[xd(TODAY),"Saldo di oggi","","",r2(bal)]];
+    C.forEach(x=>{bal+=x.a;a2.push([xd(x.d),x.n,x.k==="giro"||x.a>0?"Bonifico in entrata":(FQ[x.f]||"Previsto"),r2(x.a),r2(bal)])});
+    const w2=X.utils.aoa_to_sheet(a2);for(let i=2;i<=a2.length;i++){if(w2["A"+i])w2["A"+i].z="dd/mm/yyyy";["D","E"].forEach(c=>{if(w2[c+i]&&w2[c+i].t==="n")w2[c+i].z="#,##0.00"})}
+    w2["!cols"]=[{wch:11},{wch:34},{wch:18},{wch:12},{wch:14}];w2["!autofilter"]={ref:"A1:E"+a2.length};
+    const M=marModel(),now=new Date(),xn=xd(TODAY)+(now.getHours()*60+now.getMinutes())/1440;
+    const a3=[["Revolut · riepilogo"],["Esportato il",xn],[],["Saldo di oggi (€)",r2(REV.oggi||0)],["Saldo a fine periodo (€)",r2(REV.fine||0)],["Margine di Sicurezza oggi (€)",M?r2(M.today.mar):""],["Punto più stretto",M?xd(M.today.low):""],[],["Bonifico da Ing Direct (€)",(D.giro||{}).amount||""],["Giorno del bonifico",(D.giro||{}).day||""],[],["Spese registrate con Revolut",R0.length],["Movimenti previsti (12 mesi)",C.length]];
+    const w3=X.utils.aoa_to_sheet(a3);if(w3.B2)w3.B2.z="dd/mm/yyyy hh:mm";if(w3.B7&&w3.B7.t==="n")w3.B7.z="dd/mm/yyyy";["B4","B5","B6","B9"].forEach(k=>{if(w3[k]&&w3[k].t==="n")w3[k].z="#,##0.00"});w3["!cols"]=[{wch:32},{wch:18}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,w1,"Registrati");X.utils.book_append_sheet(wb,w2,"Previsti 12 mesi");X.utils.book_append_sheet(wb,w3,"Riepilogo");
+    const buf=X.write(wb,{bookType:"xlsx",type:"array"}),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download="Movimenti Revolut "+TODAY+".xlsx";doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("Excel pronto: "+R0.length+" registrati, "+C.length+" previsti")}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
+$("#rxXls").onclick=rxExport;
 // v198: esporta in Excel la tabella «Spese, entrate e avanzo, periodo per periodo» (stesso ordine: dal più recente)
 $("#ddBilX").onclick=()=>{if(!ddBilL.length){toast("Nessun periodo da esportare");return}
   const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),r2=v=>Math.round(v*100)/100;
