@@ -5001,8 +5001,8 @@
 
   function buildWorkbook(){
     const wb=XLSX.utils.book_new();
-    const mov=[["Data","Tipo","Gruppo","Voce","Esercente","Uscita (€)","Entrata (€)","Nota","Posizione","Ora"]];
-    expenses.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{const s=ALL_CATS[e.sub]||{label:e.sub,macro:"varie"};const m=MACRO_MAP[s.macro]||{label:""};const inc=isIn(e);mov.push([e.date,inc?"Entrata":"Uscita",m.label,s.label,e.merchant||"",inc?"":e.amount,inc?e.amount:"",e.note||"",(e.loc&&(e.loc.label||e.loc.lat+", "+e.loc.lng))||"",(e.loc&&e.loc.time)||""]);});
+    const mov=[["Data","Tipo","Gruppo","Voce","Esercente","Uscita (€)","Entrata (€)","Nota","Posizione","Ora","Pagato con"]];
+    expenses.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{const s=ALL_CATS[e.sub]||{label:e.sub,macro:"varie"};const m=MACRO_MAP[s.macro]||{label:""};const inc=isIn(e);mov.push([e.date,inc?"Entrata":"Uscita",m.label,s.label,e.merchant||"",inc?"":e.amount,inc?e.amount:"",e.note||"",(e.loc&&(e.loc.label||e.loc.lat+", "+e.loc.lng))||"",(e.loc&&e.loc.time)||"",isRev(e)?"Revolut":"Ing Direct"]);});
     XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(mov),"Movimenti");
     const cat=[["Gruppo","Voce","Uscite","Entrate"]];const agg={};
     expenses.forEach(e=>{const k=e.sub;if(!agg[k])agg[k]={out:0,in:0};if(isIn(e))agg[k].in+=e.amount;else agg[k].out+=e.amount;});
@@ -5048,9 +5048,9 @@
       const wmF=expenses.filter(e=>!isIn(e)&&e.merchant&&e.merchant.trim());
       if(wmF.length){
         const byMF={};wmF.forEach(e=>{const k=e.merchant.trim();(byMF[k]=byMF[k]||[]).push(e);});
-        const se=[["Esercente","Data","Voce","Importo","Nota"]];
+        const se=[["Esercente","Data","Voce","Importo","Nota","Pagato con"]];
         Object.entries(byMF).map(([k,arr])=>[k,arr,arr.reduce((a,e)=>a+e.amount,0)]).sort((a,b)=>b[2]-a[2]).forEach(([k,arr,tot])=>{
-          arr.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{const s=ALL_CATS[e.sub]||{label:e.sub};se.push([k,e.date,s.label,e.amount,e.note||""]);});
+          arr.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{const s=ALL_CATS[e.sub]||{label:e.sub};se.push([k,e.date,s.label,e.amount,e.note||"",isRev(e)?"Revolut":"Ing Direct"]);});
           se.push(["Totale "+k,"","",tot,""]);
         });
         XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(se),"Spesa per esercente");
@@ -5221,10 +5221,10 @@
 
     // Foglio 1 — Movimenti (uscite rosse, entrate verdi)
     const ws1=wb.addWorksheet("Movimenti");
-    styleHead(ws1.addRow(["Data","Tipo","Gruppo","Voce","Esercente","Uscita (€)","Entrata (€)","Nota","Posizione","Ora"]));
+    styleHead(ws1.addRow(["Data","Tipo","Gruppo","Voce","Esercente","Uscita (€)","Entrata (€)","Nota","Posizione","Ora","Pagato con"]));
     expenses.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{
       const s=ALL_CATS[e.sub]||{label:e.sub,macro:"varie"};const m=MACRO_MAP[s.macro]||{label:""};const inc=isIn(e);
-      const row=ws1.addRow([e.date,inc?"Entrata":"Uscita",m.label,s.label,e.merchant||"",inc?null:e.amount,inc?e.amount:null,e.note||"","",(e.loc&&e.loc.time)||""]);
+      const row=ws1.addRow([e.date,inc?"Entrata":"Uscita",m.label,s.label,e.merchant||"",inc?null:e.amount,inc?e.amount:null,e.note||"","",(e.loc&&e.loc.time)||"",isRev(e)?"Revolut":"Ing Direct"]);
       const ac=row.getCell(inc?7:6);ac.fill={type:"pattern",pattern:"solid",fgColor:{argb:inc?GREEN:RED}};ac.font={color:{argb:WHITE},bold:true};
       if(e.loc&&(e.loc.lat!==undefined)){
         const url="https://www.google.com/maps?q="+e.loc.lat+","+e.loc.lng;
@@ -5232,7 +5232,7 @@
         pc.font={color:{argb:"FF1F6FEB"},underline:true};
       }
     });
-    ws1.columns=[{width:12},{width:9},{width:16},{width:20},{width:20},{width:12},{width:12},{width:32},{width:28},{width:8}];
+    ws1.columns=[{width:12},{width:9},{width:16},{width:20},{width:20},{width:12},{width:12},{width:32},{width:28},{width:8},{width:12}];
     ws1.getColumn(6).numFmt=EUR;ws1.getColumn(7).numFmt=EUR;
     ws1.views=[{state:"frozen",ySplit:1}];
 
@@ -5341,11 +5341,11 @@
       if(wm.length){
         const byM={};wm.forEach(e=>{const k=e.merchant.trim();(byM[k]=byM[k]||[]).push(e);});
         const wsE=wb.addWorksheet("Spesa per esercente");
-        styleHead(wsE.addRow(["Esercente","Data","Voce","Importo (€)","Nota"]));
+        styleHead(wsE.addRow(["Esercente","Data","Voce","Importo (€)","Nota","Pagato con"]));
         Object.entries(byM).map(([k,arr])=>[k,arr,arr.reduce((a,e)=>a+e.amount,0)]).sort((a,b)=>b[2]-a[2]).forEach(([k,arr,tot])=>{
           arr.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(e=>{
             const s=ALL_CATS[e.sub]||{label:e.sub};
-            const row=wsE.addRow([k,e.date,s.label,e.amount,e.note||""]);
+            const row=wsE.addRow([k,e.date,s.label,e.amount,e.note||"",isRev(e)?"Revolut":"Ing Direct"]);
             paint(row.getCell(4),false);
           });
           const tr=wsE.addRow(["Totale "+k,"","",tot,""]);

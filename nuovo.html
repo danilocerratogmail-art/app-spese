@@ -176,6 +176,32 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .agr.agnow .nd{border-color:#1E1550;background:#1E1550;color:#fff}
 .agmore{margin-top:14px;text-align:center}
 @media(max-width:700px){.agl:before{left:58px}.agr{grid-template-columns:44px 28px 1fr auto;gap:0 9px}.agr .dt b{font-size:19px}.agr .nd{width:26px;height:26px;font-size:13px}.agr .tx b{font-size:14px}.agr .am b{font-size:15px}.agr .bal{width:76px}.agm-h{top:110px}.agr.big .am b{font-size:17px}}
+/* ---------- v250 recipienti ---------- */
+.rxj{background:radial-gradient(140% 100% at 0% 0%,#F1EDFF 0%,var(--card) 55%)}
+.rxj-h{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.rxj-ctl{display:flex;align-items:center;gap:12px}
+.rxj-play{width:46px;height:46px;border-radius:50%;border:0;background:#1E1550;color:#C6FF4D;font-size:18px;cursor:pointer;box-shadow:0 8px 20px -8px #3B22B8}
+.rxj-m{font-family:'Fraunces',serif;font-size:26px;font-weight:700;text-transform:capitalize;min-width:150px}
+.rxj-m small{display:block;font-family:inherit;font-size:12px;font-weight:700;color:var(--mute);text-transform:none;font-family:'Hanken Grotesk',sans-serif}
+.rxj-rg{width:100%;margin-top:18px;accent-color:#5B3FD6;height:28px}
+.rxj-ticks{display:grid;grid-template-columns:repeat(24,1fr);font-size:11px;font-weight:800;color:var(--mute);text-align:center;margin-top:-2px}
+.rxj-ticks span.on{color:#5B3FD6}
+.rxj-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 14px;margin-top:22px}
+.jar{text-align:center;position:relative}
+.jar svg{width:100%;max-width:130px;height:auto;display:block;margin:0 auto;overflow:visible}
+.jar .jn{font-size:14.5px;font-weight:800;margin-top:6px}
+.jar .jv{font-size:13px;font-weight:700;color:var(--ink2);margin-top:2px}
+.jar .jq{font-size:12px;color:var(--mute);margin-top:2px}
+.jar .jd{display:inline-block;font-size:11.5px;font-weight:800;border-radius:8px;padding:3px 8px;margin-top:6px;background:var(--soft);color:var(--ink2)}
+.jar.ok .jd{background:#DDF7C8;color:#2F6B00}.jar.neg .jd{background:var(--badS);color:var(--bad)}
+.jar.paid .jd{background:#1E1550;color:#C6FF4D}
+.jar .pct{font-size:17px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#1E155055;stroke-width:3px}
+@keyframes jw{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.jar .wv{animation:jw 3.2s linear infinite}.jar .wv2{animation:jw 5s linear infinite reverse;opacity:.5}
+.jar .lq{transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.rxj-sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.rxj-sum div{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--ink2)}.rxj-sum b{display:block;font-size:20px;color:var(--ink);margin-top:2px}
+@media(max-width:700px){.rxj-ticks span:nth-child(even){visibility:hidden}.rxj-g{grid-template-columns:repeat(2,1fr);gap:14px 10px}.rxj-m{font-size:21px;min-width:0}.rxj-ticks{font-size:9.5px}}
 /* ---------- barra periodo ---------- */
 .pb{margin-top:46px}
 .pb .tr{position:relative;height:30px;border-radius:10px;background:var(--soft2)}
@@ -697,10 +723,13 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       </div>
       <div class="rxh-strip"><div class="rxh-sk">Prossimi movimenti</div><div class="rxh-chips" id="rxChips"></div></div>
     </section>
-    <section class="card c12 sec rv rxag" id="s-rxag" data-name="Agenda">
-      <div class="rxag-h"><div><h2 id="rxAgT">Agenda Revolut</h2><div class="sub">Il futuro del conto giorno per giorno: ogni uscita, ogni bonifico e quanto resta dopo.</div></div>
-        <div class="rxag-seg" id="rxAgSeg"><button data-ag="90" class="on">90 giorni</button><button data-ag="365">12 mesi</button></div></div>
-      <div id="rxAg"></div>
+    <section class="card c12 sec rv rxj" id="s-rxjar" data-name="Accantonamenti">
+      <div class="rxj-h"><div><h2>I recipienti degli accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente: si riempie con la quota di ogni bonifico e diventa verde quando basta per pagarla.</div></div>
+        <div class="rxj-ctl"><button class="rxj-play" id="rxJp" aria-label="Riproduci">▶</button><div class="rxj-m" id="rxJm"></div></div></div>
+      <input type="range" class="rxj-rg" id="rxJr" min="0" max="23" step="1" value="0">
+      <div class="rxj-ticks" id="rxJt"></div>
+      <div class="rxj-g" id="rxJg"></div>
+      <div class="rxj-sum" id="rxJsum"></div>
     </section>
     <section class="card c7 sec rv" id="s-rxchart" data-name="Grafico">
       <h2>Saldo Revolut nei prossimi 12 mesi</h2><div class="sub" id="rxChS"></div>
@@ -1161,7 +1190,42 @@ function drawRxAgenda(){const el=$("#rxAg");if(!REV||!REV.cal){el.innerHTML="";r
       R.map(x=>{const big=x.k!=="giro"&&x.a<=-150&&x.f!=="monthly",cls=[x.a>0?"in":"",big?"big":"",has&&x.after!=null&&x.after<0?"neg":has&&x.after!=null&&x.after<100?"low":""].join(" ");
         const FQ={monthly:"Mensile",quarterly:"Trimestrale",yearly:"Annuale",bimonthly:"Bimestrale",semiannual:"Semestrale",weekly:"Settimanale"};const tag=x.k==="giro"?"Bonifico":big?"Scadenza":x.k==="reg"?"Registrata":(FQ[x.f]||"Ricorrente");const dd=pd(x.d);
         return '<li class="agr '+cls+'"><div class="dt"><b>'+dd.getDate()+'</b><small>'+["dom","lun","mar","mer","gio","ven","sab"][dd.getDay()]+'</small></div><div class="nd">'+(x.k==="giro"?"🔄":ico(x.s))+'</div><div class="tx"><b>'+(x.k==="giro"?"Bonifico da Ing Direct":esc(x.n))+'</b><span class="tg" style="margin-left:0">'+tag+'</span></div><div class="am"><b class="n">'+(x.a<0?"−":"+")+E(Math.abs(x.a))+'</b>'+(has&&x.after!=null?'<small>resta '+E(x.after)+'</small><div class="bal"><i style="width:'+Math.max(2,Math.max(0,x.after)/mx*100)+'%"></i></div>':'')+'</div></li>'}).join("")+'</ul></div>'}).join("")||'<p class="sub" style="margin-top:14px">Nessun movimento in arrivo.</p>';}
-function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxAgenda()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
+// v250: recipienti. Per ogni spesa non mensile pagata da Revolut una "busta" che riceve quota = costo annuo / 12 a ogni bonifico
+// e si svuota quando la spesa viene pagata. Verde quando il contenuto basta per la prossima scadenza.
+const PERY={monthly:12,bimonthly:6,quarterly:4,yearly:1};let JM=0,JT=null;
+function jarModel(){const G=D.giro;if(!G||!G.amount)return null;const f0=pd(G.from);let d0=new Date(f0.getFullYear(),f0.getMonth(),G.day);if(d0<f0)d0=new Date(f0.getFullYear(),f0.getMonth()+1,G.day);
+  const T=pd(TODAY);while(d0<T){d0=new Date(d0.getFullYear(),d0.getMonth()+1,G.day)}
+  const months=[];for(let k=0;k<24;k++)months.push(new Date(d0.getFullYear(),d0.getMonth()+k,G.day));const end=new Date(d0.getFullYear(),d0.getMonth()+36,G.day);
+  const items=[];const byKey={};
+  RC.forEach(r=>{if(!r.active||r.type==="in"||!r.revFrom||r.freq==="monthly")return;const k=r.sub;const per=PERY[r.freq]||1;
+    const o=byKey[k]||(byKey[k]={k,n:k==="apple_music"?"iTunes Match":lab(k),ic:ico(k),q:0,pays:[]});o.q+=k==="assic_moto"?r.amount*12/15/12:r.amount*per/12;/* moto: sospesa 3 mesi ogni inverno, un pagamento ogni 15 mesi */occ(r,d0,end).forEach(ds=>{if(ds>=r.revFrom)o.pays.push({d:ds,a:r.amount})})});
+  Object.values(byKey).forEach(o=>{o.pays.sort((a,b)=>a.d<b.d?-1:1);items.push(o)});
+  if(!items.some(o=>o.k==="tari"))items.push({k:"tari",n:"TARI (stima)",ic:ico("tari")||"🗑️",q:300/12,pays:[],est:1});
+  // simulazione: a ogni mese (giorno del bonifico) entra la quota; le spese escono nella loro data
+  items.forEach(o=>{let bal=0,pi=0;o.st=months.map((m,mi)=>{const md=ymd(m);let paid=null,before=null;
+      while(pi<o.pays.length&&o.pays[pi].d<md){if(mi>0){paid=o.pays[pi];before=bal}bal=Math.max(0,bal-o.pays[pi].a);pi++}/* dopo il pagamento il recipiente riparte: l'eventuale differenza l'ha coperta il saldo comune */
+      bal+=o.q;const next=o.pays[pi]||null;return {bal,next,target:next?next.a:(o.est?300:o.q*12),paid,before}})});
+  items.sort((a,b)=>b.q-a.q);return {months,items}}
+function jarSvg(o,st,i){const W=120,H=150,fill=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,neg=false;
+  const c1=ok?"#7BE36A":neg?"#FF8A7A":"#8E7BFF",c2=ok?"#1F9E4A":neg?"#D94A36":"#4B2FD0",id="jc"+i,lv=H-12-(H-34)*fill;
+  const wave=(y,amp)=>{let d="M0 "+y;for(let x=0;x<=480;x+=30)d+=" Q"+(x+15)+" "+(y+(x/30%2?amp:-amp))+" "+(x+30)+" "+y;return d+" V"+(H+20)+" H0 Z"};
+  return '<svg viewBox="0 0 '+W+' '+H+'"><defs><clipPath id="'+id+'"><path d="M30 14 H90 V24 Q108 30 108 50 V128 Q108 146 90 146 H30 Q12 146 12 128 V50 Q12 30 30 24 Z"/></clipPath><linearGradient id="'+id+'g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>'+
+   '<path d="M30 14 H90 V24 Q108 30 108 50 V128 Q108 146 90 146 H30 Q12 146 12 128 V50 Q12 30 30 24 Z" fill="'+(ok?"#EFFBE9":"#F4F1FF")+'"/>'+
+   '<g clip-path="url(#'+id+')"><g class="lq" style="transform:translateY('+lv.toFixed(1)+'px)"><g class="wv2"><path d="'+wave(0,4)+'" fill="url(#'+id+'g)"/></g><g class="wv"><path d="'+wave(3,5)+'" fill="url(#'+id+'g)"/></g></g></g>'+
+   '<path d="M30 14 H90 V24 Q108 30 108 50 V128 Q108 146 90 146 H30 Q12 146 12 128 V50 Q12 30 30 24 Z" fill="none" stroke="'+(ok?"#1F9E4A":"#1E1550")+'" stroke-width="3"/>'+
+   '<rect x="26" y="6" width="68" height="12" rx="5" fill="'+(ok?"#1F9E4A":"#1E1550")+'"/><path d="M24 54 Q22 90 26 120" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>'+
+   (ok?'<text x="60" y="100" text-anchor="middle" font-size="44" font-weight="800" fill="#fff">✓</text>':'<text x="60" y="'+(fill<.28?lv-8:Math.min(H-18,lv+26))+'" text-anchor="middle" class="pct" style="'+(fill<.28?"fill:#1E1550;stroke:none":"")+'">'+Math.round(fill*100)+'%</text>')+'</svg>'}
+function drawRxJars(){const M=jarModel(),g=$("#rxJg");if(!M){g.innerHTML='<p class="sub">Imposta il bonifico per vedere gli accantonamenti.</p>';return}const k=Math.min(JM,23),m=M.months[k];
+  $("#rxJm").innerHTML=MLONG[m.getMonth()]+' '+m.getFullYear()+'<small>dopo il bonifico del '+m.getDate()+' '+MM[m.getMonth()]+'</small>';$("#rxJr").value=k;
+  $("#rxJt").innerHTML=M.months.map((x,i)=>'<span class="'+(i===k?"on":"")+'">'+(x.getMonth()===0?"<b>"+String(x.getFullYear()).slice(2)+"</b>":MM[x.getMonth()].slice(0,3))+'</span>').join("");
+  let tot=0,okn=0,qs=0;g.innerHTML=M.items.map((o,i)=>{const st=o.st[k];const v=st.bal;tot+=v;qs+=o.q;const ok=v>=st.target-0.01;if(ok)okn++;
+    const cls=ok?"ok":st.paid?"paid":"";
+    const dl=st.paid?(st.before>=st.paid.a-0.01?'Pagata il '+fd(st.paid.d)+' ✓':'Pagata il '+fd(st.paid.d)+' · '+E(st.paid.a-st.before)+' dal saldo comune'):ok?'Pronta'+(st.next?' per il '+fd(st.next.d):''):st.next?'Scade il '+fd(st.next.d)+' '+pd(st.next.d).getFullYear():'Data da definire';
+    return '<div class="jar '+cls+'">'+jarSvg(o,st,i)+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">+'+E2(o.q)+' a ogni bonifico</div><span class="jd">'+dl+'</span></div>'}).join("");
+  $("#rxJsum").innerHTML='<div>Messo da parte nei recipienti<b class="n">'+E(tot)+'</b></div><div>Quota mensile per le scadenze<b class="n">'+E(qs)+'</b></div><div>Recipienti pronti<b>'+okn+' di '+M.items.length+'</b></div>';}
+$("#rxJr").oninput=e=>{JM=+e.target.value;drawRxJars()};
+$("#rxJp").onclick=()=>{if(JT){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}if(JM>=23)JM=0;$("#rxJp").textContent="❚❚";drawRxJars();JT=setInterval(()=>{if(JM>=23){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}JM++;drawRxJars()},700)};
+function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
   const lo=Math.min(0,...S.map(p=>p.v)),hi=Math.max(...S.map(p=>p.v),100),X=d=>pl+(pd(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo||1)*(H-pt-pb);
@@ -1444,13 +1508,13 @@ function ddExport(){if(!ddLastL||!ddLastL.F.length){toast("Nessuna spesa da espo
   // date come numeri di Excel (gli oggetti Date dell'iframe non sono riconosciuti dalla libreria della pagina principale)
   const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},now=new Date(),xn=xd(TODAY)+(now.getHours()*60+now.getMinutes())/1440;
   ddLoadXlsx(X=>{try{
-    const rows=[["Data","Esercente","Nota","Sottovoce","Voce del budget","Gruppo","Periodo","Importo (€)","Luogo"]];
-    F.forEach(r=>{const g=BG.find(x=>x.id===r.v);rows.push([xd(r.e.date),r.mn,r.nn,lab(r.s),g?g.label:r.v,DDTN[r.t]||r.t,perLab(r.p),Math.round(r.a*100)/100,r.e.loc&&r.e.loc.label?r.e.loc.label:""])});
+    const rows=[["Data","Esercente","Nota","Sottovoce","Voce del budget","Gruppo","Periodo","Importo (€)","Luogo","Pagato con"]];
+    F.forEach(r=>{const g=BG.find(x=>x.id===r.v);rows.push([xd(r.e.date),r.mn,r.nn,lab(r.s),g?g.label:r.v,DDTN[r.t]||r.t,perLab(r.p),Math.round(r.a*100)/100,r.e.loc&&r.e.loc.label?r.e.loc.label:"",r.e.rev?"Revolut":"Ing Direct"])});
     rows.push([]);rows.push(["Totale","","","","","","",{f:"SUM(H2:H"+(F.length+1)+")"},""]);
     const ws=X.utils.aoa_to_sheet(rows);
     for(let i=2;i<=F.length+1;i++){const d=ws["A"+i];if(d)d.z="dd/mm/yyyy";const c=ws["H"+i];if(c)c.z="#,##0.00"}
     const tc=ws["H"+(F.length+3)];if(tc){tc.z="#,##0.00";tc.v=Math.round(ddLastL.tot*100)/100;tc.t="n"}
-    ws["!cols"]=[{wch:11},{wch:24},{wch:30},{wch:20},{wch:24},{wch:15},{wch:16},{wch:12},{wch:36}];ws["!autofilter"]={ref:"A1:I"+(F.length+1)};
+    ws["!cols"]=[{wch:11},{wch:24},{wch:30},{wch:20},{wch:24},{wch:15},{wch:16},{wch:12},{wch:36},{wch:12}];ws["!autofilter"]={ref:"A1:J"+(F.length+1)};
     const sel=$$("#ddSel button").map(b=>b.textContent.replace(/\s*✕\s*$/,"").trim());
     const info=[["Data Discovery · spese della selezione"],["Esportato il",xn],[],["Scelte"],...(sel.length?sel.map(x=>[x]):[["Nessuna scelta: tutte le spese dal "+fd(cb(DDP[0]).s)]]),[],["Spese",F.length],["Totale (€)",Math.round(ddLastL.tot*100)/100],["Spesa media (€)",Math.round(ddLastL.tot/F.length*100)/100]];
     const wi=X.utils.aoa_to_sheet(info);if(wi.B2){wi.B2.z="dd/mm/yyyy hh:mm"}wi["!cols"]=[{wch:40},{wch:18}];
