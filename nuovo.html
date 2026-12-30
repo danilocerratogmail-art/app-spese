@@ -215,6 +215,19 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .rxm-r{position:relative;min-height:220px;padding-top:58px}.rxm-ch svg{width:100%;display:block;touch-action:none}
 .rxm-tip{position:absolute;top:0;right:0;font-size:13px;color:#ffffffcc;text-align:right}.rxm-tip b{display:block;font-size:20px;color:#fff}
 @media(max-width:700px){.rxm{grid-template-columns:1fr;gap:12px}.rxm-v{font-size:52px}.rxm-r{min-height:190px}}
+/* ---------- v253 disponibilità spendibile ---------- */
+.rxs{display:grid;grid-template-columns:320px 1fr;gap:28px;padding:26px 28px;border:0;color:#fff;background:linear-gradient(150deg,#123B5E,#0A1F33);box-shadow:0 18px 44px -26px #1A5A8C;position:relative;overflow:hidden}
+.rxs-k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ffffffb0}
+.rxs-v{font-size:64px;font-weight:800;line-height:1.05;margin:8px 0 10px;color:#7CE3FF;letter-spacing:-.02em}
+.rxs-chip{display:inline-block;font-size:13px;font-weight:800;padding:5px 12px;border-radius:99px;background:#7CE3FF;color:#0A1F33}
+.rxs-s{margin-top:14px;font-size:14px;line-height:1.5;color:#ffffffcc}.rxs-s b{color:#fff}
+.rxs-h{font-size:13px;font-weight:700;color:#ffffffb0;margin-bottom:10px}
+.rxs-bars{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;height:170px}
+.rxs-bar{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.rxs-bar i{display:block;width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#7CE3FF,#2A8FD0);transition:height .9s cubic-bezier(.3,1.2,.4,1)}
+.rxs-bar b{font-size:11px;color:#fff;font-weight:800;white-space:nowrap}.rxs-bar span{font-size:11px;color:#ffffff90}
+.rxs-f{margin-top:12px;font-size:12.5px;color:#ffffff99;line-height:1.5}
+@media(max-width:700px){.rxs{grid-template-columns:1fr;gap:14px}.rxs-v{font-size:52px}.rxs-bars{grid-template-columns:repeat(6,1fr);height:150px}.rxs-bar:nth-child(n+7){display:none}}
 /* ---------- v251 indicatori e anelli ---------- */
 .rxj-g.gauge,.rxj-g.ring{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
 .rxj-g.gauge .jar,.rxj-g.ring .jar{border-radius:20px;padding:14px 12px 14px;background:linear-gradient(160deg,#241A5E,#120C33);color:#fff;box-shadow:0 14px 30px -18px #1E1550}
@@ -756,6 +769,15 @@ details.pp[open] summary span:first-child:before{content:"−  "}
         <div class="rxm-s" id="rxMs"></div>
       </div>
       <div class="rxm-r"><div class="rxm-ch" id="rxMch"></div><div class="rxm-tip" id="rxMtip"></div></div>
+    </section>
+    <section class="card c12 sec rv rxs" id="s-rxspe" data-name="Disponibilità spendibile">
+      <div class="rxs-l">
+        <div class="rxs-k">💸 Disponibilità spendibile</div>
+        <div class="rxs-v n" id="rxSv">—</div>
+        <div class="rxs-chip" id="rxSq"></div>
+        <div class="rxs-s" id="rxSs"></div>
+      </div>
+      <div class="rxs-r"><div class="rxs-h">Se non spendi, cresce così</div><div class="rxs-bars" id="rxSb"></div><div class="rxs-f" id="rxSf"></div></div>
     </section>
     <section class="card c12 sec rv rxj" id="s-rxjar" data-name="Accantonamenti">
       <div class="rxj-h"><div><h2>I recipienti degli accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente: si riempie con la quota di ogni bonifico e diventa verde quando basta per pagarla.</div></div>
@@ -1305,7 +1327,32 @@ function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.di
   const tip=i=>{const o=D[i];$("#rxMtip").innerHTML=(i?fd(o.d):"Oggi")+' · margine<b class="n">'+E(o.mar)+'</b><span style="opacity:.7">saldo previsto '+E(o.bal)+'</span>';const c=$("#rxMcur"),dt=$("#rxMdot");c.setAttribute("x1",X(i));c.setAttribute("x2",X(i));dt.setAttribute("cx",X(i));dt.setAttribute("cy",Y(o.mar))};tip(0);
   const sv=$("#rxMch svg"),mv=e=>{const r=sv.getBoundingClientRect(),x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;tip(Math.max(0,Math.min(D.length-1,Math.round((x-pl)/(W-pl-pr)*(D.length-1)))))};
   sv.onpointermove=mv;sv.onpointerdown=mv;sv.onpointerleave=()=>tip(0)}
-function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
+/* (v253) Disponibilità spendibile. Q = quota che ogni bonifico libera: la più bassa fra (a) l'avanzo strutturale (crescita del saldo nei 12 mesi ÷ bonifici)
+   e (b) la cifra più alta che si può togliere a ogni bonifico lasciando sempre almeno RXF dopo ogni pagamento previsto; arrotondata per difetto a 5 €.
+   A = spendibile oggi = il minimo, su tutti i giorni futuri, di saldo − RXF − Q × bonifici arrivati fino a quel giorno: spendendo A oggi e Q a ogni bonifico non si scende mai sotto RXF.
+   Le spese registrate con Revolut abbassano il saldo e quindi A; a ogni bonifico non speso A cresce di Q. */
+const RXF=100;
+function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;const S=REV.serie,C=REV.cal;
+  // avanzo strutturale: bonifico − uscite mensili − quote degli accantonamenti (comprese TARI stimata e moto ogni 15 mesi)
+  const G=D.giro||{amount:0},J=jarModel(),acc=J?J.items.reduce((a,o)=>a+o.q,0):0,mon=-C.filter(x=>x.f==="monthly"&&x.a<0).reduce((a,x)=>a+x.a,0)/12,qs=(G.amount||0)-mon-acc;
+  let n=0,qc=Infinity;const pts=[{v:S[0].v,n:0,r:0}];for(let i=0;i<C.length;i++){if(C[i].k==="giro")n++;pts.push({v:S[i+1].v,n,r:0})}
+  // alla fine dei 12 mesi deve restare quello che i recipienti hanno accumulato per le scadenze successive (es. moto 2028, TARI)
+  const res=J&&n>0?J.items.reduce((a,o)=>a+((o.st[Math.min(n,o.st.length)-1]||{}).bal||0),0):0;pts[pts.length-1].r=res;
+  pts.forEach(p=>{if(p.n>0)qc=Math.min(qc,(p.v-RXF-p.r)/p.n)});
+  const Q=n>0?Math.max(0,Math.floor(Math.min(qs,qc)/5)*5):0;
+  const A=Math.max(0,Math.min(...pts.map(p=>p.v-RXF-p.r-Q*p.n)));
+  const nx=C.filter(x=>x.k==="giro").slice(0,12);return {Q,A,nx,qs,mon,acc,res}}
+function drawRxSpend(){const sec=$("#s-rxspe"),m=spModel();if(!m){sec.style.display="none";return}sec.style.display="";
+  $("#rxSv").textContent=E(m.A);$("#rxSq").textContent=m.Q>0?"+"+E(m.Q)+" a ogni bonifico":"Nessuna quota per ora";
+  const nx=m.nx[0],nd=nx?fd(nx.d)+" "+nx.d.slice(0,4):"";
+  $("#rxSs").innerHTML=(m.A>0?'Oggi puoi spendere da Revolut fino a <b>'+E(m.A)+'</b> per quello che vuoi.':'Oggi non c\'è niente da spendere: Revolut deve ancora coprire i pagamenti in arrivo.')+
+    (nx&&m.Q>0?' Il bonifico del <b>'+nd+'</b> libera altri <b>'+E(m.Q)+'</b>.':'')+
+    '<br>Anche spendendo tutto, su Revolut restano sempre almeno <b>'+E(RXF)+'</b> dopo ogni pagamento previsto.';
+  const vals=m.nx.map((x,i)=>m.A+m.Q*(i+1)),mx=Math.max(...vals,1);
+  $("#rxSb").innerHTML=m.nx.map((x,i)=>{const d=pd(x.d);return '<div class="rxs-bar"><b>'+E(vals[i])+'</b><i style="height:0" data-h="'+(Math.max(4,vals[i]/mx*120)).toFixed(0)+'"></i><span>'+MM[d.getMonth()]+(d.getMonth()===0?" "+String(d.getFullYear()).slice(2):"")+'</span></div>'}).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#rxSb i").forEach(el=>el.style.height=el.dataset.h+"px")));
+  $("#rxSf").textContent="Ricalcolata ogni giorno sui pagamenti Revolut dei prossimi 12 mesi. La quota è la parte del bonifico che avanza davvero, e solo se togliendola a ogni bonifico resta la riserva di "+E(RXF)+". Ogni spesa registrata con «Pagata con Revolut» abbassa la disponibilità."}
+function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxSpend()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
   const lo=Math.min(0,...S.map(p=>p.v)),hi=Math.max(...S.map(p=>p.v),100),X=d=>pl+(pd(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo||1)*(H-pt-pb);
