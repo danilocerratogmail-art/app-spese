@@ -1292,8 +1292,8 @@ function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.di
   const T=M.today,v=T.mar,st=v<0?"neg":v<150?"thin":"ok";sec.classList.remove("thin","neg");if(st!=="ok")sec.classList.add(st);
   $("#rxMv").textContent=E(v);$("#rxMst").textContent=st==="neg"?"⚠️ Scoperto":st==="thin"?"● Margine sottile":"✓ Al sicuro";
   const lowEv=(REV.cal||[]).filter(x=>x.d===T.low&&x.a<0).sort((a,b)=>a.a-b.a)[0];
-  $("#rxMs").innerHTML=st==="neg"?'Il <b>'+fd(T.low)+'</b> Revolut andrebbe sotto di <b>'+E(-v)+'</b>'+(lowEv?' (dopo '+esc(lowEv.n)+')':'')+'. Serve un giroconto prima di quella data.'
-    :'Puoi togliere fino a <b>'+E(v)+'</b> da Revolut senza lasciare scoperto nessun pagamento previsto.<br>Il punto più stretto è il <b>'+fd(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.';
+  const fdy=x=>fd(x)+" "+x.slice(0,4);$("#rxMs").innerHTML=st==="neg"?'Il <b>'+fdy(T.low)+'</b> Revolut andrebbe sotto di <b>'+E(-v)+'</b>'+(lowEv?' (dopo '+esc(lowEv.n)+')':'')+'. Serve un giroconto prima di quella data.'
+    :'Puoi togliere fino a <b>'+E(v)+'</b> da Revolut senza lasciare scoperto nessun pagamento previsto.<br>Il punto più stretto è il <b>'+fdy(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.';
   const D=M.days,W=Math.max(280,$("#rxMch").clientWidth||720),H=W<500?190:210,pl=8,pr=8,pt=14,pb=26,mn=Math.min(0,...D.map(o=>o.mar)),mx=Math.max(...D.map(o=>o.bal),1),X=i=>pl+(W-pl-pr)*i/(D.length-1||1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
   const col=st==="neg"?"#FF8A7A":st==="thin"?"#FFC94D":"#C6FF4D",ln=k=>D.map((o,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)).join(" ");
   let ticks="";D.forEach((o,i)=>{const d=pd(o.d);if(d.getDate()===1&&X(i)<W-40)ticks+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#ffffff14"/><text x="'+(X(i)+4)+'" y="'+(H-8)+'" font-size="12" fill="#ffffff80">'+MM[d.getMonth()]+'</text>'});
