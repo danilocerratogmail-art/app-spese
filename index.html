@@ -3523,6 +3523,30 @@
     // (v255) serie lunga 36 mesi per il Margine di Sicurezza a 24 mesi (ogni giorno guarda avanti almeno 12 mesi)
     const h3=new Date(parseYMD(t));h3.setFullYear(h3.getFullYear()+3);let s3=g||0;const serie3=[{d:t,v:r2(s3)}];revEvents(t,ymd(h3)).forEach(x=>{s3+=x.a;serie3.push({d:x.d,v:r2(s3)});});
     return {oggi:g==null?null:r2(g),dal:(revAnc()||{}).date||null,fine:r2(fine),data:e0,serie,serie3,foto,cal:ev.map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k,f:x.f||"",s:x.s||""})),voci:ev.filter(x=>x.d<=e0).map(x=>({d:x.d,n:x.n,a:r2(x.a),k:x.k})),fini:ends,min,grande:nx,giro:giroCfg()};}catch(e){return null;}}
+  /* (v261) per il widget «Revolut a colpo d'occhio»: salvadanaio, cuscinetto, margine e prossime uscite, stessi calcoli di Revolut dynamics (nuovo.html: jarModel, safeCushion, marModel, spModel) */
+  function revWidget(rp){try{if(!rp||rp.oggi==null)return null;const t=todayStr(),G=giroCfg(),r2=v=>Math.round(v*100)/100,S3=rp.serie3||rp.serie,C=rp.cal||[];
+    // recipienti
+    let d0=null,items=[];if(G&&G.amount){const f0=parseYMD(G.from);d0=new Date(f0.getFullYear(),f0.getMonth(),G.day);if(d0<f0)d0=new Date(f0.getFullYear(),f0.getMonth()+1,G.day);const T=parseYMD(t);while(d0<T)d0=new Date(d0.getFullYear(),d0.getMonth()+1,G.day);
+      const PER={monthly:12,bimonthly:6,quarterly:4,yearly:1,annual:1},by={};
+      recurrences.forEach(r=>{if(!r.active||r.type==="in"||r.conto!=="rev"||r.freq==="monthly")return;const o=by[r.sub]||(by[r.sub]={k:r.sub,q:0,pays:[]});o.q+=r.sub==="assic_moto"?r.amount*12/15/12:r.amount*(PER[r.freq]||1)/12;
+        for(let k=0;k<=37;k++){const dt=new Date(d0.getFullYear(),d0.getMonth()+k-1,1);occurrencesInMonth(r,dt.getFullYear(),dt.getMonth()).forEach(oc=>{if(oc.rev&&oc.date>=ymd(d0)&&!o.pays.some(p=>p.d===oc.date))o.pays.push({d:oc.date,a:oc.amount});});}});
+      items=Object.values(by);items.forEach(o=>o.pays.sort((a,b)=>a.d<b.d?-1:1));if(!items.some(o=>o.k==="tari"))items.push({k:"tari",q:25,pays:[]});
+      items.forEach(o=>{let bal=0,pi=0;o.st=[];for(let mi=0;mi<24;mi++){const md=ymd(new Date(d0.getFullYear(),d0.getMonth()+mi,G.day));while(pi<o.pays.length&&o.pays[pi].d<md){bal=Math.max(0,bal-o.pays[pi].a);pi++;}bal+=o.q;o.st.push(bal);}});}
+    const jr=k=>items.reduce((a,o)=>a+(o.st?o.st[Math.max(0,Math.min(k,o.st.length-1))]||0:0),0);
+    // cuscinetto sicuro
+    const h=parseYMD(t);h.setFullYear(h.getFullYear()+1);const H=ymd(h),mx=k=>Math.max(0,...C.filter(x=>x.s===k&&x.a<0&&x.d<=H).map(x=>-x.a));
+    const cus=Math.max(200,Math.ceil((0.3*(mx("luce")*3+mx("gas")+mx("acqua"))+0.1*(mx("tari")||300)+50)/50)*50);
+    // salvadanaio: finestra mobile di 12 mesi
+    const win=(from,k)=>{const f=parseYMD(from),to=ymd(new Date(f.getFullYear()+1,f.getMonth(),f.getDate()));let lo=Infinity,last=null,end=null;for(const p of S3){if(p.d<from){last=p;continue;}if(p.d>to)break;if(last){lo=Math.min(lo,last.v);last=null;}lo=Math.min(lo,p.v);}if(last)lo=Math.min(lo,last.v);for(const p of S3){if(p.d<=to)end=p.v;else break;}return Math.max(0,Math.min(lo,(end==null?lo:end)-jr(k+11))-cus);};
+    const gi=C.filter(x=>x.k==="giro").slice(0,12),vals=gi.map((x,k)=>win(x.d,k+1));for(let k=vals.length-2;k>=0;k--)vals[k]=Math.min(vals[k],vals[k+1]);
+    const sal=Math.min(win(t,0),vals.length?vals[0]:Infinity),inc=vals.length?Math.max(0,vals[0]-sal):0;
+    // margine: saldo più basso da oggi in poi
+    let lo=null;S3.forEach(p=>{if(lo===null||p.v<lo.v)lo=p;});const le=lo?C.filter(x=>x.d===lo.d&&x.a<0).sort((a,b)=>a.a-b.a)[0]:null;
+    // prossime uscite con saldo dopo
+    let b=rp.oggi;const nx=[];for(const x of C){b+=x.a;if(nx.length<6)nx.push({d:x.d,n:x.n,a:r2(x.a),k:x.k,b:r2(b)});else break;}
+    const g0=gi[0];let pre=null;if(g0){pre=rp.oggi;for(const x of C){if(x.d>=g0.d)break;pre+=x.a;}}
+    const ser=[];for(let i=0;i<=60;i+=2){const ds=ymd(new Date(parseYMD(t).getFullYear(),parseYMD(t).getMonth(),parseYMD(t).getDate()+i));let v=rp.oggi;for(const p of S3){if(p.d<=ds)v=p.v;else break;}ser.push(r2(v));}
+    return {sal:r2(sal),inc:r2(inc),cus,mar:lo?r2(lo.v):null,marD:lo?lo.d:null,marN:le?le.n:"",nx,giro:g0?{d:g0.d,a:r2(g0.a),pre:r2(pre),dopo:r2(pre+g0.a)}:null,ser};}catch(e){return null;}}
   // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
   const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
     affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};
@@ -3813,7 +3837,7 @@
     el.className="bud-hint "+(g.acc?"":(newT>B?"over":(newT>B*.8?"":"ok")));el.innerHTML=t;}catch(e){el.classList.add("hidden");}}
   // v143: riepilogo minimo per il widget dell'iPhone (solo cifre: nessun movimento, nome o saldo)
   let _wgT=null;
-  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null};}catch(e){return null;}})()};}
+  function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
   // (v210) dati della schermata di apertura per il widget «Apertura»: stipendio, spese del periodo (registrate + in arrivo), ricorrenti del periodo
   // (v228) Indice di gestione 0–100 (proposta approvata da Danilo il 24/12): riferimento € 1.750 a periodo
   // 1 proiezione a fine periodo (40) · 2 avanzo del periodo (30) · 3 tendenza 90 giorni (20) · 4 costanza ultimi 6 periodi (10)
