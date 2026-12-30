@@ -368,10 +368,13 @@
   .fhero .s{font-size:15px;font-weight:600;color:#DCD7C9;margin-top:6px}
   .fhero .tr{height:10px;border-radius:6px;background:#3A3830;margin-top:16px;position:relative;overflow:hidden}.fhero .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.fhero .tr b{position:absolute;top:0;bottom:0;width:3px;background:#F4F1EA}
   .fhero .lb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#C9C4B6;margin-top:6px}
-  #bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;width:min(calc(100% - 20px),640px);height:68px;background:#14130F;border-radius:24px;display:flex;align-items:center;justify-content:space-around;box-shadow:0 10px 30px rgba(20,19,15,.28)}
-  #bnav button{background:none;border:0;color:#C9C4B6;font:700 12px 'Hanken Grotesk',sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;min-width:44px;min-height:48px;justify-content:center}
-  #bnav button.on{color:#F4F1EA}
-  #bnav .plus{width:56px;height:56px;min-width:56px;border-radius:18px;background:#1F7A4D;color:#fff;font-size:30px;font-weight:600;margin-top:-28px;box-shadow:0 8px 20px rgba(31,122,77,.45)}
+  /* v257 barra «Goccia di colore» (scelta H di Danilo) */
+  #bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;width:min(calc(100% - 20px),600px);height:70px;background:#14130F;border-radius:24px;display:flex;align-items:center;padding:0 6px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
+  #bnav .bnblob{position:absolute;top:7px;left:6px;width:80px;height:56px;border-radius:20px;background:var(--bc,#1F7A4D);box-shadow:0 8px 22px var(--bs,rgba(31,122,77,.55));transition:left .5s cubic-bezier(.5,1.6,.4,1),width .5s cubic-bezier(.5,1.6,.4,1),background .4s,box-shadow .4s;pointer-events:none}
+  #bnav button{position:relative;z-index:2;flex:1;min-width:0;height:56px;background:none;border:0;color:#9C978A;font:800 12.5px 'Hanken Grotesk',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;white-space:nowrap;transition:color .3s,flex .5s cubic-bezier(.5,1.6,.4,1);-webkit-tap-highlight-color:transparent}
+  #bnav button span{max-width:0;overflow:hidden;opacity:0;transition:max-width .5s,opacity .3s}
+  #bnav button.on{color:#fff;flex:2.6}#bnav button.on span{max-width:92px;opacity:1}
+  #bnav .plus{flex:none;width:46px;height:46px;min-width:46px;border-radius:15px;margin:0 3px;background:#F4F1EA;color:#14130F;font-size:28px;font-weight:600;box-shadow:inset 0 -3px 0 #d8d2c4}
   body.has-bnav .undo-toast{bottom:calc(96px + env(safe-area-inset-bottom))}
   body.has-bnav .fab{display:none!important}body.has-bnav #dashBtn,body.has-bnav #budBtn{display:none}
   .merch-hint{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--green)}
@@ -559,7 +562,7 @@
   .y-tbl tbody tr:last-child td{border-bottom:none;}
   .y-pos{color:var(--green);font-weight:700;}
   .y-neg{color:var(--red);font-weight:700;}
-  @media(max-width:420px){#bnav button{font-size:10.5px;min-width:40px}#bnav button svg{width:20px;height:20px}#bnav .plus{width:50px;height:50px;min-width:50px}}
+  @media(max-width:420px){#bnav button{font-size:12px}#bnav button.on{flex:3}}
 </style>
 </head>
 <body>
@@ -1018,13 +1021,14 @@
 
 <button class="fab hidden" id="fab" aria-label="Aggiungi voce">+</button>
 <nav id="bnav" class="hidden" aria-label="Navigazione">
-  <button type="button" class="on" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
-  <button type="button" data-nav="cr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Cruscotto</button>
-  <button type="button" data-nav="bu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Budget</button>
+  <i class="bnblob" aria-hidden="true"></i>
+  <button type="button" style="--c:#1F7A4D" class="on" data-nav="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+  <button type="button" style="--c:#2F6BFF" data-nav="cr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Cruscotto</span></button>
+  <button type="button" style="--c:#1FA463" data-nav="bu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg><span>Budget</span></button>
   <button type="button" class="plus" data-nav="add" aria-label="Aggiungi spesa">+</button>
-  <button type="button" data-nav="dd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Scopri</button>
-  <button type="button" data-nav="rx"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>Revolut</button>
-  <button type="button" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Altro</button>
+  <button type="button" style="--c:#F08A1C" data-nav="dd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>Scopri</span></button>
+  <button type="button" style="--c:#7C5CFF" data-nav="rx"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Revolut</span></button>
+  <button type="button" style="--c:#6b665b" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Altro</span></button>
 </nav>
 
 <!-- ============ CRUSCOTTO (overlay) ============ -->
@@ -5749,8 +5753,11 @@
     // v141: barra in basso (stile A)
     {const bn=$("bnav"),fb=$("fab");document.body.classList.add("has-bnav");
      const sync=()=>bn.classList.toggle("hidden",fb.classList.contains("hidden"));sync();new MutationObserver(sync).observe(fb,{attributes:true,attributeFilter:["class"]});
-     bn.addEventListener("click",ev=>{const b=ev.target.closest("[data-nav]");if(!b)return;const k=b.dataset.nav;
-       if(k==="add")fb.click();else if(k==="cr"||k==="bu"||k==="dd"||k==="rx")nxOpen(k);
+     const bnBlob=()=>{const on=bn.querySelector("button.on"),bl=bn.querySelector(".bnblob");if(!on||!bl)return;const go=()=>{bl.style.left=on.offsetLeft+"px";bl.style.width=on.offsetWidth+"px";const c=on.style.getPropertyValue("--c")||"#1F7A4D";bl.style.setProperty("--bc",c);bl.style.setProperty("--bs",c+"88")};go();setTimeout(go,520)};
+     window.__bnSet=k=>{bn.querySelectorAll("button[data-nav]").forEach(x=>{if(x.dataset.nav!=="add")x.classList.toggle("on",x.dataset.nav===k)});bnBlob()};
+     requestAnimationFrame(bnBlob);addEventListener("resize",bnBlob);
+     bn.addEventListener("click",ev=>{const b=ev.target.closest("[data-nav]");if(!b)return;const k=b.dataset.nav;if(k!=="add")window.__bnSet(k);
+       if(k==="add")fb.click();else if(k==="cr"||k==="bu"||k==="dd"||k==="rx")setTimeout(()=>nxOpen(k),260);
        else if(k==="home"){const t=document.querySelector('#tabBar [data-tab="oggi"]');if(t)t.click();scrollTo({top:0,behavior:"smooth"});}
        else if(k==="more"){const t=document.querySelector('#tabBar [data-tab="str"]');if(t)t.click();const tb=$("tabBar");if(tb)tb.scrollIntoView({behavior:"smooth",block:"start"});}});
      $("freeHero").onclick=()=>nxOpen("bu");
@@ -5785,7 +5792,7 @@
     function nxOpen(tab){try{bvFlush();}catch(e){}try{bvMigrate();}catch(e){}if(!bvSince()){budgetPlan=Object.assign({},budgetPlan,{__since:todayStr()});bvSave();}
       const d=$("nx"),f=$("nxF");try{d.classList.toggle("sera",localStorage.getItem("nx-theme")==="sera");}catch(e){}
       f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"||tab==="rx"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
-    function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
+    function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{window.__bnSet&&window.__bnSet("home")}catch(e){}try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {idx:(()=>{try{return indexPayload()}catch(e){return null}})(),MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
         ex:expenses.map(e=>[e.id,e.date,e.sub,Math.round(e.amount*100)/100,e.type,e.merchant||"",e.note||"",e.recurrenceId||"",(e.loc&&typeof e.loc.lat==="number"&&typeof e.loc.lng==="number")?[Math.round(e.loc.lat*1e5)/1e5,Math.round(e.loc.lng*1e5)/1e5,e.loc.label||""]:0,isRev(e)?1:0]),
