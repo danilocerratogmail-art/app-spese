@@ -249,6 +249,7 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .rxj-g.gauge .jar .jd,.rxj-g.ring .jar .jd{background:#ffffff1a;color:#E6E1FF}
 .rxj-g.gauge .jar.ok,.rxj-g.ring .jar.ok{background:linear-gradient(160deg,#0F5132,#06301D);box-shadow:0 14px 30px -14px #1F9E4A}
 .rxj-g.gauge .jar.ok .jd,.rxj-g.ring .jar.ok .jd{background:#C6FF4D;color:#06301D}
+.rxj-g .jar.due{outline:2.5px solid #C6FF4D;outline-offset:-1px;padding-top:30px!important}.jdue{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#C6FF4D;color:#06301D;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .rxj-g.gauge .jar.paid .jd,.rxj-g.ring .jar.paid .jd{background:#C6FF4D33;color:#C6FF4D}
 .ndl{transition:transform .8s cubic-bezier(.3,1.4,.4,1)}
 .rarc{transition:stroke-dashoffset .8s cubic-bezier(.3,.9,.3,1)}
@@ -1386,7 +1387,7 @@ function jarModel(){const G=D.giro;if(!G||!G.amount)return null;const f0=pd(G.fr
   // simulazione: a ogni mese (giorno del bonifico) entra la quota; le spese escono nella loro data
   jarAlloc(items,months.map(ymd),(REV&&(REV.serie3||REV.serie))||[],G.day);
   items.sort((a,b)=>b.q-a.q);return {months,items}}
-function jarSvg(o,st,i){const W=120,H=150,fill=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,neg=false;
+function jarSvg(o,st,i){const W=120,H=150,fill=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.05,neg=false;
   const c1=ok?"#7BE36A":neg?"#FF8A7A":"#8E7BFF",c2=ok?"#1F9E4A":neg?"#D94A36":"#4B2FD0",id="jc"+i,lv=H-12-(H-34)*fill;
   const wave=(y,amp)=>{let d="M0 "+y;for(let x=0;x<=480;x+=30)d+=" Q"+(x+15)+" "+(y+(x/30%2?amp:-amp))+" "+(x+30)+" "+y;return d+" V"+(H+20)+" H0 Z"};
   return '<svg viewBox="0 0 '+W+' '+H+'"><defs><clipPath id="'+id+'"><path d="M30 14 H90 V24 Q108 30 108 50 V128 Q108 146 90 146 H30 Q12 146 12 128 V50 Q12 30 30 24 Z"/></clipPath><linearGradient id="'+id+'g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+c1+'"/><stop offset="1" stop-color="'+c2+'"/></linearGradient></defs>'+
@@ -1397,7 +1398,7 @@ function jarSvg(o,st,i){const W=120,H=150,fill=Math.max(0,Math.min(1,st.bal/st.t
    (ok?'<text x="60" y="100" text-anchor="middle" font-size="44" font-weight="800" fill="#fff">✓</text>':'<text x="60" y="'+(fill<.28?lv-8:Math.min(H-18,lv+26))+'" text-anchor="middle" class="pct" style="'+(fill<.28?"fill:#1E1550;stroke:none":"")+'">'+Math.round(fill*100)+'%</text>')+'</svg>'}
 let JST="ring";/* (v251) Danilo ha scelto gli anelli; ogni voce ha il suo colore, verde solo quando è pronta */
 const RCOL={"Garage":["#7FB2FF","#3F6FE0"],"Assicurazione Auto":["#FF9A8B","#E5484D"],"Assicurazione Moto":["#FFB86B","#E8730C"],"Acqua":["#7CE3FF","#1A9FD6"],"Gas":["#FFD36B","#E0A100"],"Bollo Auto":["#D9A8FF","#9B4DE0"],"Bollo Moto":["#FF9BD2","#D6338F"],"ZTL":["#FF8FA3","#C9284A"],"Dropbox":["#8FA8FF","#4A5BDB"],"Amazon Prime":["#FFC48A","#D9822B"],"iTunes Match":["#F3A6FF","#B23CD1"],"TARI (stima)":["#C2B5FF","#6A50E0"]},RPAL=[["#7FB2FF","#3F6FE0"],["#FF9A8B","#E5484D"],["#FFD36B","#E0A100"],["#D9A8FF","#9B4DE0"],["#7CE3FF","#1A9FD6"],["#FF9BD2","#D6338F"]];
-function gaugeSvg(o,st,i){const f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,id="gg"+i,cx=80,cy=78,r=58;
+function gaugeSvg(o,st,i){const f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.05,id="gg"+i,cx=80,cy=78,r=58;
   const pt=a=>[cx+r*Math.cos(Math.PI*(1-a)),cy-r*Math.sin(Math.PI*(1-a))],arc=(a0,a1)=>{const p0=pt(a0),p1=pt(a1);return "M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+" A"+r+" "+r+" 0 0 1 "+p1[0].toFixed(1)+" "+p1[1].toFixed(1)};
   const ticks=[];for(let k=0;k<=10;k++){const a=k/10,c=Math.cos(Math.PI*(1-a)),sn=Math.sin(Math.PI*(1-a)),l=k%5?6:11;ticks.push('<line x1="'+(cx+(r-16)*c).toFixed(1)+'" y1="'+(cy-(r-16)*sn).toFixed(1)+'" x2="'+(cx+(r-16-l)*c).toFixed(1)+'" y2="'+(cy-(r-16-l)*sn).toFixed(1)+'" stroke="#ffffff'+(k%5?"55":"aa")+'" stroke-width="'+(k%5?1.5:2.5)+'" stroke-linecap="round"/>')}
   return '<svg viewBox="0 0 160 112"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#FF5A4E"/><stop offset=".45" stop-color="#FFC233"/><stop offset="1" stop-color="#7BE36A"/></linearGradient><filter id="'+id+'f"><feGaussianBlur stdDeviation="3"/></filter></defs>'+
@@ -1406,7 +1407,7 @@ function gaugeSvg(o,st,i){const f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st
    '<text x="'+(cx-r-2)+'" y="'+(cy+20)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#FF8A7A">E</text><text x="'+(cx+r+2)+'" y="'+(cy+20)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#7BE36A">F</text>'+
    '<g class="ndl" style="transform-origin:'+cx+'px '+cy+'px;transform:rotate('+(-90+180*f).toFixed(1)+'deg)"><path d="M'+(cx-4)+' '+cy+' L'+cx+' '+(cy-r+12)+' L'+(cx+4)+' '+cy+' Z" fill="'+(ok?"#C6FF4D":"#fff")+'"/></g><circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#1E1550" stroke="'+(ok?"#C6FF4D":"#fff")+'" stroke-width="3"/>'+
    '<text x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+(ok?"#C6FF4D":"#fff")+'">'+(ok?"PIENO ✓":Math.round(f*100)+"%")+'</text></svg>'}
-function ringSvg(o,st,i){const rc=RCOL[o.n]||RPAL[i%RPAL.length],f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,id="rg"+i,r=52,C=2*Math.PI*r;
+function ringSvg(o,st,i){const rc=RCOL[o.n]||RPAL[i%RPAL.length],f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.05,id="rg"+i,r=52,C=2*Math.PI*r;
   return '<svg viewBox="0 0 140 140"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(ok?"#C6FF4D":rc[0])+'"/><stop offset="1" stop-color="'+(ok?"#1FBF5A":rc[1])+'"/></linearGradient><filter id="'+id+'f"><feGaussianBlur stdDeviation="4"/></filter></defs>'+
    '<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="#ffffff1a" stroke-width="14"/>'+
    '<circle class="rarc" cx="70" cy="70" r="'+r+'" fill="none" stroke="url(#'+id+')" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-Math.max(.005,f))).toFixed(1)+'" transform="rotate(-90 70 70)" filter="url(#'+id+'f)" opacity=".55"/>'+
@@ -1415,11 +1416,14 @@ function ringSvg(o,st,i){const rc=RCOL[o.n]||RPAL[i%RPAL.length],f=Math.max(0,Ma
 function drawRxJars(){$("#rxJg").className="rxj-g "+(JST==="jar"?"":JST);const M=jarModel(),g=$("#rxJg");if(!M){g.innerHTML='<p class="sub">Imposta il bonifico per vedere gli accantonamenti.</p>';return}const k=Math.min(JM,23),m=M.months[k];
   $("#rxJm").innerHTML=MLONG[m.getMonth()]+' '+m.getFullYear()+'<small>dopo il bonifico del '+m.getDate()+' '+MM[m.getMonth()]+'</small>';$("#rxJr").value=k;
   $("#rxJt").innerHTML=M.months.map((x,i)=>'<span class="'+(i===k?"on":"")+'">'+(x.getMonth()===0?"<b>"+String(x.getFullYear()).slice(2)+"</b>":MM[x.getMonth()].slice(0,3))+'</span>').join("");
-  let tot=0,okn=0,qs=0;g.innerHTML=M.items.map((o,i)=>{const st=o.st[k];const v=st.bal;tot+=v;qs+=st.q;const ok=v>=st.target-0.01;if(ok)okn++;
-    const cls=ok?"ok":st.paid?"paid":"";
+  /* (v266) in cima le buste da pagare prima del prossimo bonifico, poi le altre per scadenza */
+  const nb=ymd(new Date(m.getFullYear(),m.getMonth()+1,m.getDate())),nx=o=>o.st[k].next?o.st[k].next.d:"9999",due=o=>nx(o)<nb;
+  const ord=M.items.map((o,i)=>[o,i]).sort((a,b)=>(due(b[0])-due(a[0]))||(nx(a[0])<nx(b[0])?-1:nx(a[0])>nx(b[0])?1:a[1]-b[1]));
+  let tot=0,okn=0,qs=0,ndue=0,adue=0;g.innerHTML=ord.map(([o,i])=>{const st=o.st[k];const v=st.bal;tot+=v;qs+=st.q;const ok=v>=st.target-0.05;if(ok)okn++;const du=due(o);if(du){ndue++;adue+=st.next.a}
+    const cls=(ok?"ok":st.paid?"paid":"")+(du?" due":"");
     const dl=st.paid?(st.before>=st.paid.a-0.01?'Pagata il '+fd(st.paid.d)+' ✓':'Pagata il '+fd(st.paid.d)+' · '+E(st.paid.a-st.before)+' dal saldo comune'):ok?'Pronta'+(st.next?' per il '+fd(st.next.d):''):st.next?'Scade il '+fd(st.next.d)+' '+pd(st.next.d).getFullYear():'Data da definire';
-    return '<div class="jar '+cls+'">'+(JST==="gauge"?gaugeSvg(o,st,i):JST==="ring"?ringSvg(o,st,i):jarSvg(o,st,i))+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">'+(st.q>0.005?'+'+E2(st.q)+' con questo bonifico':st.bal>=st.target-0.01?'piena: niente quota':'questo mese niente: prima le scadenze più vicine')+'</div><span class="jd">'+dl+'</span></div>'}).join("");
-  $("#rxJsum").innerHTML='<div>Messo da parte nei recipienti<b class="n">'+E(tot)+'</b></div><div>Quote di questo bonifico<b class="n">'+E(qs)+'</b></div><div>Recipienti pronti<b>'+okn+' di '+M.items.length+'</b></div>';}
+    return '<div class="jar '+cls+'">'+(du?'<span class="jdue">Si paga il '+fd(st.next.d)+'</span>':'')+(JST==="gauge"?gaugeSvg(o,st,i):JST==="ring"?ringSvg(o,st,i):jarSvg(o,st,i))+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">'+(st.q>0.005?'+'+E2(st.q)+' con questo bonifico':st.bal>=st.target-0.05?'piena: niente quota':'questo mese niente: prima le scadenze più vicine')+'</div><span class="jd">'+dl+'</span></div>'}).join("");
+  $("#rxJsum").innerHTML='<div>Messo da parte nei recipienti<b class="n">'+E(tot)+'</b></div><div>Quote di questo bonifico<b class="n">'+E(qs)+'</b></div><div>Recipienti pronti<b>'+okn+' di '+M.items.length+'</b></div>'+(ndue?'<div>Da pagare entro il prossimo bonifico<b class="n">'+ndue+' · '+E(adue)+'</b></div>':'');}
 $("#rxJr").oninput=e=>{JM=+e.target.value;drawRxJars()};
 $("#rxJp").onclick=()=>{if(JT){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}if(JM>=23)JM=0;$("#rxJp").textContent="❚❚";drawRxJars();JT=setInterval(()=>{if(JM>=23){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}JM++;drawRxJars()},700)};
 /* (v251) Margine di Sicurezza: per ogni giorno, il saldo più basso che Revolut toccherà da quel giorno in poi (12 mesi di movimenti previsti). È quanto si può togliere senza che un pagamento resti scoperto. */
