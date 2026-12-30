@@ -799,7 +799,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <h2>Bonifico da Ing Direct</h2><div class="sub" id="rxGiS"></div>
       <div id="rxGi" style="margin-top:14px"></div>
     </section>
-    <section class="card c12 sec rv" id="s-rxconti" data-name="Da quale conto"><div id="ctB"></div></section>
+    <section class="card c12 sec rv" id="s-rxconti" data-name="Cosa paga Revolut"><div id="ctB"></div></section>
   </div>
 </main>
 <p class="foot">a cura del prof. Danilo Cerrato — Laboratorio Odontotecnico</p>
@@ -1218,8 +1218,8 @@ function drawConti(){const el=$("#ctB");if(!el)return;const G=D.giro||null;let r
   BG.forEach(g=>{const c=contoG(g),v=B(g);if(c==="rev"){rv+=v;RV.push(g)}else{ig+=v;IG.push(g)}});
   const inc=D.income||1750,gi=G?G.amount:0,ingDisp=inc-gi,mI=ingDisp-ig,mR=gi-rv;
   const chip=g=>'<span>'+g.icon+' '+esc(g.label)+' '+E(B(g))+'</span>';
-  el.innerHTML='<h2>Da quale conto</h2><div class="sub">Le voci del budget divise fra Ing Direct e Revolut, in base a chi le paga (ricorrenti). Le voci libere escono da Ing Direct.</div><div class="ctb" style="margin-top:14px">'+
-   '<div><div class="k">🏦 Ing Direct</div><div class="big n">'+E(ig)+'</div><p>Stipendio '+E(inc)+(gi?' − bonifico a Revolut '+E(gi):'')+' = <b>'+E(ingDisp)+'</b> a disposizione. '+(mI>=0?'Restano <b style="color:var(--ok)">'+E(mI)+'</b>.':'Mancano <b style="color:var(--bad)">'+E(-mI)+'</b>.')+'</p><div class="vv">'+IG.sort((a,c)=>B(c)-B(a)).map(chip).join("")+'</div></div>'+
+  /* (v254) Danilo: in Revolut dynamics resta solo la parte Revolut, «Cosa paga Revolut» */
+  el.innerHTML='<h2>Cosa paga Revolut</h2><div class="sub">Le voci del budget pagate da Revolut (in base alle ricorrenti), con la quota mensile del piano.</div><div class="ctb" style="margin-top:14px;grid-template-columns:1fr">'+
    '<div><div class="k">💳 Revolut</div><div class="big n" style="color:#5B3FD6">'+E(rv)+'</div><p>'+(gi?'Bonifico del '+G.day+': <b>'+E(gi)+'</b>. '+(mR>=0?'Avanzano <b style="color:var(--ok)">'+E(mR)+'</b> al mese.':'Il piano chiede <b style="color:var(--bad)">'+E(-mR)+'</b> in più del bonifico.'):'Nessun bonifico impostato.')+'</p><div class="vv">'+RV.sort((a,c)=>B(c)-B(a)).map(chip).join("")+'</div></div></div>'}
 /* ================= v244 REVOLUT DYNAMICS ================= */
 function drawRxHero(anim){if(!REV){$("#s-rxhero").style.display="none";return}const has=REV.oggi!=null,G=D.giro||{amount:0,day:25};
