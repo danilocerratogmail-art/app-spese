@@ -534,7 +534,8 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 @media(max-width:720px){
   .wrap{padding:0 14px 110px}.top .in{padding:10px 14px;gap:10px}.tabs{display:none}.jump{padding:0 14px 10px}
   .bottom{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:6px;box-shadow:var(--sh)}
-  .bottom button{flex:1;border:0;background:none;padding:10px;border-radius:14px;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink2)}
+  .bottom button i{font-style:normal;font-size:18px;line-height:1}
+  .bottom button{flex:1;border:0;background:none;padding:6px 2px;border-radius:14px;font-weight:800;font-size:11.5px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink2)}
   .bottom button.on{background:var(--ink);color:var(--bg)}
   .lead{grid-template-columns:1fr;padding:20px 0 14px}.lead p{font-size:15px}
   .card{padding:18px 16px;border-radius:18px}.card h2{font-size:19px}
@@ -559,13 +560,13 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <div class="top">
   <div class="in">
     <div class="brand">Spese<b>.</b></div>
-    <div class="tabs"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button><button data-go="rx">💳 Revolut dynamics</button></div>
+    <div class="tabs"><button data-home="1">🏠 Home</button><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button><button data-go="rx">💳 Revolut dynamics</button></div>
     <div class="cd" id="cd"></div>
     <button class="ib" id="theme" title="Giorno / sera" aria-label="Cambia tema">🌙</button><button class="ib" id="nxClose" title="Chiudi" aria-label="Chiudi">✕</button>
   </div>
   <nav class="jump" id="jump"></nav>
 </div>
-<div class="bottom"><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Scopri</button><button data-go="rx">💳 Revolut</button></div>
+<div class="bottom"><button data-home="1"><i>🏠</i>Home</button><button class="on" data-go="cr"><i>📊</i>Cruscotto</button><button data-go="bu"><i>🎯</i>Budget</button><button data-go="dd"><i>🔎</i>Scopri</button><button data-go="rx"><i>💳</i>Revolut</button></div>
 
 <div class="wrap">
 <!-- ===================================== CRUSCOTTO ===================================== -->
@@ -1734,6 +1735,8 @@ calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
 $("#theme").addEventListener("click",()=>{const t=document.body.classList.contains("sera")?"sera":"giorno";try{localStorage.setItem("nx-theme",t)}catch(e){}try{P.__nxTheme(t)}catch(e){}});
 $("#nxClose").onclick=()=>{try{P.__nxClose()}catch(e){}};
+/* (v258) Home nella barra: torna all'app principale */
+$$("[data-home]").forEach(b=>b.onclick=()=>{try{P.__nxClose()}catch(e){}});
 document.addEventListener("click",e=>{const r=e.target.closest("[data-e]");if(r){try{P.__nxOpen(r.dataset.e)}catch(x){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mod").classList.contains("on")){try{P.__nxClose()}catch(x){}}},true);
 if(location.hash==="#bu"||location.hash==="#budget")go("bu");else if(location.hash==="#dd")go("dd");else if(location.hash==="#rx")go("rx");
