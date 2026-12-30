@@ -1381,8 +1381,10 @@ function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;RXF
   const S3=REV.serie3||S,jr=k=>J?J.items.reduce((a,o)=>a+((o.st[Math.max(0,Math.min(k,o.st.length-1))]||{}).bal||0),0):0;
   const win=(from,k)=>{const f=pd(from),to=ymd(new Date(f.getFullYear()+1,f.getMonth(),f.getDate()));let lo=Infinity,last=null;for(let i=0;i<S3.length;i++){const p=S3[i];if(p.d<from){last=p;continue}if(p.d>to)break;if(last){lo=Math.min(lo,last.v);last=null}lo=Math.min(lo,p.v)}if(last)lo=Math.min(lo,last.v);
     let end=null;for(const p of S3){if(p.d<=to)end=p.v;else break}return Math.max(0,Math.min(lo,(end==null?lo:end)-jr(k+11))-RXF)};
-  const A=win(TODAY,0);
   const nx=C.filter(x=>x.k==="giro").slice(0,12),vals=nx.map((x,k)=>win(x.d,k+1));
+  // prudenza: una cifra liberata non deve mai tornare indietro, quindi ogni mese vale al massimo quanto i mesi dopo
+  for(let k=vals.length-2;k>=0;k--)vals[k]=Math.min(vals[k],vals[k+1]);
+  const A=Math.min(win(TODAY,0),vals.length?vals[0]:Infinity);
   const Q=vals.length?Math.max(0,Math.floor(((vals[vals.length-1]-A)/vals.length)/5)*5):0;
   return {Q,A,nx,vals,qs,mon,acc,res}}
 function drawRxSpend(){const sec=$("#s-rxspe"),m=spModel();if(!m){sec.style.display="none";return}sec.style.display="";
