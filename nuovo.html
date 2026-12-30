@@ -202,6 +202,31 @@ svg text{font-family:'Hanken Grotesk',sans-serif}
 .rxj-sum{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .rxj-sum div{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--ink2)}.rxj-sum b{display:block;font-size:20px;color:var(--ink);margin-top:2px}
 @media(max-width:700px){.rxj-ticks span:nth-child(even){visibility:hidden}.rxj-g{grid-template-columns:repeat(2,1fr);gap:14px 10px}.rxj-m{font-size:21px;min-width:0}.rxj-ticks{font-size:9.5px}}
+/* ---------- v251 margine di sicurezza ---------- */
+.rxm{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:stretch;background:linear-gradient(150deg,#0E2A22,#071712);color:#fff;border:0;box-shadow:0 18px 44px -26px #0E5A3A;overflow:hidden;position:relative;padding:26px 28px}
+.rxm.thin{background:linear-gradient(150deg,#3A2A08,#1C1404);box-shadow:0 18px 44px -26px #8A6410}
+.rxm.neg{background:linear-gradient(150deg,#4A1414,#220808);box-shadow:0 18px 44px -26px #A02020}
+.rxm-k{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#ffffffb0}
+.rxm-v{font-size:64px;font-weight:800;line-height:1.05;margin:8px 0 10px;color:#C6FF4D;letter-spacing:-.02em}
+.rxm.thin .rxm-v{color:#FFC94D}.rxm.neg .rxm-v{color:#FF8A7A}
+.rxm-st{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:800;padding:5px 12px;border-radius:99px;background:#C6FF4D;color:#06301D}
+.rxm.thin .rxm-st{background:#FFC94D;color:#3A2A08}.rxm.neg .rxm-st{background:#FF8A7A;color:#3A0808}
+.rxm-s{margin-top:14px;font-size:14px;line-height:1.5;color:#ffffffcc}.rxm-s b{color:#fff}
+.rxm-r{position:relative;min-height:220px;padding-top:58px}.rxm-ch svg{width:100%;display:block;touch-action:none}
+.rxm-tip{position:absolute;top:0;right:0;font-size:13px;color:#ffffffcc;text-align:right}.rxm-tip b{display:block;font-size:20px;color:#fff}
+@media(max-width:700px){.rxm{grid-template-columns:1fr;gap:12px}.rxm-v{font-size:52px}.rxm-r{min-height:190px}}
+/* ---------- v251 indicatori e anelli ---------- */
+.rxj-g.gauge,.rxj-g.ring{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+.rxj-g.gauge .jar,.rxj-g.ring .jar{border-radius:20px;padding:14px 12px 14px;background:linear-gradient(160deg,#241A5E,#120C33);color:#fff;box-shadow:0 14px 30px -18px #1E1550}
+.rxj-g.gauge .jar .jv,.rxj-g.ring .jar .jv{color:#E6E1FF}.rxj-g.gauge .jar .jq,.rxj-g.ring .jar .jq{color:#A9A0D8}
+.rxj-g.gauge .jar .jd,.rxj-g.ring .jar .jd{background:#ffffff1a;color:#E6E1FF}
+.rxj-g.gauge .jar.ok,.rxj-g.ring .jar.ok{background:linear-gradient(160deg,#0F5132,#06301D);box-shadow:0 14px 30px -14px #1F9E4A}
+.rxj-g.gauge .jar.ok .jd,.rxj-g.ring .jar.ok .jd{background:#C6FF4D;color:#06301D}
+.rxj-g.gauge .jar.paid .jd,.rxj-g.ring .jar.paid .jd{background:#C6FF4D33;color:#C6FF4D}
+.ndl{transition:transform .8s cubic-bezier(.3,1.4,.4,1)}
+.rarc{transition:stroke-dashoffset .8s cubic-bezier(.3,.9,.3,1)}
+.rxj-ctl .rxag-seg{margin-right:4px}
+@media(max-width:700px){.rxj-ctl{flex-wrap:wrap}.rxj-g.gauge,.rxj-g.ring{grid-template-columns:repeat(2,1fr);gap:10px;margin:0}.rxj-g.gauge .jar,.rxj-g.ring .jar{padding:10px 8px 12px}.rxj-g.gauge .jar .jn,.rxj-g.ring .jar .jn{font-size:13px}.rxj-g.gauge .jar .jq,.rxj-g.ring .jar .jq{font-size:11px}.rxj-g.gauge .jar .jd,.rxj-g.ring .jar .jd{font-size:10.5px;white-space:nowrap}}
 /* ---------- barra periodo ---------- */
 .pb{margin-top:46px}
 .pb .tr{position:relative;height:30px;border-radius:10px;background:var(--soft2)}
@@ -723,6 +748,15 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       </div>
       <div class="rxh-strip"><div class="rxh-sk">Prossimi movimenti</div><div class="rxh-chips" id="rxChips"></div></div>
     </section>
+    <section class="card c12 sec rv rxm" id="s-rxmar" data-name="Margine di Sicurezza">
+      <div class="rxm-l">
+        <div class="rxm-k">🛡️ Margine di Sicurezza</div>
+        <div class="rxm-v n" id="rxMv">—</div>
+        <div class="rxm-st" id="rxMst"></div>
+        <div class="rxm-s" id="rxMs"></div>
+      </div>
+      <div class="rxm-r"><div class="rxm-ch" id="rxMch"></div><div class="rxm-tip" id="rxMtip"></div></div>
+    </section>
     <section class="card c12 sec rv rxj" id="s-rxjar" data-name="Accantonamenti">
       <div class="rxj-h"><div><h2>I recipienti degli accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente: si riempie con la quota di ogni bonifico e diventa verde quando basta per pagarla.</div></div>
         <div class="rxj-ctl"><button class="rxj-play" id="rxJp" aria-label="Riproduci">▶</button><div class="rxj-m" id="rxJm"></div></div></div>
@@ -1215,17 +1249,59 @@ function jarSvg(o,st,i){const W=120,H=150,fill=Math.max(0,Math.min(1,st.bal/st.t
    '<path d="M30 14 H90 V24 Q108 30 108 50 V128 Q108 146 90 146 H30 Q12 146 12 128 V50 Q12 30 30 24 Z" fill="none" stroke="'+(ok?"#1F9E4A":"#1E1550")+'" stroke-width="3"/>'+
    '<rect x="26" y="6" width="68" height="12" rx="5" fill="'+(ok?"#1F9E4A":"#1E1550")+'"/><path d="M24 54 Q22 90 26 120" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".55"/>'+
    (ok?'<text x="60" y="100" text-anchor="middle" font-size="44" font-weight="800" fill="#fff">✓</text>':'<text x="60" y="'+(fill<.28?lv-8:Math.min(H-18,lv+26))+'" text-anchor="middle" class="pct" style="'+(fill<.28?"fill:#1E1550;stroke:none":"")+'">'+Math.round(fill*100)+'%</text>')+'</svg>'}
-function drawRxJars(){const M=jarModel(),g=$("#rxJg");if(!M){g.innerHTML='<p class="sub">Imposta il bonifico per vedere gli accantonamenti.</p>';return}const k=Math.min(JM,23),m=M.months[k];
+let JST="ring";/* (v251) Danilo ha scelto gli anelli; ogni voce ha il suo colore, verde solo quando è pronta */
+const RCOL={"Garage":["#7FB2FF","#3F6FE0"],"Assicurazione Auto":["#FF9A8B","#E5484D"],"Assicurazione Moto":["#FFB86B","#E8730C"],"Acqua":["#7CE3FF","#1A9FD6"],"Gas":["#FFD36B","#E0A100"],"Bollo Auto":["#D9A8FF","#9B4DE0"],"Bollo Moto":["#FF9BD2","#D6338F"],"ZTL":["#FF8FA3","#C9284A"],"Dropbox":["#8FA8FF","#4A5BDB"],"Amazon Prime":["#FFC48A","#D9822B"],"iTunes Match":["#F3A6FF","#B23CD1"],"TARI (stima)":["#C2B5FF","#6A50E0"]},RPAL=[["#7FB2FF","#3F6FE0"],["#FF9A8B","#E5484D"],["#FFD36B","#E0A100"],["#D9A8FF","#9B4DE0"],["#7CE3FF","#1A9FD6"],["#FF9BD2","#D6338F"]];
+function gaugeSvg(o,st,i){const f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,id="gg"+i,cx=80,cy=78,r=58;
+  const pt=a=>[cx+r*Math.cos(Math.PI*(1-a)),cy-r*Math.sin(Math.PI*(1-a))],arc=(a0,a1)=>{const p0=pt(a0),p1=pt(a1);return "M"+p0[0].toFixed(1)+" "+p0[1].toFixed(1)+" A"+r+" "+r+" 0 0 1 "+p1[0].toFixed(1)+" "+p1[1].toFixed(1)};
+  const ticks=[];for(let k=0;k<=10;k++){const a=k/10,c=Math.cos(Math.PI*(1-a)),sn=Math.sin(Math.PI*(1-a)),l=k%5?6:11;ticks.push('<line x1="'+(cx+(r-16)*c).toFixed(1)+'" y1="'+(cy-(r-16)*sn).toFixed(1)+'" x2="'+(cx+(r-16-l)*c).toFixed(1)+'" y2="'+(cy-(r-16-l)*sn).toFixed(1)+'" stroke="#ffffff'+(k%5?"55":"aa")+'" stroke-width="'+(k%5?1.5:2.5)+'" stroke-linecap="round"/>')}
+  return '<svg viewBox="0 0 160 112"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#FF5A4E"/><stop offset=".45" stop-color="#FFC233"/><stop offset="1" stop-color="#7BE36A"/></linearGradient><filter id="'+id+'f"><feGaussianBlur stdDeviation="3"/></filter></defs>'+
+   '<path d="'+arc(0,1)+'" fill="none" stroke="#ffffff1f" stroke-width="13" stroke-linecap="round"/>'+
+   (f>0.005?'<path d="'+arc(0,Math.max(.01,f))+'" fill="none" stroke="url(#'+id+')" stroke-width="13" stroke-linecap="round" filter="url(#'+id+'f)" opacity=".6"/><path d="'+arc(0,Math.max(.01,f))+'" fill="none" stroke="url(#'+id+')" stroke-width="13" stroke-linecap="round"/>':'')+ticks.join("")+
+   '<text x="'+(cx-r-2)+'" y="'+(cy+20)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#FF8A7A">E</text><text x="'+(cx+r+2)+'" y="'+(cy+20)+'" text-anchor="middle" font-size="11" font-weight="800" fill="#7BE36A">F</text>'+
+   '<g class="ndl" style="transform-origin:'+cx+'px '+cy+'px;transform:rotate('+(-90+180*f).toFixed(1)+'deg)"><path d="M'+(cx-4)+' '+cy+' L'+cx+' '+(cy-r+12)+' L'+(cx+4)+' '+cy+' Z" fill="'+(ok?"#C6FF4D":"#fff")+'"/></g><circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#1E1550" stroke="'+(ok?"#C6FF4D":"#fff")+'" stroke-width="3"/>'+
+   '<text x="'+cx+'" y="'+(cy+30)+'" text-anchor="middle" font-size="20" font-weight="800" fill="'+(ok?"#C6FF4D":"#fff")+'">'+(ok?"PIENO ✓":Math.round(f*100)+"%")+'</text></svg>'}
+function ringSvg(o,st,i){const rc=RCOL[o.n]||RPAL[i%RPAL.length],f=Math.max(0,Math.min(1,st.bal/st.target)),ok=st.bal>=st.target-0.01,id="rg"+i,r=52,C=2*Math.PI*r;
+  return '<svg viewBox="0 0 140 140"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+(ok?"#C6FF4D":rc[0])+'"/><stop offset="1" stop-color="'+(ok?"#1FBF5A":rc[1])+'"/></linearGradient><filter id="'+id+'f"><feGaussianBlur stdDeviation="4"/></filter></defs>'+
+   '<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="#ffffff1a" stroke-width="14"/>'+
+   '<circle class="rarc" cx="70" cy="70" r="'+r+'" fill="none" stroke="url(#'+id+')" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-Math.max(.005,f))).toFixed(1)+'" transform="rotate(-90 70 70)" filter="url(#'+id+'f)" opacity=".55"/>'+
+   '<circle class="rarc" cx="70" cy="70" r="'+r+'" fill="none" stroke="url(#'+id+')" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-Math.max(.005,f))).toFixed(1)+'" transform="rotate(-90 70 70)"/>'+
+   '<text x="70" y="62" text-anchor="middle" font-size="'+(ok?28:22)+'" font-weight="800" fill="#C6FF4D">'+(ok?"✓":o.ic)+'</text><text x="70" y="90" text-anchor="middle" font-size="'+(ok?15:22)+'" font-weight="800" fill="'+(ok?"#C6FF4D":rc[0])+'">'+(ok?"PRONTA":Math.round(f*100)+"%")+'</text></svg>'}
+function drawRxJars(){$("#rxJg").className="rxj-g "+(JST==="jar"?"":JST);const M=jarModel(),g=$("#rxJg");if(!M){g.innerHTML='<p class="sub">Imposta il bonifico per vedere gli accantonamenti.</p>';return}const k=Math.min(JM,23),m=M.months[k];
   $("#rxJm").innerHTML=MLONG[m.getMonth()]+' '+m.getFullYear()+'<small>dopo il bonifico del '+m.getDate()+' '+MM[m.getMonth()]+'</small>';$("#rxJr").value=k;
   $("#rxJt").innerHTML=M.months.map((x,i)=>'<span class="'+(i===k?"on":"")+'">'+(x.getMonth()===0?"<b>"+String(x.getFullYear()).slice(2)+"</b>":MM[x.getMonth()].slice(0,3))+'</span>').join("");
   let tot=0,okn=0,qs=0;g.innerHTML=M.items.map((o,i)=>{const st=o.st[k];const v=st.bal;tot+=v;qs+=o.q;const ok=v>=st.target-0.01;if(ok)okn++;
     const cls=ok?"ok":st.paid?"paid":"";
     const dl=st.paid?(st.before>=st.paid.a-0.01?'Pagata il '+fd(st.paid.d)+' ✓':'Pagata il '+fd(st.paid.d)+' · '+E(st.paid.a-st.before)+' dal saldo comune'):ok?'Pronta'+(st.next?' per il '+fd(st.next.d):''):st.next?'Scade il '+fd(st.next.d)+' '+pd(st.next.d).getFullYear():'Data da definire';
-    return '<div class="jar '+cls+'">'+jarSvg(o,st,i)+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">+'+E2(o.q)+' a ogni bonifico</div><span class="jd">'+dl+'</span></div>'}).join("");
+    return '<div class="jar '+cls+'">'+(JST==="gauge"?gaugeSvg(o,st,i):JST==="ring"?ringSvg(o,st,i):jarSvg(o,st,i))+'<div class="jn">'+o.ic+' '+esc(o.n)+'</div><div class="jv n">'+E(Math.max(0,v))+' di '+E(st.target)+'</div><div class="jq">+'+E2(o.q)+' a ogni bonifico</div><span class="jd">'+dl+'</span></div>'}).join("");
   $("#rxJsum").innerHTML='<div>Messo da parte nei recipienti<b class="n">'+E(tot)+'</b></div><div>Quota mensile per le scadenze<b class="n">'+E(qs)+'</b></div><div>Recipienti pronti<b>'+okn+' di '+M.items.length+'</b></div>';}
 $("#rxJr").oninput=e=>{JM=+e.target.value;drawRxJars()};
 $("#rxJp").onclick=()=>{if(JT){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}if(JM>=23)JM=0;$("#rxJp").textContent="❚❚";drawRxJars();JT=setInterval(()=>{if(JM>=23){clearInterval(JT);JT=null;$("#rxJp").textContent="▶";return}JM++;drawRxJars()},700)};
-function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
+/* (v251) Margine di Sicurezza: per ogni giorno, il saldo più basso che Revolut toccherà da quel giorno in poi (12 mesi di movimenti previsti). È quanto si può togliere senza che un pagamento resti scoperto. */
+function marModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.serie.length)return null;const S=REV.serie,t0=pd(S[0].d),days=[],N=183;
+  let si=0,bal=S[0].v;const endD=pd(S[S.length-1].d);
+  for(let k=0;k<=N;k++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+k),ds=ymd(d);if(d>endD&&k>0)break;while(si+1<S.length&&S[si+1].d<=ds){si++;bal=S[si].v}days.push({d:ds,bal})}
+  // margine: minimo dei saldi da quel giorno alla fine dell'orizzonte (anche oltre i 6 mesi mostrati)
+  const tailMin=[];let m=Infinity,md=null;for(let i=S.length-1;i>=0;i--){if(S[i].v<m||md===null){if(S[i].v<m){m=S[i].v;md=S[i].d}}tailMin[i]={v:m,d:md}}
+  let j=0;days.forEach(o=>{while(j+1<S.length&&S[j+1].d<=o.d)j++;const after=j+1<S.length?tailMin[j+1]:{v:Infinity,d:null};o.mar=Math.min(o.bal,after.v);o.low=o.bal<=after.v?o.d:after.d});
+  return {days,today:days[0]}}
+function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.display="none";return}sec.style.display="";
+  const T=M.today,v=T.mar,st=v<0?"neg":v<150?"thin":"ok";sec.classList.remove("thin","neg");if(st!=="ok")sec.classList.add(st);
+  $("#rxMv").textContent=E(v);$("#rxMst").textContent=st==="neg"?"⚠️ Scoperto":st==="thin"?"● Margine sottile":"✓ Al sicuro";
+  const lowEv=(REV.cal||[]).filter(x=>x.d===T.low&&x.a<0).sort((a,b)=>a.a-b.a)[0];
+  $("#rxMs").innerHTML=st==="neg"?'Il <b>'+fd(T.low)+'</b> Revolut andrebbe sotto di <b>'+E(-v)+'</b>'+(lowEv?' (dopo '+esc(lowEv.n)+')':'')+'. Serve un giroconto prima di quella data.'
+    :'Puoi togliere fino a <b>'+E(v)+'</b> da Revolut senza lasciare scoperto nessun pagamento previsto.<br>Il punto più stretto è il <b>'+fd(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.';
+  const D=M.days,W=Math.max(280,$("#rxMch").clientWidth||720),H=W<500?190:210,pl=8,pr=8,pt=14,pb=26,mn=Math.min(0,...D.map(o=>o.mar)),mx=Math.max(...D.map(o=>o.bal),1),X=i=>pl+(W-pl-pr)*i/(D.length-1||1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
+  const col=st==="neg"?"#FF8A7A":st==="thin"?"#FFC94D":"#C6FF4D",ln=k=>D.map((o,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)).join(" ");
+  let ticks="";D.forEach((o,i)=>{const d=pd(o.d);if(d.getDate()===1&&X(i)<W-40)ticks+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#ffffff14"/><text x="'+(X(i)+4)+'" y="'+(H-8)+'" font-size="12" fill="#ffffff80">'+MM[d.getMonth()]+'</text>'});
+  $("#rxMch").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'"><defs><linearGradient id="rxMg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".45"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+ticks+
+    (mn<0?'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#FF8A7A" stroke-dasharray="4 4"/>':'')+
+    '<path d="'+ln("bal")+'" fill="none" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="3 3"/>'+
+    '<path d="'+ln("mar")+' L'+X(D.length-1)+' '+Y(mn)+' L'+X(0)+' '+Y(mn)+' Z" fill="url(#rxMg)"/><path d="'+ln("mar")+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round"/>'+
+    '<line id="rxMcur" x1="'+X(0)+'" x2="'+X(0)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#fff" stroke-width="1.5"/><circle id="rxMdot" cx="'+X(0)+'" cy="'+Y(D[0].mar)+'" r="6" fill="'+col+'" stroke="#fff" stroke-width="2"/></svg>';
+  const tip=i=>{const o=D[i];$("#rxMtip").innerHTML=(i?fd(o.d):"Oggi")+' · margine<b class="n">'+E(o.mar)+'</b><span style="opacity:.7">saldo previsto '+E(o.bal)+'</span>';const c=$("#rxMcur"),dt=$("#rxMdot");c.setAttribute("x1",X(i));c.setAttribute("x2",X(i));dt.setAttribute("cx",X(i));dt.setAttribute("cy",Y(o.mar))};tip(0);
+  const sv=$("#rxMch svg"),mv=e=>{const r=sv.getBoundingClientRect(),x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;tip(Math.max(0,Math.min(D.length-1,Math.round((x-pl)/(W-pl-pr)*(D.length-1)))))};
+  sv.onpointermove=mv;sv.onpointerdown=mv;sv.onpointerleave=()=>tip(0)}
+function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
   const lo=Math.min(0,...S.map(p=>p.v)),hi=Math.max(...S.map(p=>p.v),100),X=d=>pl+(pd(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo||1)*(H-pt-pb);
