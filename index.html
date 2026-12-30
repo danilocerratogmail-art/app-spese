@@ -3546,7 +3546,11 @@
     let b=rp.oggi;const nx=[];for(const x of C){b+=x.a;if(nx.length<6)nx.push({d:x.d,n:x.n,a:r2(x.a),k:x.k,b:r2(b)});else break;}
     const g0=gi[0];let pre=null;if(g0){pre=rp.oggi;for(const x of C){if(x.d>=g0.d)break;pre+=x.a;}}
     const ser=[];for(let i=0;i<=60;i+=2){const ds=ymd(new Date(parseYMD(t).getFullYear(),parseYMD(t).getMonth(),parseYMD(t).getDate()+i));let v=rp.oggi;for(const p of S3){if(p.d<=ds)v=p.v;else break;}ser.push(r2(v));}
-    return {sal:r2(sal),inc:r2(inc),cus,mar:lo?r2(lo.v):null,marD:lo?lo.d:null,marN:le?le.n:"",nx,giro:g0?{d:g0.d,a:r2(g0.a),pre:r2(pre),dopo:r2(pre+g0.a)}:null,ser};}catch(e){return null;}}
+    // (v262) speso con Revolut nel periodo (registrato fino a oggi), quanto deve ancora uscire fino a fine periodo, salvadanaio dopo ogni bonifico, saldo ai prossimi 22
+    const sv=gi.map((x,k)=>({d:x.d,v:r2(vals[k])})),fini=(rp.fini||[]).slice(0,6);let sp=null;try{const cy=currentCycle(),s0=ymd(cycleBoundsYM(cy.y,cy.m).start),V={};let tot=0,lib=0;
+      const mie=expenses.filter(x=>isRev(x)&&!isIn(x)&&x.date>=s0&&x.date<=t).map(x=>{const g=bGrpOf(x.sub),gl=g.fixed||g.acc?"fisse":"libere";tot+=x.amount;if(gl==="libere")lib+=x.amount;const o=V[g.id]||(V[g.id]={n:g.label,g:gl,a:0});o.a+=x.amount;return {d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:r2(x.amount),g:gl};});
+      mie.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);sp={ini:s0,fine:rp.data,tot:r2(tot),lib:r2(lib),n:mie.length,arr:r2(-C.filter(x=>x.a<0&&x.d<=rp.data).reduce((a,x)=>a+x.a,0)),voci:Object.values(V).map(o=>({n:o.n,g:o.g,a:r2(o.a)})).sort((a,b)=>b.a-a.a).slice(0,10),ult:mie.slice(0,12)};}catch(e){}
+    return {sal:r2(sal),inc:r2(inc),cus,mar:lo?r2(lo.v):null,marD:lo?lo.d:null,marN:le?le.n:"",nx,giro:g0?{d:g0.d,a:r2(g0.a),pre:r2(pre),dopo:r2(pre+g0.a)}:null,ser,sp,sv,fini};}catch(e){return null;}}
   // (v241) una volta sola: chi paga cosa dopo il passaggio a Revolut (dicembre 2026). Carte già cambiate dal 29/12; bonifici e bollette dal 25/01/2027; ZTL dal 2028.
   const CONTO_MAP={netflix:"2026-12-29",icloud:"2026-12-29",claude:"2026-12-29",netlify:"2026-12-29",amazon_prime:"2026-12-29",apple_music:"2026-12-29",dropbox:"2026-12-29",
     affitto:"2027-01-25",postepay:"2027-01-25",coro:"2027-01-25",garage:"2027-01-25",luce:"2027-01-25",gas:"2027-01-25",acqua:"2027-01-25",bollo_auto:"2027-01-25",bollo_moto:"2027-01-25",assic_auto:"2027-01-25",assic_moto:"2027-01-25",ztl:"2027-01-12"};

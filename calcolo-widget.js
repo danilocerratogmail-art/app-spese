@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v261. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v262. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,revAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
@@ -443,7 +443,11 @@ function calcolaWidget_(DATA) {
       let b=rp.oggi;const nx=[];for(const x of C){b+=x.a;if(nx.length<6)nx.push({d:x.d,n:x.n,a:r2(x.a),k:x.k,b:r2(b)});else break;}
       const g0=gi[0];let pre=null;if(g0){pre=rp.oggi;for(const x of C){if(x.d>=g0.d)break;pre+=x.a;}}
       const ser=[];for(let i=0;i<=60;i+=2){const ds=ymd(new Date(parseYMD(t).getFullYear(),parseYMD(t).getMonth(),parseYMD(t).getDate()+i));let v=rp.oggi;for(const p of S3){if(p.d<=ds)v=p.v;else break;}ser.push(r2(v));}
-      return {sal:r2(sal),inc:r2(inc),cus,mar:lo?r2(lo.v):null,marD:lo?lo.d:null,marN:le?le.n:"",nx,giro:g0?{d:g0.d,a:r2(g0.a),pre:r2(pre),dopo:r2(pre+g0.a)}:null,ser};}catch(e){return null;}}
+      // (v262) speso con Revolut nel periodo (registrato fino a oggi), quanto deve ancora uscire fino a fine periodo, salvadanaio dopo ogni bonifico, saldo ai prossimi 22
+      const sv=gi.map((x,k)=>({d:x.d,v:r2(vals[k])})),fini=(rp.fini||[]).slice(0,6);let sp=null;try{const cy=currentCycle(),s0=ymd(cycleBoundsYM(cy.y,cy.m).start),V={};let tot=0,lib=0;
+        const mie=expenses.filter(x=>isRev(x)&&!isIn(x)&&x.date>=s0&&x.date<=t).map(x=>{const g=bGrpOf(x.sub),gl=g.fixed||g.acc?"fisse":"libere";tot+=x.amount;if(gl==="libere")lib+=x.amount;const o=V[g.id]||(V[g.id]={n:g.label,g:gl,a:0});o.a+=x.amount;return {d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:r2(x.amount),g:gl};});
+        mie.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);sp={ini:s0,fine:rp.data,tot:r2(tot),lib:r2(lib),n:mie.length,arr:r2(-C.filter(x=>x.a<0&&x.d<=rp.data).reduce((a,x)=>a+x.a,0)),voci:Object.values(V).map(o=>({n:o.n,g:o.g,a:r2(o.a)})).sort((a,b)=>b.a-a.a).slice(0,10),ult:mie.slice(0,12)};}catch(e){}
+      return {sal:r2(sal),inc:r2(inc),cus,mar:lo?r2(lo.v):null,marD:lo?lo.d:null,marN:le?le.n:"",nx,giro:g0?{d:g0.d,a:r2(g0.a),pre:r2(pre),dopo:r2(pre+g0.a)}:null,ser,sp,sv,fini};}catch(e){return null;}}
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; revAnchor = DATA.revAnchor || null; giacHistory = DATA.giacHistory || {};
   processRecurrences();
