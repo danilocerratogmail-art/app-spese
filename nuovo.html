@@ -787,7 +787,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     </section>
     <section class="card c12 sec rv rxs" id="s-rxspe" data-name="Disponibilità spendibile">
       <div class="rxs-l">
-        <div class="rxs-k">💸 Disponibilità spendibile</div>
+        <div class="rxs-k">🐷 Disponibilità spendibile · il salvadanaio</div>
         <div class="rxs-v n" id="rxSv">—</div>
         <div class="rxs-chip" id="rxSq"></div>
         <div class="rxs-s" id="rxSs"></div>
@@ -1332,11 +1332,11 @@ function marModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.serie.length)retur
   return {days,today:days[0]}}
 function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.display="none";return}sec.style.display="";
   /* (v259) testo e grafico ripensati: il margine è il punto più basso futuro del saldo, cioè il cuscinetto per gli imprevisti, non denaro da spendere */
-  const T=M.today,v=T.mar,st=v<0?"neg":v<150?"thin":"ok";sec.classList.remove("thin","neg");if(st!=="ok")sec.classList.add(st);
+  const SC=safeCushion(),T=M.today,v=T.mar,st=v<0?"neg":v<SC.c?"thin":"ok";sec.classList.remove("thin","neg");if(st!=="ok")sec.classList.add(st);
   $("#rxMv").textContent=E(v);$("#rxMst").textContent=st==="neg"?"⚠️ Scoperto":st==="thin"?"● Cuscinetto sottile":"✓ Al sicuro";
   const evAt=d=>(REV.cal||[]).filter(x=>x.d===d&&x.a<0).sort((a,b)=>a.a-b.a)[0],lowEv=evAt(T.low);
   const fdy=x=>fd(x)+" "+x.slice(0,4);$("#rxMs").innerHTML=st==="neg"?'Il <b>'+fdy(T.low)+'</b> Revolut andrebbe sotto di <b>'+E(-v)+'</b>'+(lowEv?' (dopo '+esc(lowEv.n)+')':'')+'. Serve un giroconto prima di quella data.'
-    :'Il saldo previsto non scenderà mai sotto <b>'+E(v)+'</b>. Il punto più stretto è il <b>'+fdy(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.<br><span style="opacity:.8">È il cuscinetto per gli imprevisti, non denaro da spendere: quello lo trovi in <b>Disponibilità spendibile</b>.</span>';
+    :'Il saldo previsto non scenderà mai sotto <b>'+E(v)+'</b>. Il punto più stretto è il <b>'+fdy(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.<br><span style="opacity:.8">Il <b>cuscinetto sicuro</b> stimato è <b>'+E(SC.c)+'</b> (imprevisti su luce, gas, acqua e TARI): resta sempre su Revolut. Quello che c\'è sopra è surplus e passa, bonifico dopo bonifico, nella <b>Disponibilità spendibile</b>.</span>';
   const D=M.days,W=Math.max(280,$("#rxMch").clientWidth||720),H=W<500?240:260,pl=8,pr=8,pt=30,pb=26,mn=Math.min(0,...D.map(o=>o.bal)),mx=Math.max(...D.map(o=>o.bal),1)*1.05,X=i=>pl+(W-pl-pr)*i/(D.length-1||1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
   const col=st==="neg"?"#FF8A7A":st==="thin"?"#FFC94D":"#C6FF4D",ln=k=>D.map((o,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)).join(" "),lnR=k=>D.slice().reverse().map((o,ii)=>{const i=D.length-1-ii;return "L"+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)}).join(" ");
   let ticks="";D.forEach((o,i)=>{const d=pd(o.d);if(d.getDate()===1&&X(i)<W-30){const m=d.getMonth(),step=W<600?3:1;ticks+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+(m===0?"#ffffff40":"#ffffff10")+'"/>'+(m%step===0?'<text x="'+(X(i)+3)+'" y="'+(H-8)+'" font-size="11" fill="#ffffff'+(m===0?"cc":"80")+'">'+(m===0?String(d.getFullYear()):MM[m])+'</text>':'')}});
@@ -1352,6 +1352,7 @@ function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.di
     // cuscinetto (da 0 al pavimento) e oscillazione (dal pavimento al saldo)
     '<path d="M'+X(0)+' '+Y(0)+' '+D.map((o,i)=>"L"+X(i).toFixed(1)+" "+Y(Math.max(0,o.mar)).toFixed(1)).join(" ")+' L'+X(D.length-1)+' '+Y(0)+' Z" fill="url(#rxMg)"/>'+
     '<path d="'+ln("bal")+' '+lnR("mar")+' Z" fill="#ffffff10"/>'+
+    '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(SC.c)+'" y2="'+Y(SC.c)+'" stroke="#7CE3FF" stroke-width="1.5" stroke-dasharray="6 5"/><text x="'+(W-pr)+'" y="'+(Y(SC.c)-5)+'" text-anchor="end" font-size="11" font-weight="800" fill="#7CE3FF">cuscinetto sicuro '+E(SC.c)+'</text>'+
     '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#ffffff55"/><text x="'+(W-pr)+'" y="'+(Y(0)-4)+'" text-anchor="end" font-size="10.5" fill="#ffffff80">0 €</text>'+
     '<path d="'+ln("mar")+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+
     '<path d="'+ln("bal")+'" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>'+marks+
@@ -1363,27 +1364,38 @@ function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.di
    e (b) la cifra più alta che si può togliere a ogni bonifico lasciando sempre almeno RXF dopo ogni pagamento previsto; arrotondata per difetto a 5 €.
    A = spendibile oggi = il minimo, su tutti i giorni futuri, di saldo − RXF − Q × bonifici arrivati fino a quel giorno.
    Le spese registrate con Revolut abbassano il saldo e quindi A; a ogni bonifico non speso A cresce di Q. */
-var RXF=100;
-function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;const S=REV.serie,C=REV.cal;
+var RXF=200;
+/* (v260) cuscinetto sicuro stimato (richiesta di Danilo): copre gli imprevisti delle bollette variabili pagate da Revolut.
+   30% di un trimestre di bollette (luce × 3 + gas + acqua, con l'importo più alto previsto) + 10% della TARI stimata + 50 € per i piccoli scarti; minimo 200 €, arrotondato a 50 €. */
+function safeCushion(){const C=(REV&&REV.cal)||[],t0=pd(TODAY),h=new Date(t0.getFullYear()+1,t0.getMonth(),t0.getDate()),mx=k=>Math.max(0,...C.filter(x=>x.s===k&&x.a<0&&pd(x.d)<=h).map(x=>-x.a));
+  const luce=mx("luce"),gas=mx("gas"),acq=mx("acqua"),tari=mx("tari")||300,q=luce*3+gas+acq,raw=0.3*q+0.1*tari+50,c=Math.max(200,Math.ceil(raw/50)*50);return {c,luce,gas,acq,tari,q}}
+function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;RXF=safeCushion().c;const S=REV.serie,C=REV.cal;
   // avanzo strutturale: bonifico − uscite mensili − quote degli accantonamenti (comprese TARI stimata e moto ogni 15 mesi)
   const G=D.giro||{amount:0},J=jarModel(),acc=J?J.items.reduce((a,o)=>a+o.q,0):0,mon=-C.filter(x=>x.f==="monthly"&&x.a<0).reduce((a,x)=>a+x.a,0)/12,qs=(G.amount||0)-mon-acc;
   let n=0,qc=Infinity;const pts=[{v:S[0].v,n:0,r:0}];for(let i=0;i<C.length;i++){if(C[i].k==="giro")n++;pts.push({v:S[i+1].v,n,r:0})}
   // alla fine dei 12 mesi deve restare quello che i recipienti hanno accumulato per le scadenze successive (es. moto 2028, TARI)
   const res=J&&n>0?J.items.reduce((a,o)=>a+((o.st[Math.min(n,o.st.length)-1]||{}).bal||0),0):0;pts[pts.length-1].r=res;
-  pts.forEach(p=>{if(p.n>0)qc=Math.min(qc,(p.v-RXF-p.r)/p.n)});
-  const Q=n>0?Math.max(0,Math.floor(Math.min(qs,qc)/5)*5):0;
-  const A=Math.max(0,Math.min(...pts.map(p=>p.v-RXF-p.r-Q*p.n)));
-  const nx=C.filter(x=>x.k==="giro").slice(0,12);return {Q,A,nx,qs,mon,acc,res}}
+  /* (v260) salvadanaio dinamico: è spendibile tutto il surplus sopra il cuscinetto sicuro, cioè il saldo più basso da qui alla fine (meno i recipienti per dopo) − cuscinetto.
+     Ogni spesa registrata con Revolut abbassa il saldo e quindi il salvadanaio; a ogni bonifico, se non spendi, il salvadanaio cresce di quanto si alza il pavimento. */
+  // finestra mobile di 12 mesi sulla serie lunga: per ogni giorno di partenza, saldo più basso nei 12 mesi dopo − recipienti a fine finestra − cuscinetto
+  const S3=REV.serie3||S,jr=k=>J?J.items.reduce((a,o)=>a+((o.st[Math.max(0,Math.min(k,o.st.length-1))]||{}).bal||0),0):0;
+  const win=(from,k)=>{const f=pd(from),to=ymd(new Date(f.getFullYear()+1,f.getMonth(),f.getDate()));let lo=Infinity,last=null;for(let i=0;i<S3.length;i++){const p=S3[i];if(p.d<from){last=p;continue}if(p.d>to)break;if(last){lo=Math.min(lo,last.v);last=null}lo=Math.min(lo,p.v)}if(last)lo=Math.min(lo,last.v);
+    let end=null;for(const p of S3){if(p.d<=to)end=p.v;else break}return Math.max(0,Math.min(lo,(end==null?lo:end)-jr(k+11))-RXF)};
+  const A=win(TODAY,0);
+  const nx=C.filter(x=>x.k==="giro").slice(0,12),vals=nx.map((x,k)=>win(x.d,k+1));
+  const Q=vals.length?Math.max(0,Math.floor(((vals[vals.length-1]-A)/vals.length)/5)*5):0;
+  return {Q,A,nx,vals,qs,mon,acc,res}}
 function drawRxSpend(){const sec=$("#s-rxspe"),m=spModel();if(!m){sec.style.display="none";return}sec.style.display="";
-  $("#rxSv").textContent=E(m.A);$("#rxSq").textContent=m.Q>0?"+"+E(m.Q)+" a ogni bonifico":"Nessuna quota per ora";
+  $("#rxSv").textContent=E(m.A);$("#rxSq").textContent=m.Q>0?"≈ +"+E(m.Q)+" a ogni bonifico":"Nessuna quota per ora";
   const nx=m.nx[0],nd=nx?fd(nx.d)+" "+nx.d.slice(0,4):"";
-  $("#rxSs").innerHTML=(m.A>0?'Oggi puoi spendere da Revolut fino a <b>'+E(m.A)+'</b> per quello che vuoi.':'Oggi non c\'è niente da spendere: Revolut deve ancora coprire i pagamenti in arrivo.')+
-    (nx&&m.Q>0?' Il bonifico del <b>'+nd+'</b> libera altri <b>'+E(m.Q)+'</b>.':'')+
-    '<br>Anche spendendo tutto, su Revolut restano sempre almeno <b>'+E(RXF)+'</b> dopo ogni pagamento previsto.';
-  const vals=m.nx.map((x,i)=>m.A+m.Q*(i+1)),mx=Math.max(...vals,1);
+  const inc=m.vals.length?Math.max(0,m.vals[0]-m.A):0;
+  $("#rxSs").innerHTML=(m.A>0?'Il tuo salvadanaio: oggi puoi spendere da Revolut fino a <b>'+E(m.A)+'</b> per quello che vuoi.':'Il salvadanaio oggi è vuoto: Revolut deve ancora costruire il cuscinetto e coprire i pagamenti in arrivo.')+
+    (nx&&inc>0.5?' Con il bonifico del <b>'+nd+'</b> sale di <b>'+E(inc)+'</b>.':'')+
+    '<br>Ogni spesa registrata con «Pagata con Revolut» lo svuota subito di quella cifra. Sotto resta sempre il <b>cuscinetto sicuro di '+E(RXF)+'</b> dopo ogni pagamento previsto.';
+  const vals=m.vals,mx=Math.max(...vals,1);
   $("#rxSb").innerHTML=m.nx.map((x,i)=>{const d=pd(x.d);return '<div class="rxs-bar"><b>'+E(vals[i])+'</b><i style="height:0" data-h="'+(Math.max(4,vals[i]/mx*120)).toFixed(0)+'"></i><span>'+MM[d.getMonth()]+(d.getMonth()===0?" "+String(d.getFullYear()).slice(2):"")+'</span></div>'}).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#rxSb i").forEach(el=>el.style.height=el.dataset.h+"px")));
-  $("#rxSf").textContent="Ricalcolata ogni giorno sui pagamenti Revolut dei prossimi 12 mesi. La quota è la parte del bonifico che avanza davvero, e solo se togliendola a ogni bonifico resta la riserva di "+E(RXF)+". Ogni spesa registrata con «Pagata con Revolut» abbassa la disponibilità."}
+  $("#rxSf").textContent="Si ricalcola ogni giorno: è il surplus sopra il cuscinetto sicuro, tenendo da parte i pagamenti previsti nei prossimi 12 mesi e quello che i recipienti accumulano per le scadenze successive. Le barre mostrano quanto avresti dopo ogni bonifico se non spendi. Quello che non spendi lo puoi anche riportare su Ing: su Revolut deve restare solo quello che serve alle spese previste e il cuscinetto."}
 function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxSpend()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
