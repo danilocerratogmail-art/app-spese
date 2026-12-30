@@ -778,7 +778,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     </section>
     <section class="card c12 sec rv rxm" id="s-rxmar" data-name="Margine di Sicurezza">
       <div class="rxm-l">
-        <div class="rxm-k">🛡️ Margine di Sicurezza</div>
+        <div class="rxm-k">🛡️ Margine di Sicurezza · il punto più basso</div>
         <div class="rxm-v n" id="rxMv">—</div>
         <div class="rxm-st" id="rxMst"></div>
         <div class="rxm-s" id="rxMs"></div>
@@ -1331,27 +1331,39 @@ function marModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.serie.length)retur
   let j=0;days.forEach(o=>{while(j+1<S.length&&S[j+1].d<=o.d)j++;const after=j+1<S.length?tailMin[j+1]:{v:Infinity,d:null};o.mar=Math.min(o.bal,after.v);o.low=o.bal<=after.v?o.d:after.d});
   return {days,today:days[0]}}
 function drawRxMargin(){const sec=$("#s-rxmar"),M=marModel();if(!M){sec.style.display="none";return}sec.style.display="";
+  /* (v259) testo e grafico ripensati: il margine è il punto più basso futuro del saldo, cioè il cuscinetto per gli imprevisti, non denaro da spendere */
   const T=M.today,v=T.mar,st=v<0?"neg":v<150?"thin":"ok";sec.classList.remove("thin","neg");if(st!=="ok")sec.classList.add(st);
-  $("#rxMv").textContent=E(v);$("#rxMst").textContent=st==="neg"?"⚠️ Scoperto":st==="thin"?"● Margine sottile":"✓ Al sicuro";
-  const lowEv=(REV.cal||[]).filter(x=>x.d===T.low&&x.a<0).sort((a,b)=>a.a-b.a)[0];
+  $("#rxMv").textContent=E(v);$("#rxMst").textContent=st==="neg"?"⚠️ Scoperto":st==="thin"?"● Cuscinetto sottile":"✓ Al sicuro";
+  const evAt=d=>(REV.cal||[]).filter(x=>x.d===d&&x.a<0).sort((a,b)=>a.a-b.a)[0],lowEv=evAt(T.low);
   const fdy=x=>fd(x)+" "+x.slice(0,4);$("#rxMs").innerHTML=st==="neg"?'Il <b>'+fdy(T.low)+'</b> Revolut andrebbe sotto di <b>'+E(-v)+'</b>'+(lowEv?' (dopo '+esc(lowEv.n)+')':'')+'. Serve un giroconto prima di quella data.'
-    :'Puoi togliere fino a <b>'+E(v)+'</b> da Revolut senza lasciare scoperto nessun pagamento previsto.<br>Il punto più stretto è il <b>'+fdy(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.';
-  const D=M.days,W=Math.max(280,$("#rxMch").clientWidth||720),H=W<500?190:210,pl=8,pr=8,pt=14,pb=26,mn=Math.min(0,...D.map(o=>o.mar)),mx=Math.max(...D.map(o=>o.bal),1),X=i=>pl+(W-pl-pr)*i/(D.length-1||1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
-  const col=st==="neg"?"#FF8A7A":st==="thin"?"#FFC94D":"#C6FF4D",ln=k=>D.map((o,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)).join(" ");
-  let ticks="";D.forEach((o,i)=>{const d=pd(o.d);if(d.getDate()===1&&X(i)<W-30){const m=d.getMonth(),step=W<600?3:1;ticks+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+(m===0?"#ffffff40":"#ffffff14")+'"/>'+(m%step===0?'<text x="'+(X(i)+3)+'" y="'+(H-8)+'" font-size="11" fill="#ffffff'+(m===0?"cc":"80")+'">'+(m===0?String(d.getFullYear()):MM[m])+'</text>':'')}});
-  $("#rxMch").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'"><defs><linearGradient id="rxMg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".45"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></linearGradient></defs>'+ticks+
-    (mn<0?'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#FF8A7A" stroke-dasharray="4 4"/>':'')+
-    '<path d="'+ln("bal")+'" fill="none" stroke="#ffffff55" stroke-width="1.5" stroke-dasharray="3 3"/>'+
-    '<path d="'+ln("mar")+' L'+X(D.length-1)+' '+Y(mn)+' L'+X(0)+' '+Y(mn)+' Z" fill="url(#rxMg)"/><path d="'+ln("mar")+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round"/>'+
-    '<line id="rxMcur" x1="'+X(0)+'" x2="'+X(0)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#fff" stroke-width="1.5"/><circle id="rxMdot" cx="'+X(0)+'" cy="'+Y(D[0].mar)+'" r="6" fill="'+col+'" stroke="#fff" stroke-width="2"/></svg>';
-  const tip=i=>{const o=D[i];$("#rxMtip").innerHTML=(i?fd(o.d)+" "+o.d.slice(0,4):"Oggi")+' · margine<b class="n">'+E(o.mar)+'</b><span style="opacity:.7">saldo previsto '+E(o.bal)+'</span>';const c=$("#rxMcur"),dt=$("#rxMdot");c.setAttribute("x1",X(i));c.setAttribute("x2",X(i));dt.setAttribute("cx",X(i));dt.setAttribute("cy",Y(o.mar))};tip(0);
+    :'Il saldo previsto non scenderà mai sotto <b>'+E(v)+'</b>. Il punto più stretto è il <b>'+fdy(T.low)+'</b>'+(lowEv?', dopo '+esc(lowEv.n):'')+'.<br><span style="opacity:.8">È il cuscinetto per gli imprevisti, non denaro da spendere: quello lo trovi in <b>Disponibilità spendibile</b>.</span>';
+  const D=M.days,W=Math.max(280,$("#rxMch").clientWidth||720),H=W<500?240:260,pl=8,pr=8,pt=30,pb=26,mn=Math.min(0,...D.map(o=>o.bal)),mx=Math.max(...D.map(o=>o.bal),1)*1.05,X=i=>pl+(W-pl-pr)*i/(D.length-1||1),Y=v=>pt+(H-pt-pb)*(1-(v-mn)/(mx-mn||1));
+  const col=st==="neg"?"#FF8A7A":st==="thin"?"#FFC94D":"#C6FF4D",ln=k=>D.map((o,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)).join(" "),lnR=k=>D.slice().reverse().map((o,ii)=>{const i=D.length-1-ii;return "L"+X(i).toFixed(1)+" "+Y(o[k]).toFixed(1)}).join(" ");
+  let ticks="";D.forEach((o,i)=>{const d=pd(o.d);if(d.getDate()===1&&X(i)<W-30){const m=d.getMonth(),step=W<600?3:1;ticks+='<line x1="'+X(i)+'" x2="'+X(i)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+(m===0?"#ffffff40":"#ffffff10")+'"/>'+(m%step===0?'<text x="'+(X(i)+3)+'" y="'+(H-8)+'" font-size="11" fill="#ffffff'+(m===0?"cc":"80")+'">'+(m===0?String(d.getFullYear()):MM[m])+'</text>':'')}});
+  // punti più stretti: i giorni in cui il saldo tocca il pavimento (uno per ogni gradino)
+  const lows=[];let last=null;D.forEach((o,i)=>{if(Math.abs(o.bal-o.mar)<0.01&&o.mar!==last){lows.push(i);last=o.mar}});
+  const sel=[];lows.forEach(i=>{if(!sel.length||X(i)-X(sel[sel.length-1])>(W<500?120:160))sel.push(i)});
+  let marks="";lows.forEach(i=>{marks+='<circle cx="'+X(i)+'" cy="'+Y(D[i].bal)+'" r="4.5" fill="#1a1405" stroke="'+col+'" stroke-width="2.5"/>'});
+  sel.slice(0,W<500?1:4).forEach((i,k)=>{const o=D[i],x=X(i),y=Y(o.bal),e=evAt(o.d),t1=E(o.bal)+' · '+fd(o.d),t2=k===0?'il punto più stretto':(e?'dopo '+e.n:''),w=Math.max(t1.length*6.6,t2.length*5.8)+16,bx=Math.min(Math.max(x-w/2,pl),W-pr-w),by=Math.max(pt,y-58);
+    marks+='<line x1="'+x+'" x2="'+x+'" y1="'+(by+34)+'" y2="'+(y-6)+'" stroke="'+col+'" stroke-width="1.2"/><rect x="'+bx+'" y="'+by+'" width="'+w+'" height="34" rx="8" fill="#140f04" stroke="'+col+'" stroke-opacity=".6"/><text x="'+(bx+8)+'" y="'+(by+14)+'" font-size="11.5" font-weight="800" fill="'+col+'">'+t1+'</text><text x="'+(bx+8)+'" y="'+(by+27)+'" font-size="10.5" fill="#ffffffb0">'+esc(t2).slice(0,26)+'</text>'});
+  $("#rxMch").innerHTML='<svg viewBox="0 0 '+W+' '+H+'" height="'+H+'"><defs><linearGradient id="rxMg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".55"/><stop offset="1" stop-color="'+col+'" stop-opacity=".12"/></linearGradient></defs>'+ticks+
+    // legenda
+    '<g font-size="11.5" font-weight="700"><line x1="'+pl+'" x2="'+(pl+18)+'" y1="12" y2="12" stroke="#fff" stroke-width="2"/><text x="'+(pl+24)+'" y="16" fill="#ffffffcc">saldo previsto</text><rect x="'+(pl+122)+'" y="6" width="14" height="12" rx="3" fill="'+col+'" opacity=".7"/><text x="'+(pl+142)+'" y="16" fill="#ffffffcc">'+(W<500?'cuscinetto':'cuscinetto: il saldo non scende sotto')+'</text></g>'+
+    // cuscinetto (da 0 al pavimento) e oscillazione (dal pavimento al saldo)
+    '<path d="M'+X(0)+' '+Y(0)+' '+D.map((o,i)=>"L"+X(i).toFixed(1)+" "+Y(Math.max(0,o.mar)).toFixed(1)).join(" ")+' L'+X(D.length-1)+' '+Y(0)+' Z" fill="url(#rxMg)"/>'+
+    '<path d="'+ln("bal")+' '+lnR("mar")+' Z" fill="#ffffff10"/>'+
+    '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#ffffff55"/><text x="'+(W-pr)+'" y="'+(Y(0)-4)+'" text-anchor="end" font-size="10.5" fill="#ffffff80">0 €</text>'+
+    '<path d="'+ln("mar")+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<path d="'+ln("bal")+'" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" opacity=".9"/>'+marks+
+    '<line id="rxMcur" x1="'+X(0)+'" x2="'+X(0)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="#fff" stroke-width="1" opacity=".6"/><circle id="rxMdot" cx="'+X(0)+'" cy="'+Y(D[0].bal)+'" r="6" fill="#fff" stroke="'+col+'" stroke-width="3"/></svg>';
+  const tip=i=>{const o=D[i];$("#rxMtip").innerHTML=(i?fd(o.d)+" "+o.d.slice(0,4):"Oggi")+' · saldo previsto<b class="n">'+E(o.bal)+'</b><span style="opacity:.75">da qui in poi mai sotto '+E(o.mar)+'</span>';const c=$("#rxMcur"),dt=$("#rxMdot");c.setAttribute("x1",X(i));c.setAttribute("x2",X(i));dt.setAttribute("cx",X(i));dt.setAttribute("cy",Y(o.bal))};tip(0);
   const sv=$("#rxMch svg"),mv=e=>{const r=sv.getBoundingClientRect(),x=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*W;tip(Math.max(0,Math.min(D.length-1,Math.round((x-pl)/(W-pl-pr)*(D.length-1)))))};
   sv.onpointermove=mv;sv.onpointerdown=mv;sv.onpointerleave=()=>tip(0)}
-/* (v253) Disponibilità spendibile. Q = quota che ogni bonifico libera: la più bassa fra (a) l'avanzo strutturale (crescita del saldo nei 12 mesi ÷ bonifici)
+/* (v253) Disponibilità spendibile. Q = quota che ogni bonifico libera: la più bassa fra (a) l'avanzo strutturale (bonifico − uscite mensili − quote dei recipienti)
    e (b) la cifra più alta che si può togliere a ogni bonifico lasciando sempre almeno RXF dopo ogni pagamento previsto; arrotondata per difetto a 5 €.
-   A = spendibile oggi = il minimo, su tutti i giorni futuri, di saldo − RXF − Q × bonifici arrivati fino a quel giorno: spendendo A oggi e Q a ogni bonifico non si scende mai sotto RXF.
+   A = spendibile oggi = il minimo, su tutti i giorni futuri, di saldo − RXF − Q × bonifici arrivati fino a quel giorno.
    Le spese registrate con Revolut abbassano il saldo e quindi A; a ogni bonifico non speso A cresce di Q. */
-const RXF=100;
+var RXF=100;
 function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;const S=REV.serie,C=REV.cal;
   // avanzo strutturale: bonifico − uscite mensili − quote degli accantonamenti (comprese TARI stimata e moto ogni 15 mesi)
   const G=D.giro||{amount:0},J=jarModel(),acc=J?J.items.reduce((a,o)=>a+o.q,0):0,mon=-C.filter(x=>x.f==="monthly"&&x.a<0).reduce((a,x)=>a+x.a,0)/12,qs=(G.amount||0)-mon-acc;
