@@ -1028,6 +1028,7 @@
   <button type="button" class="plus" data-nav="add" aria-label="Aggiungi spesa">+</button>
   <button type="button" style="--c:#F08A1C" data-nav="dd"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><span>Scopri</span></button>
   <button type="button" style="--c:#7C5CFF" data-nav="rx"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg><span>Revolut</span></button>
+  <button type="button" style="--c:#E8742C" data-nav="ig"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg><span>Ing</span></button>
   <button type="button" style="--c:#6b665b" data-nav="more"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Altro</span></button>
 </nav>
 
@@ -2069,7 +2070,7 @@
     {key:"gas",label:"Gas",icon:"🔥",macro:"utenze"},
     {key:"luce",label:"Luce",icon:"💡",macro:"luce"},
     {key:"acqua",label:"Acqua",icon:"💧",macro:"utenze"},
-    {key:"tari",label:"Tari",icon:"🗑️",macro:"utenze"},
+    {key:"tari",label:"Tari",icon:"♻️",macro:"utenze"},
     {key:"tel_giulia",label:"Telefonia Giulia",icon:"📱",macro:"telefoni"},
     {key:"tel_cisterna",label:"Telefonia Cisterna",icon:"📱",macro:"telefoni"},
     {key:"tel_danilo",label:"Telefonia Danilo",icon:"📱",macro:"telefoni"},
@@ -5003,8 +5004,9 @@
     const part={};SET_FIELDS.forEach(f=>{const js=stableStr(all[f]);if(js!==lastSrv[f])part[f]=all[f];});
     if(!Object.keys(part).length){settingsDirty=false;setSync("ok","Sincronizzato");return;}
     try{await setDoc(userRef,{...part,updatedAt:serverTimestamp()},{mergeFields:Object.keys(part).concat("updatedAt")});Object.keys(part).forEach(f=>{lastSrv[f]=stableStr(part[f]);});settingsDirty=false;setSync("ok","Sincronizzato");}
-    catch(e){console.error(e);setSync("err","Errore sync");}
+    catch(e){console.error(e);setSync("err","Errore sync");clearTimeout(settingsTimer);settingsTimer=setTimeout(saveSettings,8000);}
   }
+  let _flushRetry=null;
   function flushExpenses(){
     if(!(mode==="cloud"&&db&&user))return;
     const col=expCol();const cur=new Map();
@@ -5013,11 +5015,16 @@
     cur.forEach((e,id)=>{const js=JSON.stringify(e);if(syncedMap.get(id)!==js)ups.push([id,e,js]);});
     syncedMap.forEach((js,id)=>{if(!cur.has(id))dels.push(id);});
     if(!ups.length&&!dels.length)return;
-    let batch=writeBatch(db),ops=0;
-    const flush=()=>{if(ops>=400){batch.commit().catch(e=>console.error(e));batch=writeBatch(db);ops=0;}};
-    ups.forEach(([id,e,js])=>{batch.set(doc(col,id),e);syncedMap.set(id,js);ops++;flush();});
-    dels.forEach(id=>{batch.delete(doc(col,id));syncedMap.delete(id);ops++;flush();});
-    if(ops>0)batch.commit().catch(e=>{console.error(e);setSync("err","Errore sync");});
+    // (v263) protezione: un dispositivo con dati incompleti non deve cancellare in blocco i movimenti dal cloud
+    if(dels.length>=10&&dels.length>syncedMap.size*0.3){if(!confirm("Stai per eliminare "+dels.length+" movimenti anche dal cloud (su "+syncedMap.size+"). Confermi?")){const back=[];dels.forEach(id=>{try{back.push(JSON.parse(syncedMap.get(id)));}catch(e){}});expenses=expenses.concat(back);dels.length=0;cacheLocal();setTimeout(render,0);}}
+    if(!ups.length&&!dels.length)return;
+    let batch=writeBatch(db),ops=0,part=[];
+    // (v263) se un invio fallisce, quei movimenti tornano «da inviare» e si riprova al prossimo salvataggio (prima restavano segnati come inviati)
+    const undo=L=>{L.forEach(([id,old])=>{if(old===undefined)syncedMap.delete(id);else syncedMap.set(id,old);});setSync("err","Errore sync");clearTimeout(_flushRetry);_flushRetry=setTimeout(flushExpenses,8000);};
+    const send=()=>{const L=part;part=[];batch.commit().catch(e=>{console.error(e);undo(L);});batch=writeBatch(db);ops=0;};
+    ups.forEach(([id,e,js])=>{part.push([id,syncedMap.get(id)]);batch.set(doc(col,id),e);syncedMap.set(id,js);ops++;if(ops>=400)send();});
+    dels.forEach(id=>{part.push([id,syncedMap.get(id)]);batch.delete(doc(col,id));syncedMap.delete(id);ops++;if(ops>=400)send();});
+    if(ops>0)send();
   }
   function reconcile(){
     if(!cursorInit){resetCursor();cursorInit=true;}
@@ -5789,7 +5796,7 @@
      window.__bnSet=k=>{bn.querySelectorAll("button[data-nav]").forEach(x=>{if(x.dataset.nav!=="add")x.classList.toggle("on",x.dataset.nav===k)});bnBlob()};
      requestAnimationFrame(bnBlob);addEventListener("resize",bnBlob);
      bn.addEventListener("click",ev=>{const b=ev.target.closest("[data-nav]");if(!b)return;const k=b.dataset.nav;if(k!=="add")window.__bnSet(k);
-       if(k==="add")fb.click();else if(k==="cr"||k==="bu"||k==="dd"||k==="rx")setTimeout(()=>nxOpen(k),260);
+       if(k==="add")fb.click();else if(k==="cr"||k==="bu"||k==="dd"||k==="rx"||k==="ig")setTimeout(()=>nxOpen(k),260);
        else if(k==="home"){const t=document.querySelector('#tabBar [data-tab="oggi"]');if(t)t.click();scrollTo({top:0,behavior:"smooth"});}
        else if(k==="more"){const t=document.querySelector('#tabBar [data-tab="str"]');if(t)t.click();const tb=$("tabBar");if(tb)tb.scrollIntoView({behavior:"smooth",block:"start"});}});
      $("freeHero").onclick=()=>nxOpen("bu");
@@ -5823,7 +5830,7 @@
     // v128: nuova grafica di Cruscotto e Budget (nuovo.html in un riquadro)
     function nxOpen(tab){try{bvFlush();}catch(e){}try{bvMigrate();}catch(e){}if(!bvSince()){budgetPlan=Object.assign({},budgetPlan,{__since:todayStr()});bvSave();}
       const d=$("nx"),f=$("nxF");try{d.classList.toggle("sera",localStorage.getItem("nx-theme")==="sera");}catch(e){}
-      f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"||tab==="rx"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
+      f.src="nuovo.html?v="+Date.now()+"#"+(tab==="bu"||tab==="dd"||tab==="rx"||tab==="ig"?tab:"cr");d.classList.add("on");d.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";}
     function nxClose(){const d=$("nx");if(!d.classList.contains("on"))return;try{window.__bnSet&&window.__bnSet("home")}catch(e){}try{bvFlush();}catch(e){}d.classList.remove("on");d.setAttribute("aria-hidden","true");document.body.style.overflow="";setTimeout(function(){$("nxF").src="about:blank";},300);}
     window.__nxData=function(){try{dEnsureGiacHistory();}catch(e){}const g=dGiacToday();let sim=null;try{sim=dSimulate(g||0);}catch(e){}
       return {idx:(()=>{try{return indexPayload()}catch(e){return null}})(),MACROS:MACROS,SUBS:SUBS,INCOMES:INCOMES,BUD_GROUPS:BUD_GROUPS,
@@ -5845,6 +5852,13 @@
       (op.fix||[]).forEach(x=>{const e=expenses.find(e=>e.id===x.id);if(e){e.revExp=e.revExp??e.amount;e.amount=Math.round(x.amount*100)/100;e.revTx=x.revTx;f++;}});
       (op.conf||[]).forEach(x=>{const e=expenses.find(e=>e.id===x.id);if(e&&!e.revTx){e.revTx=x.revTx;c++;}});
       if(typeof op.saldo==="number"&&isFinite(op.saldo)){revAnchor={date:todayStr(),amount:Math.round(op.saldo*100)/100,ts:Date.now()+5};giacHistory=Object.assign({},giacHistory||{},{rev:Object.assign({},revAnchor)});}
+      persist();return {a,f,c};};
+    /* (v263) import dell'estratto conto Ing Direct (CSV): come Revolut, ma le spese restano su Ing; la chiave del movimento va in revTx («ing|…») per non importarlo due volte */
+    window.__nxIngImport=function(op){let a=0,f=0,c=0;const ids=new Set(expenses.map(e=>e.revTx).filter(Boolean));
+      (op.add||[]).forEach(x=>{if(!x.tx||ids.has(x.tx))return;const am=Math.round(Math.abs(+x.amount)*100)/100;if(!(am>0)||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||""))return;expenses.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:am,sub:x.sub||"varie",date:x.date,note:"",merchant:String(x.merchant||"").slice(0,80),type:x.type==="in"?"in":"out",revTx:x.tx});ids.add(x.tx);a++;});
+      (op.fix||[]).forEach(x=>{const e=expenses.find(e=>e.id===x.id);const am=Math.round(Math.abs(+x.amount)*100)/100;if(e&&!isRev(e)&&am>0){e.revExp=e.revExp??e.amount;e.amount=am;e.revTx=x.tx;f++;}});
+      (op.conf||[]).forEach(x=>{const e=expenses.find(e=>e.id===x.id);if(e&&!e.revTx){e.revTx=x.tx;c++;}});
+      if(typeof op.saldo==="number"&&isFinite(op.saldo)){giacAnchor={date:todayStr(),amount:Math.round(op.saldo*100)/100,ts:Date.now()+5};}
       persist();return {a,f,c};};
     window.__nxSetRev=function(v){revAnchor={date:todayStr(),amount:Math.round(v*100)/100,ts:Date.now()};giacHistory=Object.assign({},giacHistory||{},{rev:Object.assign({},revAnchor)});persist();return revPayload();};
     window.__nxClose=nxClose;window.__nxOpenTab=nxOpen;
@@ -6011,7 +6025,8 @@
     unsubExp=onSnapshot(expCol(),{includeMetadataChanges:true},snap=>{
       const arr=[],sm=new Map();
       snap.forEach(d=>{const e=d.data();arr.push(e);sm.set(String(d.id),JSON.stringify(e));});
-      expenses=arr;syncedMap=sm;expLoaded=true;
+      // (v263) una cache vuota non conta come «spese caricate»: altrimenti le ricorrenti verrebbero rigenerate da zero (doppioni)
+      expenses=arr;syncedMap=sm;if(!snap.metadata.fromCache||arr.length)expLoaded=true;
       reconcile();maybeLock();
     },err=>{console.error(err);setSync("err","Errore sync");});
   }

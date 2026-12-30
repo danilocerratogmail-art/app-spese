@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v262. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v263. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,revAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
@@ -184,7 +184,7 @@ function calcolaWidget_(DATA) {
       {key:"gas",label:"Gas",icon:"🔥",macro:"utenze"},
       {key:"luce",label:"Luce",icon:"💡",macro:"luce"},
       {key:"acqua",label:"Acqua",icon:"💧",macro:"utenze"},
-      {key:"tari",label:"Tari",icon:"🗑️",macro:"utenze"},
+      {key:"tari",label:"Tari",icon:"♻️",macro:"utenze"},
       {key:"tel_giulia",label:"Telefonia Giulia",icon:"📱",macro:"telefoni"},
       {key:"tel_cisterna",label:"Telefonia Cisterna",icon:"📱",macro:"telefoni"},
       {key:"tel_danilo",label:"Telefonia Danilo",icon:"📱",macro:"telefoni"},
@@ -448,6 +448,31 @@ function calcolaWidget_(DATA) {
         const mie=expenses.filter(x=>isRev(x)&&!isIn(x)&&x.date>=s0&&x.date<=t).map(x=>{const g=bGrpOf(x.sub),gl=g.fixed||g.acc?"fisse":"libere";tot+=x.amount;if(gl==="libere")lib+=x.amount;const o=V[g.id]||(V[g.id]={n:g.label,g:gl,a:0});o.a+=x.amount;return {d:x.date,n:x.merchant||revLabel(x.sub,x.note),a:r2(x.amount),g:gl};});
         mie.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);sp={ini:s0,fine:rp.data,tot:r2(tot),lib:r2(lib),n:mie.length,arr:r2(-C.filter(x=>x.a<0&&x.d<=rp.data).reduce((a,x)=>a+x.a,0)),voci:Object.values(V).map(o=>({n:o.n,g:o.g,a:r2(o.a)})).sort((a,b)=>b.a-a.a).slice(0,10),ult:mie.slice(0,12)};}catch(e){}
       return {sal:r2(sal),inc:r2(inc),cus,mar:lo?r2(lo.v):null,marD:lo?lo.d:null,marN:le?le.n:"",nx,giro:g0?{d:g0.d,a:r2(g0.a),pre:r2(pre),dopo:r2(pre+g0.a)}:null,ser,sp,sv,fini};}catch(e){return null;}}
+  var MACROS=[
+      {key:"affitto",label:"Affitto",icon:"🏠",color:"#3560C4",grp:"fisse"},
+      {key:"paghetta",label:"Paghetta Giulia",icon:"💳",color:"#C2508F",grp:"fisse"},
+      {key:"abbonamenti",label:"Abbonamenti mensili e Claude",icon:"🔁",color:"#C7773A",grp:"fisse"},
+      {key:"luce",label:"Luce",icon:"💡",color:"#B8860B",grp:"fisse"},
+      {key:"telefoni",label:"Telefoni",icon:"📱",color:"#5B86D6",grp:"fisse"},
+      {key:"coro",label:"Coro",icon:"🎶",color:"#6F8F5E",grp:"fisse"},
+      {key:"utenze",label:"Utenze Cairoli",icon:"💡",color:"#D2862A",grp:"acc"},
+      {key:"abbannuali",label:"Abbonamenti annuali",icon:"📅",color:"#B07A3A",grp:"acc"},
+      {key:"assic",label:"Assicurazioni auto e moto",icon:"🛡️",color:"#7457C8",grp:"acc"},
+      {key:"garage",label:"Garage",icon:"🅿️",color:"#2B8FA8",grp:"acc"},
+      {key:"manut",label:"Manutenzione auto e moto",icon:"🔧",color:"#8C6E4E",grp:"acc"},
+      {key:"bolli",label:"Bolli",icon:"🧾",color:"#8E9A2E",grp:"acc"},
+      {key:"telepass",label:"Telepass",icon:"🛣️",color:"#3C9BC9",grp:"acc"},
+      {key:"alimentari",label:"Alimentari",icon:"🥦",color:"#2F8F5B",grp:"libere"},
+      {key:"sigarette",label:"Sigarette",icon:"🚬",color:"#B5544A",grp:"libere"},
+      {key:"carburante",label:"Carburante auto e moto",icon:"⛽",color:"#B8862A",grp:"libere"},
+      {key:"pranzi",label:"Pranzi, cene e bar",icon:"🍽️",color:"#D08A3E",grp:"libere"},
+      {key:"giulia",label:"Giulia extra",icon:"🎓",color:"#A0466F",grp:"libere"},
+      {key:"casa",label:"Casa e detersivi",icon:"🧼",color:"#4E9C83",grp:"libere"},
+      {key:"salute",label:"Salute",icon:"💊",color:"#D46A5E",grp:"libere"},
+      {key:"barbiere",label:"Barbiere e cura",icon:"💈",color:"#6A7F99",grp:"libere"},
+      {key:"vacanze",label:"Vacanze",icon:"🏖️",color:"#3E9C8E",grp:"libere"},
+      {key:"resto",label:"Tutto il resto",icon:"✨",color:"#8A8276",grp:"libere"}
+    ];
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; revAnchor = DATA.revAnchor || null; giacHistory = DATA.giacHistory || {};
   processRecurrences();

@@ -494,6 +494,42 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 .accrow .yt{font-size:12px;color:var(--mute);font-weight:700;margin-top:5px}
 .foot{margin-top:30px;text-align:center;color:var(--mute);font-size:12.5px;line-height:1.6}
 .view{display:none}.view.on{display:block;animation:fade .3s}
+/* (v263) Revolut e Ing in versione notte: Revolut viola, Ing arancio */
+body.dkrx{--bg:#0B0920;--bg2:#120F2C;--card:#17133A;--card2:#1F1A44;--ink:#F3F0FF;--ink2:#D3CCF5;--mute:#A49CD0;--line:#2B2558;--soft:#1E1946;--soft2:#252052;--ok:#C6FF4D;--okS:#26330F;--bad:#FF6B9A;--badS:#3A1630;--warn:#FFB547;--warnS:#3A2A12;--blue:#7CE3FF;--blueS:#13304A;--vio:#9B82FF;--sh:0 1px 2px rgba(0,0,0,.3),0 18px 40px -20px rgba(0,0,0,.8);background:radial-gradient(120% 50% at 50% 0%,#3A2A9A55 0%,transparent 70%),var(--bg)}
+body.dkig{--bg:#120B06;--bg2:#1A110A;--card:#1E140D;--card2:#2A1C12;--ink:#FFF4EA;--ink2:#EAD6C4;--mute:#C9B3A1;--line:#3A2A1E;--soft:#2A1C12;--soft2:#332317;--ok:#3DDC97;--okS:#12301F;--bad:#FF6B5A;--badS:#3A1A14;--warn:#FFB547;--warnS:#3A2A12;--blue:#5AA9FF;--blueS:#14263C;--vio:#9B82FF;--sh:0 1px 2px rgba(0,0,0,.3),0 18px 40px -20px rgba(0,0,0,.8);background:radial-gradient(120% 50% at 50% 0%,#5A2A0C88 0%,transparent 70%),var(--bg)}
+body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),var(--card));border-color:#ffffff12}
+.igkick{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--warn);margin-bottom:4px}body.dkrx .igkick{color:#7CE3FF}
+.igriv{margin-top:12px}.igriv svg{display:block;max-width:620px;margin:0 auto}#igGs{display:block;max-width:760px;margin-left:auto;margin-right:auto}.igriv svg text{font-family:'Hanken Grotesk',sans-serif}
+.igp{display:flex;gap:10px;align-items:center;border-radius:14px;padding:10px 13px;font-weight:700;margin-top:12px}.igp b{font-size:18px;white-space:nowrap;color:var(--ink)}
+.igp.bad{background:#FF6B5A1f;color:#FFB3A6;border:1px solid #FF6B5A55}.igp.ok{background:#3DDC971f;color:#8FF0C4;border:1px solid #3DDC9755}
+.igh{position:relative;border-radius:28px;padding:22px 22px 18px;overflow:hidden;color:#fff;background:linear-gradient(160deg,#FF8A3D 0%,#E85E14 55%,#8F2E05 100%);box-shadow:0 20px 50px -18px #ff6a1a88,inset 0 1px 0 #ffffff55}
+.igh:before{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,#FFD29A88,transparent 65%);pointer-events:none}
+.igh-k{font-size:12px;font-weight:800;letter-spacing:.14em;opacity:.9}.igh-v{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(48px,8vw,72px);line-height:1;margin:8px 0 6px;letter-spacing:-.02em}
+.igh-s{font-size:13px;opacity:.92}.igh-s a{color:#fff;font-weight:800;border:1px solid #ffffff80;border-radius:99px;padding:2px 9px;text-decoration:none;margin-left:4px}
+.igh-kpi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.igk{background:#3A12002e;border:1px solid #ffffff35;border-radius:16px;padding:10px}
+.igk b{display:block;font-size:18px;font-weight:800}.igk span{font-size:11.5px;opacity:.92;line-height:1.3;display:block;margin-top:2px}.igk.igup b{color:#E9FFD9}
+#igEd input{color:#14130F}
+.igrail{padding:6px 4px}.igr{position:relative;height:84px}.igr-ln{position:absolute;left:0;right:0;top:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,#FF7A2F,#FFB547 70%,#9B82FF)}
+.igr-ev{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.25;color:var(--mute);width:72px}
+.igr-ev i{display:block;margin:15px auto 6px;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid #FF7A2F}.igr-ev b{display:block;color:var(--ink);font-size:12.5px}
+.igr-ev.in i{border-color:#3DDC97;box-shadow:0 0 14px #3ddc97}.igr-ev.rv i{border-color:#9B82FF;box-shadow:0 0 14px #9b82ff}
+.igcc{position:relative;border-radius:20px;padding:18px;height:170px;margin-top:12px;color:#fff;overflow:hidden;background:linear-gradient(125deg,#2B2B2E 0%,#121214 60%,#3B2A1C 100%);box-shadow:0 16px 34px #000a,inset 0 1px 0 #ffffff33}
+.igcc:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff22 45%,transparent 60%)}
+.igcc .chip{width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#F4D58D,#B8902F)}
+.igcc .brand{position:absolute;right:18px;top:18px;display:flex}.igcc .brand i{width:30px;height:30px;border-radius:50%;background:#EB001B;opacity:.9}.igcc .brand i+i{background:#F79E1B;margin-left:-12px}
+.igcc .num{font-family:'Fraunces',serif;font-weight:700;font-size:34px;margin-top:26px}.igcc .d{opacity:.75;font-size:13px}
+.igcc .date{position:absolute;right:18px;bottom:18px;text-align:center;background:#FF7A2F;border-radius:12px;padding:5px 10px;font-weight:800;line-height:1.05}.igcc .date small{display:block;font-size:10px;opacity:.9}
+.igrw{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.igrw:first-child{border-top:0}
+.igrw[data-e]{cursor:pointer}.igrw .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#ffffff10;font-size:16px}
+.igrw .nm{font-weight:700;min-width:0}.igrw .nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}.igrw .am{font-weight:800;white-space:nowrap}.igrw.tot{border-top:2px solid var(--line)}.igrw.tot .nm{color:var(--mute)}
+.igtot{font-family:'Fraunces',serif;font-weight:700;font-size:44px;line-height:1;margin:8px 0 14px;background:linear-gradient(90deg,#FFE2C4,#FF9A4D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ighb{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:10px 0}.ighb span{font-weight:600}.ighb .bar{grid-column:1/3;height:10px;border-radius:9px;background:#ffffff10;overflow:hidden}.ighb .bar i{display:block;height:100%;border-radius:9px}
+.ighb.lib i{background:linear-gradient(90deg,#1E9C66,#3DDC97);box-shadow:0 0 12px #3ddc9766}.ighb.fix i{background:linear-gradient(90deg,#6E6258,#A79482)}
+.igsh{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--mute);margin:16px 0 2px}
+.igbtn{background:#FF7A2F!important;box-shadow:0 8px 20px -8px #FF7A2F!important}.igxbtn{padding:13px 20px;border-radius:14px;font-weight:800;border:0;cursor:pointer;color:#2A1200;background:linear-gradient(90deg,#FF7A2F,#FFB547);box-shadow:0 10px 26px -8px #ff7a2f}
+.igchk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--ink2);flex-basis:100%;margin-bottom:6px}
+@media(max-width:760px){#s-igcc,#s-igpay{grid-column:span 12}.igh-kpi{gap:6px}.igk b{font-size:16px}}
+
 /* ---------- Data Discovery (v164) ---------- */
 .tm{position:relative;width:100%;border-radius:14px;overflow:hidden;background:var(--soft2)}
 .tm button{position:absolute;box-sizing:border-box;border:1.5px solid var(--card);padding:6px 8px;text-align:left;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:1px;line-height:1.15;font-size:12.5px;transition:filter .15s}
@@ -574,13 +610,13 @@ details.pp[open] summary span:first-child:before{content:"−  "}
 <div class="top">
   <div class="in">
     <div class="brand">Spese<b>.</b></div>
-    <div class="tabs"><button data-home="1">🏠 Home</button><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button><button data-go="rx">💳 Revolut dynamics</button></div>
+    <div class="tabs"><button data-home="1">🏠 Home</button><button class="on" data-go="cr">📊 Cruscotto</button><button data-go="bu">🎯 Budget</button><button data-go="dd">🔎 Data Discovery</button><button data-go="rx">💳 Revolut dynamics</button><button data-go="ig">🏦 Ing dynamics</button></div>
     <div class="cd" id="cd"></div>
     <button class="ib" id="theme" title="Giorno / sera" aria-label="Cambia tema">🌙</button><button class="ib" id="nxClose" title="Chiudi" aria-label="Chiudi">✕</button>
   </div>
   <nav class="jump" id="jump"></nav>
 </div>
-<div class="bottom"><button data-home="1"><i>🏠</i>Home</button><button class="on" data-go="cr"><i>📊</i>Cruscotto</button><button data-go="bu"><i>🎯</i>Budget</button><button data-go="dd"><i>🔎</i>Scopri</button><button data-go="rx"><i>💳</i>Revolut</button></div>
+<div class="bottom"><button data-home="1"><i>🏠</i>Home</button><button class="on" data-go="cr"><i>📊</i>Cruscotto</button><button data-go="bu"><i>🎯</i>Budget</button><button data-go="dd"><i>🔎</i>Scopri</button><button data-go="rx"><i>💳</i>Revolut</button><button data-go="ig"><i>🏦</i>Ing</button></div>
 
 <div class="wrap">
 <!-- ===================================== CRUSCOTTO ===================================== -->
@@ -776,6 +812,10 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       </div>
       <div class="rxh-strip"><div class="rxh-sk">Prossimi movimenti</div><div class="rxh-chips" id="rxChips"></div></div>
     </section>
+    <section class="card c12 sec rv" id="s-rxriv" data-name="Dove va il bonifico">
+      <div class="igkick">OGNI MESE, DAL BONIFICO DEL 25</div><h2>Dove va il bonifico</h2><div class="sub">i soldi che arrivano da Ing, seguiti fino a dove finiscono (budget del piano)</div>
+      <div id="rxRv" class="igriv"></div><div class="sub" id="rxRvN" style="margin-top:10px"></div>
+    </section>
     <section class="card c12 sec rv rxm" id="s-rxmar" data-name="Margine di Sicurezza">
       <div class="rxm-l">
         <div class="rxm-k">🛡️ Margine di Sicurezza · il punto più basso</div>
@@ -795,7 +835,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <div class="rxs-r"><div class="rxs-h">Se non spendi, cresce così</div><div class="rxs-bars" id="rxSb"></div><div class="rxs-f" id="rxSf"></div></div>
     </section>
     <section class="card c12 sec rv rxj" id="s-rxjar" data-name="Accantonamenti">
-      <div class="rxj-h"><div><h2>I recipienti degli accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente: si riempie con la quota di ogni bonifico e diventa verde quando basta per pagarla.</div></div>
+      <div class="rxj-h"><div><h2>Accantonamenti</h2><div class="sub" id="rxJs">Ogni scadenza ha il suo recipiente: si riempie con la quota di ogni bonifico e diventa verde quando basta per pagarla.</div></div>
         <div class="rxj-ctl"><button class="rxj-play" id="rxJp" aria-label="Riproduci">▶</button><div class="rxj-m" id="rxJm"></div></div></div>
       <input type="range" class="rxj-rg" id="rxJr" min="0" max="23" step="1" value="0">
       <div class="rxj-ticks" id="rxJt"></div>
@@ -809,7 +849,7 @@ details.pp[open] summary span:first-child:before{content:"−  "}
     </section>
     <section class="card c12 sec rv" id="s-rxxls" data-name="Excel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div><h2>Movimenti Revolut in Excel</h2><div class="sub" id="rxXs">Le spese già pagate con Revolut e i movimenti previsti nei prossimi 12 mesi, con il saldo dopo ognuno.</div></div>
-      <button class="btn" id="rxXls" style="padding:12px 18px;border-radius:12px;font-weight:800;background:#1E1550;color:#fff;border:0;cursor:pointer">⬇ Scarica Excel</button>
+      <button class="btn" id="rxXls" style="padding:13px 20px;border-radius:14px;font-weight:800;background:linear-gradient(90deg,#8B6CFF,#7CE3FF);color:#0B0920;border:0;cursor:pointer;box-shadow:0 10px 26px -8px #8b6cff">⬇ Scarica Excel</button>
     </section>
     <section class="card c7 sec rv" id="s-rxchart" data-name="Grafico">
       <h2>Saldo Revolut nei prossimi 12 mesi</h2><div class="sub" id="rxChS"></div>
@@ -819,7 +859,49 @@ details.pp[open] summary span:first-child:before{content:"−  "}
       <h2>Bonifico da Ing Direct</h2><div class="sub" id="rxGiS"></div>
       <div id="rxGi" style="margin-top:14px"></div>
     </section>
-    <section class="card c12 sec rv" id="s-rxconti" data-name="Cosa paga Revolut"><div id="ctB"></div></section>
+    <section class="card c12 sec rv" id="s-rxconti" data-name="Cosa paga Revolut" style="display:none"><div id="ctB"></div></section>
+  </div>
+</main>
+<main class="view" id="ig">
+  <div class="grid">
+    <section class="igh c12 sec rv" id="s-ighero" data-name="Giacenza">
+      <div class="igh-k">ING DIRECT · OGGI</div>
+      <div class="igh-v n" id="igV">—</div>
+      <div class="igh-s" id="igVs"></div>
+      <div class="rxh-ed" id="igEd"><input id="igIn" inputmode="decimal" placeholder="Giacenza Ing di oggi"><button id="igSave">Salva</button><button id="igCanc" class="g">Annulla</button></div>
+      <div class="igh-kpi" id="igKpi"></div>
+    </section>
+    <section class="c12 sec rv igrail" id="s-igrail" data-name="Prossimi movimenti"><div class="igr" id="igRail"></div></section>
+    <section class="card c12 sec rv" id="s-igriv" data-name="Dove va lo stipendio">
+      <div class="igkick" id="igRvK"></div><h2>Dove va lo stipendio</h2><div class="sub">ogni euro dello stipendio, seguito fino a dove finisce</div>
+      <div id="igRv" class="igriv"></div><div id="igRvV"></div><div class="sub" id="igRvN" style="margin-top:10px"></div>
+    </section>
+    <section class="card c6 sec rv" id="s-igcc" data-name="Addebiti del 10">
+      <div class="igkick">ADDEBITO DEL 10</div><h2>Carta di credito</h2><div class="sub">le ricorrenti Ing che si scaricano il 10 del mese</div>
+      <div class="igcc"><div class="chip"></div><div class="brand"><i></i><i></i></div><div class="num n" id="igCcV">—</div><div class="d">prossimo addebito</div><div class="date" id="igCcD"></div></div>
+      <div id="igCcL" style="margin-top:10px"></div>
+    </section>
+    <section class="card c6 sec rv" id="s-igpay" data-name="Cosa paga Ing">
+      <div class="igkick">OGNI MESE</div><h2>Cosa paga Ing</h2><div class="sub">quello che resta su Ing dopo il passaggio a Revolut (budget del piano)</div>
+      <div id="igPy" style="margin-top:8px"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-igspe" data-name="Speso da Ing">
+      <div class="igkick" id="igSpK"></div><h2>Speso da Ing</h2>
+      <div class="igtot n" id="igSpV">—</div><div id="igSpB"></div><div class="sub" style="margin-top:6px">Verde = voci libere · grigio = spese fisse e accantonamenti. Tocca una spesa per modificarla.</div><div id="igSpU"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-iggi" data-name="Giacenza nel tempo">
+      <div class="igkick">OGNI 22</div><h2>Giacenza Ing nel tempo</h2><div class="sub">le foto di fine periodo e la rotta dei prossimi (come nel Cruscotto)</div>
+      <svg id="igGs" viewBox="0 0 360 200" width="100%" style="margin-top:10px"></svg><div class="sub" id="igGn"></div>
+    </section>
+    <section class="card c12 sec rv rxi" id="s-igimp" data-name="Estratto conto">
+      <div class="rxi-h"><div><div class="igkick">ESTRATTO CONTO</div><h2>Carica il CSV di Ing</h2><div class="sub">Da Ing: Conto corrente → Movimenti → Esporta CSV. L'app abbina i movimenti degli ultimi 45 giorni, corregge gli importi, ti propone quelli che mancano e, se vuoi, riallinea la giacenza. Il file resta sul telefono.</div></div>
+        <label class="rxi-btn igbtn">⬆ Carica CSV<input type="file" id="igImpF" accept=".csv,text/csv" hidden></label></div>
+      <div id="igImpOut"></div>
+    </section>
+    <section class="card c12 sec rv" id="s-igxls" data-name="Excel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap">
+      <div><div class="igkick">EXCEL</div><h2>Movimenti Ing</h2><div class="sub">registrati, previsti nei prossimi 12 mesi con la giacenza dopo ognuno, riepilogo</div></div>
+      <button class="igxbtn" id="igXls">⬇ Scarica Excel</button>
+    </section>
   </div>
 </main>
 <p class="foot">a cura del prof. Danilo Cerrato — Laboratorio Odontotecnico</p>
@@ -1398,7 +1480,7 @@ function drawRxSpend(){const sec=$("#s-rxspe"),m=spModel();if(!m){sec.style.disp
   $("#rxSb").innerHTML=m.nx.map((x,i)=>{const d=pd(x.d);return '<div class="rxs-bar"><b>'+E(vals[i])+'</b><i style="height:0" data-h="'+(Math.max(4,vals[i]/mx*120)).toFixed(0)+'"></i><span>'+MM[d.getMonth()]+(d.getMonth()===0?" "+String(d.getFullYear()).slice(2):"")+'</span></div>'}).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#rxSb i").forEach(el=>el.style.height=el.dataset.h+"px")));
   $("#rxSf").textContent="Si ricalcola ogni giorno: è il surplus sopra il cuscinetto sicuro, tenendo da parte i pagamenti previsti nei prossimi 12 mesi e quello che i recipienti accumulano per le scadenze successive. Le barre mostrano quanto avresti dopo ogni bonifico se non spendi. Quello che non spendi lo puoi anche riportare su Ing: su Revolut deve restare solo quello che serve alle spese previste e il cuscinetto."}
-function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxSpend()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
+function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxRiver()}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxSpend()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
   const lo=Math.min(0,...S.map(p=>p.v)),hi=Math.max(...S.map(p=>p.v),100),X=d=>pl+(pd(d).getTime()-t0)/(t1-t0||1)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo||1)*(H-pt-pb);
@@ -1770,6 +1852,167 @@ function rxImpDraw(){const el=$("#rxImpOut");if(!RXI){el.innerHTML="";return}con
 $("#rxImpF").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const rows=rxParse(String(rd.result));if(!rows.length)throw new Error("Nessun movimento in euro");
     const done=rows.filter(x=>!/sospes|pending/.test(x.st)&&x.bal!=null),last=done.length?done.slice().sort((a,b)=>a.start<b.start?-1:1).pop().bal:(REV&&REV.oggi)||0,pend=rows.filter(x=>/sospes|pending/.test(x.st)).reduce((a,x)=>a+(x.amt-x.fee),0);
     RXI={rows:rxMatch(rows).sort((a,b)=>a.start<b.start?1:-1),saldo:Math.round((last+pend)*100)/100,pend:Math.round(pend*100)/100};rxImpDraw();$("#rxImpOut").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){toast(e.message||"File non letto")}ev.target.value=""};rd.readAsText(f)};
+
+/* (v263) ====== Ing dynamics: tutto quello che riguarda solo il conto Ing Direct ====== */
+const IGC={ing:"#FF7A2F",amb:"#FFB547",rev:"#9B82FF",tel:"#5AA9FF",tp:"#E6C84F",lib:"#3DDC97",fix:"#A79482",bad:"#FF6B5A",man:"#C7A27A"};
+const dAdd=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+// movimenti Ing previsti in [from,to): ricorrenti non pagate da Revolut, entrate da ricorrenti, bonifico verso Revolut, spese/entrate già registrate con data futura
+function igEvents(from,to){const L=[];
+  upcoming(from,to).forEach(x=>{if(!x.rev)L.push({d:x.date,n:(x.r&&x.r.note)||lab(x.sub),s:x.sub,a:-x.amount,k:"ric",f:x.r&&x.r.freq})});
+  RC.forEach(r=>{if(!r.active||r.type!=="in")return;occ(r,from,to).forEach(ds=>{if(!regMonth(r,ds))L.push({d:ds,n:r.note||lab(r.sub),s:r.sub,a:r.amount,k:"in"})})});
+  if(GIRO&&GIRO.amount>0)giroIn(from,to).forEach(ds=>L.push({d:ds,n:"Bonifico a Revolut",s:"",a:-GIRO.amount,k:"giro"}));
+  const f0=ymd(from),t0=ymd(to);EX.forEach(e=>{if(e.rev||e.date<=TODAY||e.date<f0||e.date>=t0)return;L.push({d:e.date,n:e.merchant||lab(e.sub),s:e.sub,a:isIn(e)?e.amount:-e.amount,k:"reg"})});
+  return L.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:b.a-a.a)}
+const igSum=L=>L.reduce((a,x)=>a+x.a,0);
+// gruppi del budget pagati da Ing (le voci libere sempre; fisse e da accantonare quando le ricorrenti non sono su Revolut)
+function igGroups(){const fx=[],lib=[];BG.forEach(g=>{if(contoG(g)!=="ing")return;const v=B(g);if(!(v>0))return;(g.fixed||g.acc?fx:lib).push({g,v})});return {fx,lib,libT:lib.reduce((a,o)=>a+o.v,0)}}
+function igFine(){return giac+igSum(igEvents(tom,CB.e))}
+function drawIgHero(anim){const v=$("#igV");anim?countUp(v,giac):v.textContent=E(giac);
+  $("#igVs").innerHTML=fd(TODAY)+' · <a href="#" id="igRe">Modifica</a>';
+  const nx=igEvents(tom,dAdd(tday,75)),st=nx.find(x=>x.k==="in"),gi=nx.find(x=>x.k==="giro"),fi=igFine();
+  $("#igKpi").innerHTML='<div class="igk"><b class="n">'+E(fi)+'</b><span>a fine periodo<br>'+fd(CB.last)+'</span></div>'+
+    '<div class="igk igup"><b class="n">'+(st?"+"+E(st.a):"—")+'</b><span>'+(st?esc(st.n.toLowerCase()==="stipendio"?"stipendio":st.n)+'<br>'+fd(st.d):'nessuna entrata prevista')+'</span></div>'+
+    '<div class="igk"><b class="n">'+(gi?"−"+E(-gi.a):"—")+'</b><span>'+(gi?'bonifico a Revolut<br>'+fd(gi.d):'bonifico non impostato')+'</span></div>';
+  const rl=nx.slice(0,6);$("#igRail").innerHTML=rl.length?'<div class="igr-ln"></div>'+rl.map((x,i)=>'<div class="igr-ev '+(x.k==="in"?"in":x.k==="giro"?"rv":"")+'" style="left:'+(rl.length===1?50:6+i*88/(rl.length-1))+'%"><i></i><b class="n">'+(x.a>0?"+":"−")+E(Math.abs(x.a))+'</b><span>'+esc(x.k==="giro"?"A Revolut":x.n)+'<br>'+fd(x.d)+'</span></div>').join(""):'<div class="sub">Nessun movimento Ing nei prossimi 75 giorni.</div>';
+  const re=$("#igRe");if(re)re.onclick=e=>{e.preventDefault();$("#igEd").classList.add("on");$("#igIn").value=String(giac).replace(".",",");$("#igIn").focus();$("#igIn").select()}}
+$("#igCanc").onclick=()=>$("#igEd").classList.remove("on");
+$("#igSave").onclick=()=>{const v=parseFloat($("#igIn").value.replace(/\./g,"").replace(",","."));if(!isFinite(v)){toast("Scrivi un importo");return}try{P.__nxSetGiac(v)}catch(e){}toast("Giacenza Ing salvata: "+E2(v));setTimeout(()=>{location.hash="#ig";location.reload()},500)};
+$("#igIn").onkeydown=e=>{if(e.key==="Enter")$("#igSave").click()};
+/* fiume: una sorgente che si divide in nastri larghi quanto le cifre */
+function riverSvg(src,srcLab,srcCol,items,uid){const W=360,top=24,NH=200,sum=items.reduce((a,o)=>a+o.v,0),tot=Math.max(src,sum,1),k=NH/tot;
+  let ly=top,ry=6,R="",T="";const big=o=>o.v/tot>=.18;
+  items.forEach((o,i)=>{const two=!big(o)&&(o.n.length+E(o.v).length)>16,h=Math.max(1.2,o.v*k),lh=big(o)?44:two?32:18,y0=ry+Math.max(0,(lh-h)/2);const id="rv"+uid+i;
+    R+='<linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="'+srcCol+'" stop-opacity=".92"/><stop offset="1" stop-color="'+o.c+'"/></linearGradient>';
+    T+='<path d="M22,'+ly.toFixed(1)+' C150,'+ly.toFixed(1)+' 150,'+y0.toFixed(1)+' 230,'+y0.toFixed(1)+' L230,'+(y0+h).toFixed(1)+' C150,'+(y0+h).toFixed(1)+' 150,'+(ly+h).toFixed(1)+' 22,'+(ly+h).toFixed(1)+'Z" fill="url(#'+id+')" opacity=".88"><title>'+esc(o.n)+': '+E(o.v)+'</title></path>';
+    const cy=y0+h/2;T+=big(o)?'<text x="238" y="'+(cy-4).toFixed(1)+'" font-size="13" font-weight="800" fill="var(--ink)">'+esc(o.n)+'</text><text x="238" y="'+(cy+16).toFixed(1)+'" font-size="20" font-weight="800" fill="'+o.c+'">'+E(o.v)+'</text>':(two?'<text x="238" y="'+(cy-3).toFixed(1)+'" font-size="12" font-weight="800" fill="'+o.c+'">'+esc(o.n.length>19?o.n.slice(0,18)+"…":o.n)+'</text><text x="238" y="'+(cy+12).toFixed(1)+'" font-size="12" font-weight="800" fill="'+o.c+'">'+E(o.v)+'</text>':'<text x="238" y="'+(cy+4).toFixed(1)+'" font-size="12" font-weight="800" fill="'+o.c+'">'+esc(o.n)+' '+E(o.v)+'</text>');
+    ly+=h;ry=y0+h+Math.max(8,(lh-h)/2+6)});
+  const H=Math.max(ry,top+NH)+8,sh=src*k;
+  return '<svg viewBox="0 0 '+W+' '+H.toFixed(0)+'" width="100%" role="img" aria-label="'+esc(srcLab)+'"><defs>'+R+'<filter id="rg'+uid+'"><feGaussianBlur stdDeviation="6"/></filter></defs>'+
+    '<rect x="6" y="'+top+'" width="16" height="'+sh.toFixed(1)+'" rx="6" fill="'+srcCol+'"/><rect x="6" y="'+top+'" width="16" height="'+sh.toFixed(1)+'" rx="6" fill="'+srcCol+'" filter="url(#rg'+uid+')" opacity=".6"/>'+
+    (sum>src+.5?'<rect x="6" y="'+(top+sh).toFixed(1)+'" width="16" height="'+((sum-src)*k).toFixed(1)+'" rx="4" fill="none" stroke="'+IGC.bad+'" stroke-width="2" stroke-dasharray="3 3"/>':'')+
+    T+'<text x="30" y="16" font-size="12" font-weight="800" fill="'+srcCol+'">'+esc(srcLab.toUpperCase())+' '+E(src)+'</text></svg>'}
+function drawIgRiver(){const b=cb(CUR+1),gi=GIRO?giroIn(b.s,b.e).length*GIRO.amount:0,G=igGroups(),inc=INCOME;
+  const items=[];if(gi>0)items.push({n:"Bonifico a Revolut",v:gi,c:IGC.rev});
+  const PC=[IGC.tel,IGC.tp,IGC.man,"#F29A5E","#C9D66B","#7AA7F5"];G.fx.forEach((o,i)=>items.push({n:o.g.label,v:o.v,c:PC[i%PC.length]}));
+  if(G.libT>0)items.push({n:"Voci libere",v:G.libT,c:IGC.lib});
+  $("#igRvK").textContent=fd(b.s).toUpperCase()+" – "+fd(b.last).toUpperCase();
+  $("#igRv").innerHTML=riverSvg(inc,"Stipendio",IGC.ing,items,"i");
+  const sum=items.reduce((a,o)=>a+o.v,0),d=inc-sum,t13=D.t13||0;
+  $("#igRvV").innerHTML=d<-.5?'<div class="igp bad"><b class="n">−'+E(-d)+'</b> al mese oltre lo stipendio · '+(t13>=-d?'li copre la tredicesima ('+E(t13)+' al mese)':'escono dalla giacenza Ing')+'</div>':'<div class="igp ok"><b class="n">+'+E(d)+'</b> al mese restano su Ing</div>';
+  $("#igRvN").textContent="Stipendio previsto "+E(inc)+". Bonifico, "+G.fx.map(o=>o.g.label.toLowerCase()).join(", ")+(G.fx.length?" e ":"")+"voci libere con i budget del piano: è quanto serve, non quanto hai già speso."}
+function drawIgCard(){const sec=$("#s-igcc"),L=upcoming(tom,dAdd(tday,45)).filter(x=>!x.rev&&pd(x.date).getDate()===10);
+  if(!L.length){sec.style.display="none";return}sec.style.display="";const d0=L[0].date,M=L.filter(x=>x.date===d0),t=M.reduce((a,x)=>a+x.amount,0),wd=["dom","lun","mar","mer","gio","ven","sab"][pd(d0).getDay()];
+  $("#igCcV").textContent=E2(t);$("#igCcD").innerHTML='<small>'+wd.toUpperCase()+'</small>'+fd(d0);
+  $("#igCcL").innerHTML=M.map(x=>'<div class="igrw"><span class="ic">'+ico(x.sub)+'</span><span class="nm">'+esc((x.r&&x.r.note)||lab(x.sub))+'<small>'+esc(lab(x.sub))+' · ricorrente</small></span><span class="am n">'+E2(x.amount)+'</span></div>').join("")}
+function drawIgSpent(){const s0=ymd(CB.s),L=EX.filter(e=>!e.rev&&!isIn(e)&&e.date>=s0&&e.date<=TODAY).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),tot=L.reduce((a,e)=>a+e.amount,0);
+  $("#igSpK").textContent="DAL "+fd(CB.s).toUpperCase()+" A OGGI · "+L.length+(L.length===1?" SPESA":" SPESE");$("#igSpV").textContent=E2(tot);
+  if(!L.length){$("#igSpB").innerHTML='<div class="sub">Nessuna spesa da Ing in questo periodo.</div>';$("#igSpU").innerHTML="";return}
+  const V={};L.forEach(e=>{const g=grpOf(e.sub),o=V[g.id]||(V[g.id]={g,a:0,c:0});o.a+=e.amount;o.c++});const A=Object.values(V).sort((a,b)=>b.a-a.a),mx=A[0].a;
+  $("#igSpB").innerHTML=A.map(o=>{const fx=o.g.fixed||o.g.acc;return '<div class="ighb '+(fx?"fix":"lib")+'"><span>'+o.g.icon+' '+esc(o.g.label)+'</span><b class="n">'+E2(o.a)+'</b><div class="bar"><i style="width:'+Math.max(3,o.a/mx*100).toFixed(1)+'%"></i></div></div>'}).join("");
+  $("#igSpU").innerHTML='<div class="igsh">Ultime spese</div>'+L.slice(0,8).map(e=>'<div class="igrw" data-e="'+e.id+'"><span class="ic">'+ico(e.sub)+'</span><span class="nm">'+esc(e.merchant||lab(e.sub))+'<small>'+fd(e.date)+' · '+esc(lab(e.sub))+'</small></span><span class="am n">'+E2(e.amount)+'</span></div>').join("")}
+function drawIgPays(){const G=igGroups(),R=[];if(GIRO&&GIRO.amount>0)R.push(['💳',"Bonifico a Revolut","il "+GIRO.day+" di ogni mese",GIRO.amount]);
+  G.fx.forEach(o=>R.push([o.g.icon,o.g.label,(o.g.acc?"da accantonare":"spesa fissa")+" · budget",o.v]));
+  if(G.libT>0)R.push(['🛍️',"Voci libere",G.lib.length+" voci · budget del periodo",G.libT]);
+  const t=R.reduce((a,r)=>a+r[3],0);$("#igPy").innerHTML=R.map(r=>'<div class="igrw"><span class="ic">'+r[0]+'</span><span class="nm">'+esc(r[1])+'<small>'+esc(r[2])+'</small></span><span class="am n">'+E(r[3])+'</span></div>').join("")+'<div class="igrw tot"><span></span><span class="nm">Totale al mese</span><span class="am n">'+E(t)+'</span></div>'}
+function drawIgGiac(){const s=$("#igGs");s.innerHTML="";const W=360,H=200,L0=12,R0=12,T0=24,B0=24;
+  const ks=Object.keys(GIAC_HIST).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<TODAY&&typeof GIAC_HIST[k]==="number").sort(),pts=ks.map(k=>({d:k,v:GIAC_HIST[k]}));pts.push({d:TODAY,v:giac,today:true});
+  // rotta come nel Cruscotto: giacenza + entrate − ricorrenti Ing − bonifico, senza le spese libere non ancora fatte
+  const fut=[];let v=igFine();fut.push({d:ymd(CB.last),v});for(let i=1;i<=5;i++){const b=cb(CUR+i);v+=igSum(igEvents(b.s,b.e));fut.push({d:ymd(b.last),v})}
+  const all=pts.concat(fut),t0=pd(all[0].d).getTime(),t1=pd(all[all.length-1].d).getTime()||t0+1,mx=Math.max(...all.map(p=>p.v))*1.08,mn=Math.min(0,...all.map(p=>p.v));
+  const X=d=>L0+(pd(d).getTime()-t0)/Math.max(1,t1-t0)*(W-L0-R0),Y=q=>T0+(1-(q-mn)/Math.max(1,mx-mn))*(H-T0-B0);
+  const df=mk("defs",{},s),gr=mk("linearGradient",{id:"igg",x1:0,x2:0,y1:0,y2:1},df);mk("stop",{offset:0,"stop-color":IGC.ing,"stop-opacity":.5},gr);mk("stop",{offset:1,"stop-color":IGC.ing,"stop-opacity":0},gr);
+  const fl=mk("filter",{id:"iggl"},df);mk("feGaussianBlur",{stdDeviation:4},fl);
+  [.25,.5,.75].forEach(f=>mk("line",{x1:0,x2:W,y1:T0+f*(H-T0-B0),y2:T0+f*(H-T0-B0),stroke:"#ffffff12"},s));
+  const dP=pts.map((p,i)=>(i?"L":"M")+X(p.d).toFixed(1)+" "+Y(p.v).toFixed(1)).join(" ");
+  mk("path",{d:dP+" L"+X(TODAY).toFixed(1)+" "+Y(mn).toFixed(1)+" L"+X(pts[0].d).toFixed(1)+" "+Y(mn).toFixed(1)+" Z",fill:"url(#igg)"},s);
+  mk("path",{d:dP,fill:"none",stroke:IGC.ing,"stroke-width":7,opacity:.45,filter:"url(#iggl)"},s);mk("path",{d:dP,fill:"none",stroke:IGC.amb,"stroke-width":3,"stroke-linejoin":"round"},s);
+  mk("path",{d:"M"+X(TODAY).toFixed(1)+" "+Y(giac).toFixed(1)+fut.map(p=>" L"+X(p.d).toFixed(1)+" "+Y(p.v).toFixed(1)).join(""),fill:"none",stroke:IGC.amb,"stroke-width":2.5,"stroke-dasharray":"4 6","stroke-linecap":"round"},s);
+  all.forEach(p=>{const f=fut.includes(p);mk("circle",{cx:X(p.d),cy:Y(p.v),r:p.today?6:f?4:3,fill:f?"var(--card)":p.today?IGC.ing:IGC.amb,stroke:IGC.amb,"stroke-width":f?2:0},s);
+    const h=mk("circle",{cx:X(p.d),cy:Y(p.v),r:12,fill:"transparent",style:"cursor:pointer"},s);h.onmousemove=e=>tip(e,(p.today?"Oggi":f?"Previsto al "+fd(p.d):"Al "+fd(p.d))+" · "+E(p.v));h.onmouseleave=e=>tip(e)});
+  const mxP=pts.reduce((a,p)=>p.v>a.v?p:a,pts[0]),lst=fut[fut.length-1];
+  if(mxP!==pts[pts.length-1])tx(s,Math.min(W-40,X(mxP.d)+6),Y(mxP.v)-8,E(mxP.v),{fill:"var(--ink)","font-size":12,"font-weight":800});
+  tx(s,Math.max(40,X(TODAY)-8),Y(giac)+20,"oggi "+E(giac),{"text-anchor":"end",fill:"var(--ink)","font-size":12,"font-weight":800});
+  tx(s,W-2,Y(lst.v)-10,"≈ "+E(lst.v),{"text-anchor":"end",fill:"var(--mute)","font-size":11});
+  const mon={};all.forEach(p=>{const d=pd(p.d),k=d.getFullYear()+"-"+d.getMonth();if(!mon[k]&&!p.today){mon[k]=1;tx(s,X(p.d),H-6,MM[d.getMonth()],{"text-anchor":"middle","font-size":10.5,fill:"var(--mute)"})}});
+  $("#igGn").textContent="La rotta conta stipendio, ricorrenti Ing e bonifico a Revolut: le spese libere non ancora fatte la abbasseranno (circa "+E(igGroups().libT)+" a periodo se rispetti il budget)."}
+/* estratto conto Ing Direct (CSV con ;): DATA CONTABILE;DATA VALUTA;USCITE;ENTRATE;CAUSALE;DESCRIZIONE OPERAZIONE */
+let IGI=null;
+function igNum(v){v=String(v||"").trim().replace(/\s|€/g,"");if(!v)return 0;return parseFloat(v.replace(/\./g,"").replace(",","."))||0}
+function igDate(s){const m=String(s||"").match(/(\d{2})\/(\d{2})\/(\d{4})/);return m?m[3]+"-"+m[2]+"-"+m[1]:""}
+// righe separate da «;» soltanto: negli importi Ing la virgola è il separatore dei decimali («1.712,05»)
+function igRows(t){const out=[];let row=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===";"){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);if(row.some(x=>x.trim()))out.push(row);row=[];f=""}else f+=c}row.push(f);if(row.some(x=>x.trim()))out.push(row);return out}
+function igParse(text){const R0=igRows(text.replace(/^\uFEFF/,""));if(R0.length<2)throw new Error("File vuoto");const H=R0[0].map(h=>nrm(h)),ix=n=>H.findIndex(h=>h.startsWith(n));
+  const iC=ix("data contabile"),iU=ix("uscite"),iE=ix("entrate"),iK=ix("causale"),iD=ix("descrizione");if(iC<0||iU<0||iE<0||iD<0)throw new Error("Non sembra un estratto Ing Direct in CSV");
+  let saldo=null,sdate="";const rows=[];
+  R0.slice(1).forEach(r=>{const dc=igDate(r[iC]),desc=(r[iD]||"").trim(),cau=(r[iK]||"").trim();if(!dc)return;
+    if(/^saldo (iniziale|finale)/i.test(desc)){if(/finale/i.test(desc)){saldo=igNum(r[iE])||-igNum(r[iU]);sdate=dc}return}
+    const amt=igNum(r[iE])+igNum(r[iU]);if(!amt)return;const op=igDate((desc.match(/\bdel (\d{2}\/\d{2}\/\d{4})/)||[])[1]||"")||dc;
+    const pr=(desc.match(/presso (.+?)(?: - Transazione.*)?$/i)||[])[1]||"",an=(desc.match(/Anagrafica (?:Ordinante|Beneficiario) (.+?)(?: Note:| Codifica|$)/i)||desc.match(/A favore di (.+?)(?: IBAN| Note:|$)/i)||[])[1]||"",cr=(desc.match(/TELEPASS|A2A|GAIA|FASTWEB|VODAFONE|ENEL/i)||[])[0]||"";
+    rows.push({date:op,dc,cau,desc,amt,name:(pr||an||cr||cau).replace(/\s+/g," ").trim(),key:"ing|"+dc+"|"+amt.toFixed(2)+"|"+nrm(desc).slice(0,60)})});
+  return {rows,saldo,sdate}}
+function igMatch(rows){const used=new Set(),IG=EX.filter(e=>!e.rev),have=new Set(EX.map(e=>e.revTx).filter(Boolean)),dd=(a,b)=>Math.abs((pd(a)-pd(b))/864e5),old=ymd(dAdd(tday,-45));
+  const sim=(t,e)=>{const d=nrm(t),w=[nrm(e.merchant),nrm(e.note),nrm(lab(e.sub))].filter(Boolean);return w.some(x=>d.includes(x)||x.includes(d)||x.split(" ").some(q=>q.length>=4&&d.includes(q)))};
+  return rows.map(r=>{const o={...r};if(have.has(r.key)){o.k="dup";return o}
+    if(/addebito carta di credito/i.test(r.cau)){o.k="cc";return o}
+    if(/giroconto/i.test(r.cau)||(/bonifico/i.test(r.cau)&&/revolut|cerrato danilo|danilo cerrato/i.test(r.desc))||(/pagamento carta/i.test(r.cau)&&/presso revolut/i.test(r.desc))){o.k="giro";return o}
+    if(r.date<old){o.k="old";return o}
+    const net=r.amt,isI=net>0,cand=IG.filter(e=>isIn(e)===isI&&!used.has(e.id)&&!e.revTx&&dd(e.date,r.date)<=5);
+    let m=cand.find(e=>Math.abs(e.amount-Math.abs(net))<0.01);if(m){used.add(m.id);o.k="ok";o.e=m;return o}
+    m=cand.filter(e=>e.rid&&(isI||sim(r.desc,e))&&Math.abs(net)>=e.amount*.5&&Math.abs(net)<=e.amount*1.5).sort((a,b)=>dd(a.date,r.date)-dd(b.date,r.date))[0];if(m){used.add(m.id);o.k="fix";o.e=m;o.on=true;return o}
+    if(/prelievo/i.test(r.cau)){o.k="prel";return o}
+    o.k=isI?"in":"new";o.on=true;o.sub=isI?(/stipendio/i.test(r.cau)?"stipendio":"entrate_extra"):((()=>{try{return P.__nxGuessSub(o.name)}catch(e){return null}})()||"varie");return o})}
+function igImpDraw(){const el=$("#igImpOut");if(!IGI){el.innerHTML="";return}const L=IGI.rows,cnt=k=>L.filter(x=>x.k===k).length;
+  const opts=sel=>SUBS.filter(c=>c.macro!=="entrate").slice().sort((a,b)=>a.label.localeCompare(b.label)).map(c=>'<option value="'+c.key+'"'+(c.key===sel?" selected":"")+'>'+c.icon+' '+esc(c.label)+'</option>').join("");
+  const T={ok:["t-ok","✓ Già in app"],fix:["t-fix","Importo diverso"],new:["t-new","Da aggiungere"],in:["t-new","Entrata da aggiungere"],giro:["t-giro","Giroconto, non è una spesa"],cc:["t-giro","Carta di credito: le spese sono già registrate una per una"],prel:["t-giro","Prelievo contanti: le spese le registri tu"],old:["t-dup","Più vecchio di 45 giorni"],dup:["t-dup","Già importato"]};
+  const vis=L.filter(x=>x.k!=="old"&&x.k!=="dup"),hid=L.length-vis.length,okS=IGI.saldo!=null&&IGI.sdate>=ymd(dAdd(tday,-1));
+  el.innerHTML='<div class="rxi-sum"><div><b class="n">'+(IGI.saldo!=null?E2(IGI.saldo):"—")+'</b><span>saldo finale'+(IGI.sdate?' al '+fd(IGI.sdate):'')+'</span></div><div><b>'+cnt("ok")+'</b><span>già in app</span></div><div><b>'+cnt("fix")+'</b><span>importi da correggere</span></div><div><b>'+(cnt("new")+cnt("in"))+'</b><span>da aggiungere</span></div><div><b>'+(cnt("giro")+cnt("cc")+cnt("prel"))+'</b><span>da non registrare</span></div></div>'+
+   vis.map(x=>{const i=L.indexOf(x),[c,t]=T[x.k],tick=(x.k==="fix"||x.k==="new"||x.k==="in")?'<input type="checkbox" data-gon="'+i+'"'+(x.on?" checked":"")+'>':'<span></span>';let extra="";
+     if(x.k==="ok")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' · '+fd(x.e.date)+'</div>';
+     if(x.k==="fix")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' del '+fd(x.e.date)+': in app '+E2(x.e.amount)+' → reale <b>'+E2(Math.abs(x.amt))+'</b></div>';
+     if(x.k==="new"||x.k==="in")extra='<div class="rxi-ed"><input type="text" data-gnm="'+i+'" value="'+esc(x.name)+'"><select data-gsb="'+i+'">'+(x.k==="in"?INCOMES.map(c=>'<option value="'+c.key+'"'+(c.key===x.sub?" selected":"")+'>'+c.icon+' '+esc(c.label)+'</option>').join(""):opts(x.sub))+'</select></div>';
+     return '<div class="rxi-row">'+tick+'<div class="d">'+fd(x.date)+'</div><div>'+esc(x.name||x.cau)+'<br><span class="t '+c+'">'+t+'</span>'+extra+'</div><div class="a n" style="color:'+(x.amt>0?"var(--ok)":"inherit")+'">'+(x.amt>0?"+":"")+E2(x.amt)+'</div></div>'}).join("")+
+   (hid?'<div class="sub" style="margin-top:8px">'+hid+' movimenti più vecchi di 45 giorni o già importati non sono mostrati.</div>':'')+
+   '<div class="rxi-go">'+(IGI.saldo!=null?'<label class="igchk"><input type="checkbox" id="igSal"'+(okS?" checked":"")+'> riallinea la giacenza a '+E2(IGI.saldo)+(okS?'':' (l\'estratto finisce il '+fd(IGI.sdate)+': dopo potresti aver speso altro)')+'</label>':'')+'<button class="y" id="igImpGo">Applica</button><button class="n" id="igImpNo">Annulla</button></div>';
+  $$("#igImpOut [data-gon]").forEach(b=>b.onchange=()=>{L[+b.dataset.gon].on=b.checked});
+  $$("#igImpOut [data-gnm]").forEach(b=>b.oninput=()=>{L[+b.dataset.gnm].name=b.value});
+  $$("#igImpOut [data-gsb]").forEach(b=>b.onchange=()=>{L[+b.dataset.gsb].sub=b.value});
+  $("#igImpNo").onclick=()=>{IGI=null;igImpDraw()};
+  $("#igImpGo").onclick=()=>{const sl=$("#igSal"),op={add:[],fix:[],conf:[],saldo:sl&&sl.checked?IGI.saldo:null};
+    L.forEach(x=>{if(x.k==="ok")op.conf.push({id:x.e.id,tx:x.key});else if(x.k==="fix"&&x.on)op.fix.push({id:x.e.id,amount:Math.abs(x.amt),tx:x.key});
+      else if((x.k==="new"||x.k==="in")&&x.on)op.add.push({date:x.date,amount:Math.abs(x.amt),sub:x.sub,merchant:x.name,type:x.k==="in"?"in":"out",tx:x.key})});
+    try{const r=P.__nxIngImport(op);toast("Estratto applicato: "+r.a+" aggiunte, "+r.f+" corrette"+(op.saldo!=null?", giacenza "+E2(op.saldo):""));setTimeout(()=>{location.hash="#ig";location.reload()},900)}catch(e){console.error(e);toast("Non riuscito")}}}
+$("#igImpF").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const P0=igParse(String(rd.result));if(!P0.rows.length)throw new Error("Nessun movimento trovato");
+    IGI={rows:igMatch(P0.rows).sort((a,b)=>a.date<b.date?1:-1),saldo:P0.saldo,sdate:P0.sdate};igImpDraw();$("#igImpOut").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){toast(e.message||"File non letto")}ev.target.value=""};rd.readAsText(f,"utf-8")};
+/* Excel dei movimenti Ing */
+function igExport(){const R0=EX.filter(e=>!e.rev).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),C=igEvents(tom,dAdd(tday,366));
+  const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},r2=v=>Math.round(v*100)/100,FQ={monthly:"Mensile",bimonthly:"Bimestrale",quarterly:"Trimestrale",yearly:"Annuale"},KN={giro:"Bonifico a Revolut",in:"Entrata",reg:"Registrata con data futura"};
+  ddLoadXlsx(X=>{try{
+    const a1=[["Data","Esercente","Nota","Sottovoce","Voce del budget","Tipo","Importo (€)","Pagato con"]];
+    R0.forEach(e=>{const g=grpOf(e.sub);a1.push([xd(e.date),e.merchant||"",e.note||"",lab(e.sub),g?g.label:"",isIn(e)?"Entrata":(e.rid?"Ricorrente":"Spesa"),r2(isIn(e)?e.amount:-e.amount),"Ing Direct"])});
+    const w1=X.utils.aoa_to_sheet(a1);for(let i=2;i<=R0.length+1;i++){if(w1["A"+i])w1["A"+i].z="dd/mm/yyyy";if(w1["G"+i])w1["G"+i].z="#,##0.00"}
+    w1["!cols"]=[{wch:11},{wch:24},{wch:30},{wch:22},{wch:24},{wch:11},{wch:12},{wch:11}];if(R0.length)w1["!autofilter"]={ref:"A1:H"+(R0.length+1)};
+    let bal=giac;const a2=[["Data","Movimento","Tipo","Importo (€)","Giacenza dopo (€)"],[xd(TODAY),"Giacenza di oggi","","",r2(bal)]];
+    C.forEach(x=>{bal+=x.a;a2.push([xd(x.d),x.n,KN[x.k]||FQ[x.f]||"Prevista",r2(x.a),r2(bal)])});
+    const w2=X.utils.aoa_to_sheet(a2);for(let i=2;i<=a2.length;i++){if(w2["A"+i])w2["A"+i].z="dd/mm/yyyy";["D","E"].forEach(c=>{if(w2[c+i]&&w2[c+i].t==="n")w2[c+i].z="#,##0.00"})}
+    w2["!cols"]=[{wch:11},{wch:34},{wch:24},{wch:12},{wch:16}];w2["!autofilter"]={ref:"A1:E"+a2.length};
+    const now=new Date(),xn=xd(TODAY)+(now.getHours()*60+now.getMinutes())/1440,G=igGroups();
+    const a3=[["Ing Direct · riepilogo"],["Esportato il",xn],[],["Giacenza di oggi (€)",r2(giac)],["Giacenza a fine periodo (€)",r2(igFine())],[],["Stipendio previsto (€)",r2(INCOME)],["Bonifico a Revolut (€)",GIRO?GIRO.amount:0],["Spese fisse e accantonamenti su Ing, budget (€)",r2(G.fx.reduce((a,o)=>a+o.v,0))],["Voci libere, budget (€)",r2(G.libT)],[],["Movimenti registrati su Ing",R0.length],["Movimenti previsti (12 mesi, senza spese libere)",C.length]];
+    const w3=X.utils.aoa_to_sheet(a3);if(w3.B2)w3.B2.z="dd/mm/yyyy hh:mm";["B4","B5","B7","B8","B9","B10"].forEach(k=>{if(w3[k]&&w3[k].t==="n")w3[k].z="#,##0.00"});w3["!cols"]=[{wch:44},{wch:18}];
+    const wb=X.utils.book_new();X.utils.book_append_sheet(wb,w1,"Registrati");X.utils.book_append_sheet(wb,w2,"Previsti 12 mesi");X.utils.book_append_sheet(wb,w3,"Riepilogo");
+    const buf=X.write(wb,{bookType:"xlsx",type:"array"}),blob=new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const doc=(window.parent&&window.parent.document)||document,url=URL.createObjectURL(blob),a=doc.createElement("a");a.href=url;a.download="Movimenti Ing "+TODAY+".xlsx";doc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast("Excel pronto: "+R0.length+" registrati, "+C.length+" previsti")}catch(e){console.error(e);toast("Esportazione non riuscita")}})}
+$("#igXls").onclick=igExport;
+function drawIg(anim){[drawIgHero,drawIgRiver,drawIgCard,drawIgSpent,drawIgPays,drawIgGiac].forEach(f=>{try{f(anim)}catch(e){console.error(e)}})}
+/* (v263) Revolut: «Dove va il bonifico», lo stesso fiume dello stipendio */
+function drawRxRiver(){const sec=$("#s-rxriv");if(!GIRO||!(GIRO.amount>0)){sec.style.display="none";return}sec.style.display="";
+  const A=[],F=[],C=[];let aff=0,pag=0;BG.forEach(g=>{if(contoG(g)!=="rev")return;const v=B(g);if(!(v>0))return;if(g.id==="affitto")aff+=v;else if(g.id==="paghetta")pag+=v;else if(g.acc)C.push(g);else F.push(g)});
+  const fx=F.reduce((a,g)=>a+B(g),0),ac=C.reduce((a,g)=>a+B(g),0),items=[];
+  if(aff)items.push({n:"Affitto",v:aff,c:"#FF6B9A"});if(pag)items.push({n:"Paghetta",v:pag,c:"#FFB547"});if(fx)items.push({n:"Altre spese fisse",v:fx,c:"#5AA9FF"});if(ac)items.push({n:"Da accantonare",v:ac,c:"#7CE3FF"});
+  const d=GIRO.amount-aff-pag-fx-ac;if(d>0.5)items.push({n:"Avanzo",v:d,c:"#C6FF4D"});
+  $("#rxRv").innerHTML=riverSvg(GIRO.amount,"Bonifico","#8B6CFF",items,"r");
+  $("#rxRvN").innerHTML=(F.length?'<b>Altre spese fisse</b>: '+esc(F.map(g=>g.label).join(", "))+'. ':'')+(C.length?'<b>Da accantonare</b>: '+esc(C.map(g=>g.label).join(", "))+', ogni mese un dodicesimo. ':'')+(d<-.5?'<span style="color:var(--bad)">Il bonifico non basta: mancano '+E(-d)+' al mese.</span>':d>0.5?'L\'avanzo resta su Revolut e finisce nel salvadanaio.':'')}
+
 // v198: esporta in Excel la tabella «Spese, entrate e avanzo, periodo per periodo» (stesso ordine: dal più recente)
 $("#ddBilX").onclick=()=>{if(!ddBilL.length){toast("Nessun periodo da esportare");return}
   const xd=s=>{const[a,b,c]=s.split("-").map(Number);return(Date.UTC(a,b-1,c)-Date.UTC(1899,11,30))/864e5},iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),r2=v=>Math.round(v*100)/100;
@@ -1789,9 +2032,9 @@ $("#ddBilX").onclick=()=>{if(!ddBilL.length){toast("Nessun periodo da esportare"
 $("#ddReset").onclick=()=>{DDF={};ddAdd={};ddQt=[];ddQd=[];$("#ddQ").value="";renderDD();toast("Tutte le scelte tolte")};
 let ddRT=null;addEventListener("resize",()=>{if(VIEW!=="dd")return;clearTimeout(ddRT);ddRT=setTimeout(renderDD,150)});
 let VIEW="cr";
-function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});buildJump();if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else if(v==="rx"){drawRx(true)}else{drawHero(true)}reveal()}
+function go(v){VIEW=v;$$("[data-go]").forEach(b=>b.classList.toggle("on",b.dataset.go===v));$$(".view").forEach(x=>x.classList.toggle("on",x.id===v));window.scrollTo({top:0});if(v==="bu"){ORDER=null;renderBudget(null,true)}else if(v==="dd"){renderDD()}else if(v==="rx"){drawRx(true)}else if(v==="ig"){drawIg(true)}else{drawHero(true)}document.body.classList.toggle("dkrx",v==="rx");document.body.classList.toggle("dkig",v==="ig");buildJump();reveal()}
 $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
-function buildJump(){const secs=$$("#"+VIEW+" .sec");$("#jump").innerHTML=secs.map(s=>'<a href="#'+s.id+'">'+s.dataset.name+'</a>').join("")}
+function buildJump(){const secs=$$("#"+VIEW+" .sec").filter(s=>s.style.display!=="none");$("#jump").innerHTML=secs.map(s=>'<a href="#'+s.id+'">'+s.dataset.name+'</a>').join("")}
 addEventListener("scroll",()=>{const secs=$$("#"+VIEW+" .sec");let cur=null;secs.forEach(s=>{if(s.getBoundingClientRect().top<200)cur=s.id});$$("#jump a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur))},{passive:true});
 $("#fSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;fMode=b.dataset.f;$$("#fSeg button").forEach(x=>x.classList.toggle("on",x===b));drawFlow()};
 $("#sbSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;sbMode=b.dataset.m;$$("#sbSeg button").forEach(x=>x.classList.toggle("on",x===b));drawSubs()};
@@ -1818,7 +2061,7 @@ function drawIndex(){const el=$("#ixB");if(!el)return;const X=D.idx;if(!X){el.in
    row("Costanza",X.p[3],10,X.ok+' degli ultimi '+X.np+' periodi chiusi entro '+E(X.ref)+(X.np?' (tra '+E(X.pmin)+' e '+E(X.pmax)+')':''))+
    '<p class="dhint" style="margin-top:12px;font-size:12.5px;color:var(--mute)">Fasce: 85–100 ottima · 70–84 buona · 55–69 attenzione · sotto 55 fuori controllo. Giorno '+X.g+' di '+X.N+' del periodo.</p>';
   el.querySelectorAll("[data-ixv]").forEach(b=>b.onclick=()=>{IXV=b.dataset.ixv;drawIndex()});}
-function redraw(){drawHero();if(VIEW==="rx")try{drawRx()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
+function redraw(){drawHero();if(VIEW==="rx")try{drawRx()}catch(e){}if(VIEW==="ig")try{drawIg()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
 calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();buildJump();reveal();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
 $("#theme").addEventListener("click",()=>{const t=document.body.classList.contains("sera")?"sera":"giorno";try{localStorage.setItem("nx-theme",t)}catch(e){}try{P.__nxTheme(t)}catch(e){}});
@@ -1827,7 +2070,7 @@ $("#nxClose").onclick=()=>{try{P.__nxClose()}catch(e){}};
 $$("[data-home]").forEach(b=>b.onclick=()=>{try{P.__nxClose()}catch(e){}});
 document.addEventListener("click",e=>{const r=e.target.closest("[data-e]");if(r){try{P.__nxOpen(r.dataset.e)}catch(x){}}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#mod").classList.contains("on")){try{P.__nxClose()}catch(x){}}},true);
-if(location.hash==="#bu"||location.hash==="#budget")go("bu");else if(location.hash==="#dd")go("dd");else if(location.hash==="#rx")go("rx");
+if(location.hash==="#bu"||location.hash==="#budget")go("bu");else if(location.hash==="#dd")go("dd");else if(location.hash==="#rx")go("rx");else if(location.hash==="#ig")go("ig");
 </script>
 </body>
 </html>
