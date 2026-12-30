@@ -3430,7 +3430,7 @@
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -3488,6 +3488,10 @@
   // (v244) importo e giorno modificabili dall'app: budgetPlan.__giro (viaggia col piano, anche verso lo script Google)
   const GIRO_DEF={amount:1160,day:25,from:"2027-01-25"};
   // (v247) Danilo porta il bonifico da 1.140 a 1.160 € (TARI stimata 300 €/anno accantonata da gennaio, decisione del 29/12 sera)
+  // (v258) giorni delle ricorrenti allineati agli estratti Ing (decisione di Danilo 30/12): Netlify l'8, bollo moto il 5 nov a 69,13 (66,63 + 2,50 di commissione), coro il 25, luce il 2
+  function recMigrateDays(){let ch=false;const D={netlify:{d:8},bollo_moto:{d:5,a:69.13},coro:{d:25},luce:{d:2}};
+    recurrences.forEach(r=>{const x=D[r.sub];if(!x||r.dayFix||r.active===false||r.type==="in"||!r.startDate)return;r.dayFix=1;ch=true;
+      const p=r.startDate.split("-");r.startDate=p[0]+"-"+p[1]+"-"+String(x.d).padStart(2,"0");if(x.a)r.amount=x.a;r.generatedUntil=recKeepHistory(r.id);});return ch;}
   function recMigrateGiro(){const g=budgetPlan&&budgetPlan.__giro;if(g&&g.amount===1140&&!g.v1160){budgetPlan=Object.assign({},budgetPlan,{__giro:Object.assign({},g,{amount:1160,v1160:1})});return true;}return false;}
   function giroCfg(){const g=budgetPlan&&budgetPlan.__giro;if(g&&typeof g.amount==="number"&&g.amount>=0)return {amount:g.amount,day:Math.min(28,Math.max(1,+g.day||25)),from:g.from||GIRO_DEF.from};return GIRO_DEF;}
   function recRev(r,ds){return !!r&&r.conto==="rev"&&(!r.contoDal||ds>=r.contoDal);}
