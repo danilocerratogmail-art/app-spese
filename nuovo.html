@@ -1489,7 +1489,7 @@ function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;RXF
   /* (v260) salvadanaio dinamico: è spendibile tutto il surplus sopra il cuscinetto sicuro, cioè il saldo più basso da qui alla fine (meno i recipienti per dopo) − cuscinetto.
      Ogni spesa registrata con Revolut abbassa il saldo e quindi il salvadanaio; a ogni bonifico, se non spendi, il salvadanaio cresce di quanto si alza il pavimento. */
   // finestra mobile di 12 mesi sulla serie lunga: per ogni giorno di partenza, saldo più basso nei 12 mesi dopo − recipienti a fine finestra − cuscinetto
-  const S3=REV.serie3||S,jr=k=>J?J.items.reduce((a,o)=>a+((o.st[Math.max(0,Math.min(k,o.st.length-1))]||{}).bal||0),0):0;
+  const S3=REV.serie3||S,JM=J?J.months.map(ymd):[],jr=k=>J?J.items.reduce((a,o)=>{const i=Math.max(0,Math.min(k,o.st.length-1)),d=JM[i],pd0=o.pays.filter(p=>p.d===d).reduce((x,p)=>x+p.a,0);return a+Math.max(0,((o.st[i]||{}).bal||0)-pd0)},0):0;/* (v272) busta che paga lo stesso giorno del bonifico: già uscita dal saldo, non contarla due volte */
   const win=(from,k)=>{const f=pd(from),to=ymd(new Date(f.getFullYear()+1,f.getMonth(),f.getDate()));let lo=Infinity,last=null;for(let i=0;i<S3.length;i++){const p=S3[i];if(p.d<from){last=p;continue}if(p.d>to)break;if(last){lo=Math.min(lo,last.v);last=null}lo=Math.min(lo,p.v)}if(last)lo=Math.min(lo,last.v);
     let end=null;for(const p of S3){if(p.d<=to)end=p.v;else break}return Math.max(0,Math.min(lo,(end==null?lo:end)-jr(k+11))-RXF)};
   const nx=C.filter(x=>x.k==="giro").slice(0,12),vals=nx.map((x,k)=>win(x.d,k+1));

@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v268. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v272. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,revAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
@@ -421,7 +421,7 @@ function calcolaWidget_(DATA) {
   function recKeepHistory(rid){const t=todayStr();const own=expenses.filter(e=>e.recurrenceId===rid);
       expenses=expenses.filter(e=>e.recurrenceId!==rid||String(e.date)<=t);
       const last=own.filter(e=>String(e.date)<=t).reduce((m,e)=>String(e.date)>m?String(e.date):m,"");return last||null;}
-  function revWidget(rp){try{if(!rp||rp.oggi==null)return null;const t=todayStr(),G=giroCfg(),r2=v=>Math.round(v*100)/100,S3=rp.serie3||rp.serie,C=rp.cal||[];
+  function revWidget(rp){let MSJ=null;try{if(!rp||rp.oggi==null)return null;const t=todayStr(),G=giroCfg(),r2=v=>Math.round(v*100)/100,S3=rp.serie3||rp.serie,C=rp.cal||[];
       // recipienti
       let d0=null,items=[];if(G&&G.amount){const f0=parseYMD(G.from);d0=new Date(f0.getFullYear(),f0.getMonth(),G.day);if(d0<f0)d0=new Date(f0.getFullYear(),f0.getMonth()+1,G.day);const T=parseYMD(t);while(d0<T)d0=new Date(d0.getFullYear(),d0.getMonth()+1,G.day);
         const PER={monthly:12,bimonthly:6,quarterly:4,yearly:1,annual:1},by={};
@@ -429,8 +429,9 @@ function calcolaWidget_(DATA) {
           for(let k=0;k<=37;k++){const dt=new Date(d0.getFullYear(),d0.getMonth()+k-1,1);occurrencesInMonth(r,dt.getFullYear(),dt.getMonth()).forEach(oc=>{if(oc.rev&&oc.date>=ymd(d0)&&!o.pays.some(p=>p.d===oc.date))o.pays.push({d:oc.date,a:oc.amount});});}});
         expenses.forEach(e=>{if(e.recLink&&isRev(e)&&e.date>=ymd(d0)){const r=recurrences.find(x=>x.id===e.recLink.r);if(r&&by[r.sub])by[r.sub].pays.push({d:e.date,a:e.amount});}});
         items=Object.values(by);items.forEach(o=>o.pays.sort((a,b)=>a.d<b.d?-1:1));if(!items.some(o=>o.k==="tari"))items.push({k:"tari",q:25,pays:[]});
-        items.forEach(o=>{if(o.k==="tari")o.est=1;});jarAlloc(items,Array.from({length:24},(_,mi)=>ymd(new Date(d0.getFullYear(),d0.getMonth()+mi,G.day))),S3,G.day);items.forEach(o=>{o.st=o.st.map(x=>x.bal);});}
-      const jr=k=>items.reduce((a,o)=>a+(o.st?o.st[Math.max(0,Math.min(k,o.st.length-1))]||0:0),0);
+        items.forEach(o=>{if(o.k==="tari")o.est=1;});MSJ=Array.from({length:24},(_,mi)=>ymd(new Date(d0.getFullYear(),d0.getMonth()+mi,G.day)));jarAlloc(items,MSJ,S3,G.day);items.forEach(o=>{o.st=o.st.map(x=>x.bal);});}
+      // (v272) una busta che paga lo stesso giorno del bonifico (TARI 25/01, acqua il 25) è già uscita dal saldo di quel giorno: non va contata di nuovo
+      const jr=k=>items.reduce((a,o)=>{if(!o.st)return a;const i=Math.max(0,Math.min(k,o.st.length-1)),d=MSJ?MSJ[i]:null,pd0=d&&o.pays?o.pays.filter(p=>p.d===d).reduce((x,p)=>x+p.a,0):0;return a+Math.max(0,(o.st[i]||0)-pd0);},0);
       // cuscinetto sicuro
       const h=parseYMD(t);h.setFullYear(h.getFullYear()+1);const H=ymd(h),mx=k=>Math.max(0,...C.filter(x=>x.s===k&&x.a<0&&x.d<=H).map(x=>-x.a));
       const cus=Math.max(200,Math.ceil((0.3*(mx("luce")*3+mx("gas")+mx("acqua"))+0.1*(mx("tari")||300)+50)/50)*50);
