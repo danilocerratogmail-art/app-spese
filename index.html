@@ -5035,25 +5035,26 @@
     // nuova voce singola
     const nid=Date.now()+"-"+Math.random().toString(36).slice(2,7);
     const pc=_payCtx;
-    const lk=type==="out"?recLinkAsk(sub,date,amt,merchant):null;
+    const lk=type==="out"?recLinkAuto(sub,date,amt,cn):null;
     expenses.push(expWithConto({id:nid,amount:amt,sub,date,note,merchant,type,...(pc&&pc.pid?{payId:pc.pid}:{}),...(lk?{recLink:lk}:{})},cn));
-    if(lk)_undoMsg="Spesa collegata all'addebito previsto";
+    if(lk){const ld=parseYMD(lk.d);_undoMsg="Pagamento previsto del "+ld.getDate()+" "+MESI3[ld.getMonth()]+": il salvadanaio non cambia";}
     if(pc&&type==="out")payLearn(pc,merchant,sub);
     const nd2=parseYMD(date);const cc=cycleOfDate(nd2);cursor=new Date(cc.y,cc.m,1);showAllTime=false;
     closeSheets();persist();
     if(pc&&pc.lat!=null&&pc.lng!=null)payStoreLoc(nid,pc);else captureLocation(nid);
   }
-  // (v268) una spesa nuova che è il pagamento di un addebito ricorrente previsto (stessa sottovoce, da 31 giorni prima a 75 dopo): lo chiede e, se sì, lo collega
-  function recLinkAsk(sub,date,amt,merchant){try{
-    const d=parseYMD(date),lo=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-31)),hi=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+75));let best=null;
+  // (v268) una spesa nuova pagata con Revolut per una voce che Revolut gestisce già (ricorrente Revolut, stessa sottovoce) prende il posto
+  // dell'addebito previsto più vicino, senza domande: così saldo previsto, buste e salvadanaio non la contano due volte.
+  // Finestra: per le mensili ±10 giorni, per le altre da 31 giorni prima a 75 dopo la scadenza.
+  function recLinkAuto(sub,date,amt,cn){try{if(cn!=="rev")return null;
+    const d=parseYMD(date);let best=null;
     recurrences.forEach(r=>{if(!r.active||r.type==="in"||r.sub!==sub||!(r.amount>0))return;if(amt<r.amount*0.4||amt>r.amount*2.5)return;
+      const mo=r.freq==="monthly",lo=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(mo?10:31))),hi=ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+(mo?10:75)));
       const st=parseYMD(r.startDate),ad=st.getDate(),step=STEP[r.freq]||1;let o=new Date(st),g=0;
       while(g<3000){const ef=recEff(r,o),ds=ymd(ef);if(ds>hi)break;g++;
-        if(ds>=lo&&!recSkip(r,ds)&&!expenses.some(e=>(e.recurrenceId===r.id&&(e.date===ds||String(e.date).slice(0,7)===ds.slice(0,7)))||(e.recLink&&e.recLink.r===r.id&&e.recLink.d===ds))){const dist=Math.abs(ef-d);if(!best||dist<best.dist)best={r,ds,dist};}
+        if(ds>=lo&&recRev(r,ds)&&!recSkip(r,ds)&&!expenses.some(e=>(e.recurrenceId===r.id&&(e.date===ds||String(e.date).slice(0,7)===ds.slice(0,7)))||(e.recLink&&e.recLink.r===r.id&&e.recLink.d===ds))){const dist=Math.abs(ef-d);if(!best||dist<best.dist)best={r,ds,dist};}
         o=addMonthsClamped(o,step,ad);}});
-    if(!best)return null;const r=best.r,dd=parseYMD(best.ds),nm=r.note||(ALL_CATS[r.sub]||{}).label||r.sub;
-    const ok=confirm("È il pagamento di «"+nm+"» previsto il "+dd.getDate()+" "+MESI3[dd.getMonth()]+" "+dd.getFullYear()+" ("+eur.format(r.amount)+")?\n\nOK: la collego. Quell'addebito previsto non viene più contato né registrato di nuovo, così saldo, buste e salvadanaio non lo contano due volte.\n\nAnnulla: è una spesa in più.");
-    if(!ok)return null;r.skip=(Array.isArray(r.skip)?r.skip:[]).concat(best.ds);return {r:r.id,d:best.ds};
+    if(!best)return null;best.r.skip=(Array.isArray(best.r.skip)?best.r.skip:[]).concat(best.ds);return {r:best.r.id,d:best.ds};
   }catch(e){return null;}}
   function delExp(id){pushUndo();_undoMsg="Movimento eliminato";const x0=expenses.find(x=>x.id===id);if(x0&&x0.recLink)recUnlink(x0);expenses=expenses.filter(x=>x.id!==id);persist();}
   function recUnlink(e){const r=recurrences.find(x=>x.id===e.recLink.r);if(r&&Array.isArray(r.skip)){r.skip=r.skip.filter(d=>d!==e.recLink.d);if(!r.skip.length)delete r.skip;}}
@@ -5928,7 +5929,7 @@
        Prima le spese, poi il saldo: l'ancora nuova ha un orario successivo, così le spese aggiunte non vengono tolte due volte. */
     window.__nxGuessSub=function(name){try{const g=merchantGuess(name);return g?g.sub:null}catch(e){return null}};
     window.__nxRevImport=function(op){let a=0,f=0,c=0;const ids=new Set(expenses.map(e=>e.revTx).filter(Boolean));
-      (op.add||[]).forEach(x=>{if(x.revTx&&ids.has(x.revTx))return;expenses.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:Math.round(x.amount*100)/100,sub:x.sub,date:x.date,note:x.note||"",merchant:x.merchant||"",type:x.type||"out",conto:"rev",revTx:x.revTx});ids.add(x.revTx);a++;});
+      (op.add||[]).forEach(x=>{if(x.revTx&&ids.has(x.revTx))return;const am=Math.round(x.amount*100)/100,lk=(x.type||"out")==="out"?recLinkAuto(x.sub,x.date,am,"rev"):null;expenses.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),amount:am,sub:x.sub,date:x.date,note:x.note||"",merchant:x.merchant||"",type:x.type||"out",conto:"rev",revTx:x.revTx,...(lk?{recLink:lk}:{})});ids.add(x.revTx);a++;});
       (op.fix||[]).forEach(x=>{const e=expenses.find(e=>e.id===x.id);if(e){e.revExp=e.revExp??e.amount;e.amount=Math.round(x.amount*100)/100;e.revTx=x.revTx;f++;}});
       (op.conf||[]).forEach(x=>{const e=expenses.find(e=>e.id===x.id);if(e&&!e.revTx){e.revTx=x.revTx;c++;}});
       if(typeof op.saldo==="number"&&isFinite(op.saldo)){revAnchor={date:todayStr(),amount:Math.round(op.saldo*100)/100,ts:Date.now()+5};giacHistory=Object.assign({},giacHistory||{},{rev:Object.assign({},revAnchor)});}
