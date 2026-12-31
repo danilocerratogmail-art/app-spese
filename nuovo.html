@@ -897,7 +897,7 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
       <div id="igSpU" class="igult"></div>
     </section>
     <section class="card c12 sec rv" id="s-iggi" data-name="Giacenza nel tempo">
-      <div class="igkick">OGNI 22</div><h2>Giacenza Ing nel tempo</h2><div class="sub">le foto di fine periodo e la rotta dei prossimi (come nel Cruscotto)</div>
+      <div class="igkick">OGNI 22</div><h2>Giacenza Ing nel tempo</h2><div class="sub">Andamento nel tempo</div>
       <svg id="igGs" viewBox="0 0 360 200" width="100%" style="margin-top:10px"></svg><div class="sub" id="igGn"></div>
     </section>
     <section class="card c12 sec rv rxi" id="s-igimp" data-name="Estratto conto">
@@ -1966,7 +1966,7 @@ function drawIgGiac(){const s=$("#igGs");s.innerHTML="";const W=360,H=200,L0=12,
   tx(s,Math.max(40,X(TODAY)-8),Y(giac)+20,"oggi "+E(giac),{"text-anchor":"end",fill:"var(--ink)","font-size":12,"font-weight":800});
   tx(s,W-2,Y(lst.v)-10,"≈ "+E(lst.v),{"text-anchor":"end",fill:"var(--mute)","font-size":11});
   const mon={};all.forEach(p=>{const d=pd(p.d),k=d.getFullYear()+"-"+d.getMonth();if(!mon[k]&&!p.today){mon[k]=1;tx(s,X(p.d),H-6,MM[d.getMonth()],{"text-anchor":"middle","font-size":10.5,fill:"var(--mute)"})}});
-  $("#igGn").textContent="La rotta conta stipendio, ricorrenti Ing e bonifico a Revolut: le spese libere non ancora fatte la abbasseranno (circa "+E(igGroups().libT)+" a periodo se rispetti il budget)."}
+  $("#igGn").textContent=""}
 /* estratto conto Ing Direct (CSV con ;): DATA CONTABILE;DATA VALUTA;USCITE;ENTRATE;CAUSALE;DESCRIZIONE OPERAZIONE */
 let IGI=null;
 function igNum(v){v=String(v||"").trim().replace(/\s|€/g,"");if(!v)return 0;return parseFloat(v.replace(/\./g,"").replace(",","."))||0}
