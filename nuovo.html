@@ -608,6 +608,21 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
   .mdet{padding-left:6px}.msub{grid-template-columns:1fr auto}.msub .x2{display:none}
   .eq div b{font-size:21px}
 }
+
+/* v274: card «Limiti settimanali» (come il widget Limiti): sfondo nero, una chip colorata per voce libera, rossa se oltre, livella a bolla */
+.card.lim{background:#000;color:#fff;border-color:#000}
+.lim .lh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.lim .lh h2{color:#fff;margin:0}
+.lim .ld{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:rgba(255,255,255,.75);font-size:14px}.lim .ld b{color:#fff;font-variant-numeric:tabular-nums}.lim .ld b.ov{color:#FF8A7A}
+.lim .lb{position:relative;height:12px;margin-top:8px}.lim .lb i{position:absolute;left:0;top:3px;height:6px;border-radius:3px}.lim .lb .tr{right:0;width:100%;background:rgba(255,255,255,.18)}.lim .lb .fl{background:#A6F4C5}.lim .lb .fl.ov{background:#FF8A7A}.lim .lb .mk{top:0;width:2px;height:12px;border-radius:1px;background:#fff}
+.lim .lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:16px}
+.lim .lc{border-radius:14px;padding:10px 12px;color:#24112F}.lim .lc.ov{background:#B3202A!important;color:#fff}
+.lim .lc .t{display:flex;justify-content:space-between;gap:6px;font-weight:700;font-size:14px}.lim .lc .r{display:flex;align-items:center;gap:8px;margin-top:8px}
+.lim .lc .lb{flex:1;margin-top:0}.lim .lc .lb .tr{background:rgba(36,17,47,.2)}.lim .lc .lb .fl{background:rgba(36,17,47,.6)}.lim .lc .lb .mk{background:#24112F}.lim .lc.ov .lb .tr{background:rgba(255,255,255,.3)}.lim .lc.ov .lb .fl{background:rgba(255,255,255,.75)}.lim .lc.ov .lb .mk{background:#fff}
+.lim .lc .v{font-weight:700;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lim .lc.tot{background:#1C1C1E;color:#fff}.lim .lc.tot .t span{color:rgba(255,255,255,.75);font-weight:500}.lim .lc.tot .t b{color:#A6F4C5}.lim .lc.tot .t b.ov{color:#FF8A7A}
+.lim .liv{position:relative;flex:1;height:18px;border-radius:9px;border:1.5px solid #24112F;background:linear-gradient(90deg,#5FD97A 0%,#5FD97A 20%,#FFE27A 40%,#FFE27A 60%,#FF5A4E 80%,#FF5A4E 100%);overflow:hidden}
+.lim .liv .tk{position:absolute;top:0;bottom:0;width:2px;background:#24112F}.lim .liv .bu{position:absolute;top:3px;width:28px;height:10px;margin-left:-14px;border-radius:50%;background:rgba(255,255,255,.92);transition:left .6s}
+.lim .lnote{margin-top:12px;color:rgba(255,255,255,.6);font-size:13px}
 </style>
 </head>
 <body>
@@ -644,6 +659,7 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
         <ul class="rail" id="rail"></ul>
       </div>
     </section>
+    <section class="card c12 sec rv lim" id="s-limiti" data-name="Limiti settimanali"><div id="limBox"></div></section>
 
     <section class="card c7 sec rv" id="s-periodo" data-name="Periodo"><button class="ex" data-ex>⤢</button>
       <h2 id="pT"></h2><div class="sub" id="pS"></div>
@@ -2124,8 +2140,28 @@ function drawIndex(){const el=$("#ixB");if(!el)return;const X=D.idx;if(!X){el.in
    row("Costanza",X.p[3],10,X.ok+' degli ultimi '+X.np+' periodi chiusi dentro lo stipendio di '+E(X.ref)+(X.np?' (tra '+E(X.pmin)+' e '+E(X.pmax)+')':''))+
    '<p class="dhint" style="margin-top:12px;font-size:12.5px;color:var(--mute)">Fasce: 85–100 ottima · 70–84 buona · 55–69 attenzione · sotto 55 fuori controllo. Giorno '+X.g+' di '+X.N+' del periodo.</p>';
   el.querySelectorAll("[data-ixv]").forEach(b=>b.onclick=()=>{IXV=b.dataset.ixv;drawIndex()});}
-function redraw(){drawHero();if(VIEW==="rx")try{drawRx()}catch(e){}if(VIEW==="ig")try{drawIg()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
-calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();buildJump();reveal();
+// v274: «Limiti settimanali» (stesse regole del widget Limiti). Per ogni voce libera: Sì se resta budget fino a domenica (o al 22):
+// maturato fino a domenica (budget ÷ giorni del periodo × giorni) − speso dal 23; sigarette: Sì se ci sta ancora un pacchetto da € 5,50. Risparmi e sforamenti passano di giorno in giorno
+// e di settimana in settimana fino al 22. La cifra di ogni chip = maturato fino a domenica (o al 22) − speso dal 23.
+const LIM_SHORT={sigarette:"Sigarette",alimentari:"Alimentari",carburante:"Carburante",pranzi:"Pranzi",giulia:"Giulia",casa:"Casa",salute:"Salute",barbiere:"Barbiere",resto:"Altro"};
+const LIM_HUE={alimentari:"#A6F4C5",sigarette:"#FFE27A",carburante:"#9AD1FF",pranzi:"#FFC59A",giulia:"#FFB8D9",casa:"#8EE3E0",salute:"#D7B8FF",barbiere:"#E8D7A8",resto:"#D4F25A"};
+function limCalc(){const s0=ymd(CB.s),N=TOT_DAYS,wd=(tday.getDay()+6)%7,w1=new Date(Math.min(new Date(tday.getFullYear(),tday.getMonth(),tday.getDate()+6-wd).getTime(),CB.last.getTime())),eW=Math.round((w1-CB.s)/864e5)+1;
+  const V=BG.filter(g=>!g.fixed&&!g.acc&&B(g)>0).map(g=>{let sp=0;EX.forEach(e=>{if(!isIn(e)&&e.date>=s0&&e.date<=TODAY&&grpOf(e.sub).id===g.id)sp+=e.amount});
+    const b=B(g),al=b*DAY/N,cap=b*eW/N,ok=g.id==="sigarette"?cap-sp>=5.5-.005:cap-sp>.005;return{id:g.id,name:LIM_SHORT[g.id]||g.label||g.id,s:sp,b,al,cap,week:cap-sp,ok,day:b/N}});
+  return{V,w1,yes:V.filter(v=>v.ok).length}}
+function drawLimiti(){const box=$("#limBox");if(!box)return;const L=limCalc(),V=L.V;if(!V.length){box.innerHTML="";return}
+  const tot=V.reduce((a,v)=>a+v.week,0),cap=V.reduce((a,v)=>a+v.cap,0),spent=V.reduce((a,v)=>a+v.s,0),alT=V.reduce((a,v)=>a+v.al,0),room=alT-spent;
+  const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],w=L.w1,dl=GG[w.getDay()]+" "+String(w.getDate()).padStart(2,"0")+"/"+String(w.getMonth()+1).padStart(2,"0")+"/"+String(w.getFullYear()).slice(2);
+  const pc=x=>Math.max(0,Math.min(100,x*100)).toFixed(1)+"%",bar=(sp,c,al,ov)=>'<div class="lb"><i class="tr"></i><i class="fl'+(ov?" ov":"")+'" style="width:'+pc(c>0?sp/c:0)+'"></i><i class="mk" style="left:calc('+pc(c>0?al/c:0)+' - 1px)"></i></div>';
+  const chip=v=>'<div class="lc'+(v.ok?"":" ov")+'" style="background:'+(LIM_HUE[v.id]||"#D7B8FF")+'"><div class="t"><span>'+esc(v.name)+'</span><span>'+(v.ok?"Sì":"No")+'</span></div><div class="r">'+bar(v.s,v.cap,v.al)+'<span class="v">'+E(v.week)+' di '+grp(Math.round(v.cap))+'</span></div></div>';
+  const sc=Math.max(1,7*V.reduce((a,v)=>a+v.day,0)),k=Math.max(-1,Math.min(1,room/sc));
+  const liv='<div class="liv" title="Verde: avanzo · giallo: in pari · rosso: oltre"><i class="tk" style="left:calc(50% - 18px)"></i><i class="tk" style="left:calc(50% + 16px)"></i><i class="bu" style="left:calc(50% - '+(k*38).toFixed(1)+'%)"></i></div>';
+  box.innerHTML='<div class="lh"><h2>Limiti settimanali</h2></div>'+
+    '<div class="ld"><span>Fino a '+dl+'</span><b class="'+(tot<0?"ov":"")+'">'+E(tot)+' di '+E(cap)+'</b></div>'+bar(spent,cap,alT,tot<0)+
+    '<div class="lg">'+V.map(chip).join("")+'<div class="lc tot"><div class="t"><span>'+L.yes+' sì su '+V.length+'</span><b class="'+(room<0?"ov":"")+'">'+(room<0?"":"+")+E(room)+'</b></div><div class="r">'+liv+'</div></div></div>'+
+    '<div class="lnote">Cifra e Sì / No: quanto resta fino a '+GG[w.getDay()]+' (maturato meno speso dal 23). Livella: margine di oggi su tutte le voci (verde avanzo, rosso oltre).</div>';}
+function redraw(){drawHero();try{drawLimiti()}catch(e){console.error(e)}if(VIEW==="rx")try{drawRx()}catch(e){}if(VIEW==="ig")try{drawIg()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
+calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();try{drawLimiti()}catch(e){console.error(e)}buildJump();reveal();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
 $("#theme").addEventListener("click",()=>{const t=document.body.classList.contains("sera")?"sera":"giorno";try{localStorage.setItem("nx-theme",t)}catch(e){}try{P.__nxTheme(t)}catch(e){}});
 $("#nxClose").onclick=()=>{try{P.__nxClose()}catch(e){}};
