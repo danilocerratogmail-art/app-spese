@@ -368,6 +368,27 @@
   .fhero .s{font-size:15px;font-weight:600;color:#DCD7C9;margin-top:6px}
   .fhero .tr{height:10px;border-radius:6px;background:#3A3830;margin-top:16px;position:relative;overflow:hidden}.fhero .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.fhero .tr b{position:absolute;top:0;bottom:0;width:3px;background:#F4F1EA}
   .fhero .lb{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#C9C4B6;margin-top:6px}
+  /* (v268) Home più d'impatto */
+  .fhero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,#1F4D36 0%,rgba(31,77,54,0) 55%),radial-gradient(90% 70% at 0% 100%,#2A2340 0%,rgba(42,35,64,0) 60%),#14130F;padding:24px 22px 20px}
+  .fhero:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid #ffffff14;pointer-events:none}
+  .fhero .v{font-size:clamp(56px,17vw,76px);letter-spacing:-.03em;text-shadow:0 0 40px #3FCB8655}.fhero .v.neg{text-shadow:0 0 40px #E2553D55}
+  .fhero .lim{font-size:13.5px;font-weight:600;color:#C9C4B6;margin-top:4px}
+  .fhero .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .fhero .m{position:relative;background:#ffffff0d;border:1px solid #ffffff12;border-radius:16px;padding:12px 12px 10px}
+  .fhero .m.on{background:#ffffff17;border-color:#8FE3B566;box-shadow:0 0 0 1px #8FE3B522 inset}
+  .fhero .m span{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#C9C4B6}.fhero .m em.lm{position:absolute;top:10px;right:10px;font-style:normal;background:#8FE3B5;color:#0E2A1C;border-radius:7px;padding:2px 7px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .fhero .m b{display:block;font-family:Fraunces,Georgia,serif;font-size:26px;font-weight:700;color:#F4F1EA;margin-top:4px;font-variant-numeric:tabular-nums}.fhero .m b.neg{color:#FF8A73}
+  .fhero .mt{height:7px;border-radius:5px;background:#ffffff1a;margin-top:8px;overflow:hidden}.fhero .mt i{display:block;height:100%;border-radius:5px}
+  .fhero .m small{display:block;font-size:11.5px;font-weight:600;color:#A9A496;margin-top:6px}
+  .fhero .td{margin-top:14px;background:#ffffff10}
+  .sbar{display:flex;height:16px;border-radius:9px;overflow:hidden;background:#ECE7DA;margin-top:14px;position:relative}
+  .sbar i{display:block;height:100%}.sbar .s1{background:#14130F}.sbar .s2{background:repeating-linear-gradient(135deg,#8A8475 0 5px,#B5AE9E 5px 10px)}.sbar .s3{background:linear-gradient(90deg,#2FB673,#8FE3B5)}.sbar .s4{background:#E2553D}
+  .sbar b{position:absolute;top:-3px;bottom:-3px;width:3px;background:#14130F;border-radius:2px}
+  .sleg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+  .sleg span{font-size:12px;font-weight:700;color:var(--muted,#6F6A5E);display:flex;flex-direction:column;gap:2px}.sleg span em{font-style:normal;white-space:nowrap}.sleg span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .sleg span b{font-size:16px;color:var(--ink,#14130F);font-variant-numeric:tabular-nums}.sleg span:last-child b{color:#1F7A4D}
+  .sleg .s1{background:#14130F}.sleg .s2{background:repeating-linear-gradient(135deg,#8A8475 0 3px,#B5AE9E 3px 6px)}.sleg .s3{background:#2FB673}.sleg .s4{background:#E2553D}
+  .snote{font-size:12.5px;color:var(--muted,#6F6A5E);margin-top:8px;font-weight:600}
   /* v257 barra «Goccia di colore» (scelta H di Danilo) */
   #bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;width:min(calc(100% - 20px),600px);height:70px;background:#14130F;border-radius:24px;display:flex;align-items:center;padding:0 6px;box-shadow:0 16px 36px rgba(0,0,0,.35)}
   #bnav .bnblob{position:absolute;top:7px;left:6px;width:80px;height:56px;border-radius:20px;background:var(--bc,#1F7A4D);box-shadow:0 8px 22px var(--bs,rgba(31,122,77,.55));transition:left .5s cubic-bezier(.5,1.6,.4,1),width .5s cubic-bezier(.5,1.6,.4,1),background .4s,box-shadow .4s;pointer-events:none}
@@ -3236,6 +3257,9 @@
     expenses.forEach(e=>{if(isIn(e)||!e.recurrenceId||e.date<s0||e.date>e0)return;if(e.date<=t)paid+=e.amount;else up+=e.amount;});
     const start=parseYMD(s0);for(let k=-1;k<=2;k++){const dt=new Date(start.getFullYear(),start.getMonth()+k,1);recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{occurrencesInMonth(r,dt.getFullYear(),dt.getMonth()).forEach(o=>{if(o.type!=="in"&&o.date>t&&o.date<=e0&&!expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))up+=o.amount;});});}
     return {paid,up,tot:paid+up};}
+  // (v268) importo dello stipendio (ricorrente), riferimento della Home
+  function stipAmt(){const r=recurrences.find(x=>x.active&&x.type==="in"&&x.sub==="stipendio");return r?r.amount:1750;}
+  function stipLeft(){const c=currentCycle(),st=stipAmt(),sp=projectedMonth(c.y,c.m).uscite;return {stip:st,sp,diff:st-sp};}
   function splashStipCalc(){
     const f=freeCalc();if(!f)return null;
     const c=currentCycle(),bb=cycleBoundsYM(c.y,c.m),s0=ymd(bb.start),t=todayStr(),e0=f.e0;
@@ -3703,10 +3727,17 @@
   const eu2=v=>{const a=Math.abs(v),i=Math.floor(a+1e-9),c=Math.round((a-i)*100);return "€\u00a0"+thou(String(c===100?i+1:i))+(c&&c!==100?","+String(c).padStart(2,"0"):"");};
   const MESI3=["gen","feb","mar","apr","mag","giu","lug","ago","set","ott","nov","dic"];
   function renderFreeHero(){const h=$("freeHero");if(!h)return;try{
-    const f=freeCalc(),d=f.lim-f.sp,mx=Math.max(f.sp,f.lim,1)*1.05,neg=d<0;
+    // (v268) la cifra grande è il più piccolo fra il budget delle voci libere e quello che resta dello stipendio
+    const f=freeCalc(),dL=f.lim-f.sp,sc=stipLeft(),dS=sc?sc.diff:dL,d=Math.min(dL,dS),neg=d<0,byS=dS<dL;
     const days=f.days,overT=f.spT>f.bOggi+0.005,fm=v=>(v<10&&v>0?eu2(v):eu0(v));
     const today='<div class="td">Oggi <b style="color:'+(overT?'#FF8A73':'#8FE3B5')+'">'+fm(f.spT)+'</b> di '+fm(f.bOggi)+' <span>· '+(f.payEnd?(days===1?'ultimo giorno':days+' giorni allo stipendio'):(days===1?'ultimo giorno del periodo':days+' giorni a fine periodo')+' · stipendio il '+stipLbl(f.stip))+'</span></div>';
-    h.innerHTML='<div class="k">Puoi ancora spendere fino al '+f.last.getDate()+' '+MESI3[f.last.getMonth()]+'</div><div class="v '+(neg?'neg':'pos')+'">'+(neg?'− ':'')+eu0(d)+'</div>'+today+'<div class="s">Voci libere: '+eu0(f.sp)+' spesi su '+eu0(f.lim)+' di budget</div><div class="tr"><i style="width:'+(f.sp/mx*100)+'%;background:'+(neg?'#E2553D':'#2FB673')+'"></i><b style="left:'+(f.lim/mx*100)+'%"></b></div><div class="lb"><span>€ 0</span><span>budget '+eu0(f.lim)+'</span><span>'+(f.lim>0?Math.round(f.sp/f.lim*100)+'%':'')+'</span></div>';
+    const pc=(v,t)=>Math.max(0,Math.min(100,t>0?v/t*100:0)).toFixed(1)+"%";
+    const meter=(lbl,val,fillPct,col,foot,on)=>'<div class="m'+(on?' on':'')+'">'+(on?'<em class="lm">limite</em>':'')+'<span>'+lbl+'</span><b class="'+(val<0?'neg':'')+'">'+(val<0?'− ':'')+eu0(val)+'</b><div class="mt"><i style="width:'+fillPct+';background:'+col+'"></i></div><small>'+foot+'</small></div>';
+    const st=sc?sc.stip:0,spS=sc?sc.sp:0;
+    h.innerHTML='<div class="k">Puoi ancora spendere fino al '+f.last.getDate()+' '+MESI3[f.last.getMonth()]+'</div><div class="v '+(neg?'neg':'pos')+'">'+(neg?'− ':'')+eu0(d)+'</div>'+
+      '<div class="lim">'+(neg?(byS?'Le spese del periodo superano lo stipendio':'Hai superato il budget delle voci libere'):(byS?'Il limite oggi è lo stipendio: le voci libere ne avrebbero '+eu0(dL):'Il limite oggi è il budget delle voci libere'))+'</div>'+
+      '<div class="duo">'+meter('Stipendio',dS,pc(spS,st),dS<0?'#E2553D':'linear-gradient(90deg,#3FCB86,#8FE3B5)','spese '+eu0(spS)+' su '+eu0(st),byS)+
+      meter('Voci libere',dL,pc(f.sp,f.lim),dL<0?'#E2553D':'linear-gradient(90deg,#4FA8FF,#9FD3FF)',eu0(f.sp)+' spesi su '+eu0(f.lim),!byS)+'</div>'+today;
     h.classList.remove("hidden");}catch(e){h.classList.add("hidden");}}
   // v142: la categoria si propone da sola in base all'esercente (le sottovoci usate finora per quel nome)
   let _catTouched=false;
@@ -3967,15 +3998,19 @@
       const isCurHero=!showAllTime && isCurrentCycleYM(cyH,cmH);
       const bal=$("balanceAmount");bal.style.fontWeight="700";
       if(isCurHero){
-        const pmH=projectedMonth(cyH,cmH),committedH=pmH.uscite,budH=budgetFor(cyH,cmH),leftH=budH-committedH;
-        $("heroLabel").textContent="Rispetto al budget";
+        const pmH=projectedMonth(cyH,cmH),committedH=pmH.uscite,budH=stipAmt(),leftH=budH-committedH;
+        $("heroLabel").textContent="Rispetto allo stipendio";
         bal.textContent=(leftH<0?"− ":"")+eur.format(Math.abs(leftH));bal.style.color=leftH<0?"var(--red)":"var(--green)";
         const dimH=cycleDim(cyH,cmH),dayN=cycleDayPos(cyH,cmH,_now),daysLeftH=Math.max(0,dimH-dayN);
         const varSpent=varSpentInCycle(cyH,cmH);
         const projVar=(dayN>0?varSpent/dayN:0)*daysLeftH,forecastH=committedH+projVar,overH=forecastH-budH,hs=$("heroStatus");
         // (v158) niente proiezioni statistiche: speso + ricorrenti in arrivo, come il pannello Periodo del Cruscotto
         const spH=uscite,upH=Math.max(0,committedH-uscite);
-        hs.textContent=(leftH<0?"⚠️ ":"✅ ")+`Speso ${eur.format(spH)} + in arrivo ${eur.format(upH)} = ${eur.format(committedH)} su un budget di ${eur.format(budH)}`;hs.style.color=leftH<0?"var(--red)":"var(--green)";
+        // (v268) barra dello stipendio: speso | in arrivo | resta (o oltre)
+        {const T=Math.max(budH,committedH,1),pc=v=>(Math.max(0,v)/T*100).toFixed(2)+"%";
+         hs.style.color="";hs.innerHTML='<div class="sbar"><i class="s1" style="width:'+pc(spH)+'"></i><i class="s2" style="width:'+pc(upH)+'"></i><i class="'+(leftH<0?"s4":"s3")+'" style="width:'+pc(Math.abs(leftH))+'"></i>'+(leftH<0?'<b style="left:'+pc(budH)+'"></b>':'')+'</div>'+
+          '<div class="sleg"><span><em><i class="s1"></i>Speso</em><b>'+eur.format(spH)+'</b></span><span><em><i class="s2"></i>In arrivo</em><b>'+eur.format(upH)+'</b></span><span><em><i class="'+(leftH<0?"s4":"s3")+'"></i>'+(leftH<0?"Oltre":"Resta")+'</em><b>'+eur.format(Math.abs(leftH))+'</b></span></div>'+
+          '<div class="snote">'+(leftH<0?'⚠️ Le spese del periodo superano lo stipendio di '+eur.format(budH):'Dello stipendio di '+eur.format(budH)+', dopo le spese già fatte e quelle in arrivo')+'</div>';}
       }else{
         $("heroLabel").textContent=showAllTime?"Saldo del periodo":"Saldo del ciclo";
         bal.textContent=eur.format(saldo);bal.style.color=saldo<0?"var(--red)":"var(--green)";
@@ -3983,7 +4018,7 @@
       }
     }
     {let ioIn=entrate,ioNote="";if(!showAllTime){const _sc=sumCycle(cursor.getFullYear(),cursor.getMonth());if(Math.abs(_sc.i-entrate)>0.5){ioIn=_sc.i;ioNote=` <small title="Lo stipendio arrivato prima del 23 conta nel periodo che paga">(stipendio anticipato al periodo dopo)</small>`;}}
-    $("inout").innerHTML=`<span class="io-in">↑ Entrate ${eur.format(ioIn)}${ioNote}</span><span class="io-out">↓ Uscite ${eur.format(uscite)}</span>`;}
+    $("inout").innerHTML=isCurrentCycleYM(cursor.getFullYear(),cursor.getMonth())&&!showAllTime?"":`<span class="io-in">↑ Entrate ${eur.format(ioIn)}${ioNote}</span><span class="io-out">↓ Uscite ${eur.format(uscite)}</span>`;}
     $("monthMeta").innerHTML=list.length?`${list.length} ${list.length===1?"movimento":"movimenti"}`:"";
 
     // Spesa massima al giorno per restare nel budget (solo mese corrente)
@@ -4011,6 +4046,7 @@
     }else mdCard.classList.add("hidden");
 
     const ilCard=$("incomeLeftCard");
+    ilCard.classList.add("hidden");if(0)
     if(!showAllTime){
       ilCard.classList.remove("hidden");
       const sc=sumCycle(cursor.getFullYear(),cursor.getMonth());const entrate=sc.i,usciteR=sc.o,left=entrate-usciteR;
@@ -4127,7 +4163,7 @@
     if(showAllTime){lsCard.classList.add("hidden");}
     else{
       lsCard.classList.remove("hidden");
-      const mbL=budgetFor(cursor.getFullYear(),cursor.getMonth());
+      const mbL=stipAmt();
       const totForecastL=projectedMonth(cursor.getFullYear(),cursor.getMonth()).uscite;
       const stillL=Math.max(0,totForecastL-uscite);
       const left=mbL-uscite-stillL;
@@ -4135,7 +4171,7 @@
       lsCard.style.background=okL?"#E8F3EC":"#FBEAE7";
       lsCard.style.borderColor=okL?"#C7E6D5":"#F0CFC6";
       const la=$("lsAmount");la.textContent=(okL?"":"− ")+eur.format(Math.abs(left));la.style.color=okL?"var(--green)":"var(--red)";
-      $("lsSub").innerHTML=`Budget ${eur.format(mbL)} − già spese ${eur.format(uscite)} − previste ancora ${eur.format(stillL)}.`;
+      $("lsSub").innerHTML=`Stipendio ${eur.format(mbL)} − già spese ${eur.format(uscite)} − previste ancora ${eur.format(stillL)}.`;
       // (v158) «Ti resta» = budget − già speso; «Già previsto» = solo le ricorrenti ancora in arrivo; differenza = quello che resta davvero
       const committedL=stillL,restL=mbL-uscite;
       const diffL=restL-committedL;
@@ -4145,7 +4181,7 @@
       const lde=$("lsDiff");lde.textContent=(diffL>=0?"+ ":"− ")+eur.format(Math.abs(diffL));lde.className="stat-v "+dclsL;
       const lmsg=$("lsMsg");
       if(diffL>=0){lmsg.textContent="Ti resta più di quanto hai già previsto di spendere";lmsg.style.color="var(--green)";}
-      else{lmsg.textContent=restL<0?"Sei già oltre il budget del periodo":"Hai già previsto di spendere più di quello che ti resta";lmsg.style.color="var(--red)";}
+      else{lmsg.textContent=restL<0?"Hai già speso più dello stipendio":"Hai già previsto di spendere più di quello che ti resta";lmsg.style.color="var(--red)";}
     }
 
     // oggi vs ieri (uscite)
