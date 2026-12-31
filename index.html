@@ -5888,7 +5888,7 @@
     // 1. stipendio e spese
     {let s=(past?"Nel periodo sono entrati ":"In questo periodo entrano ")+B(inc)+(stp&&inc>0?" (lo stipendio è arrivato il "+dF(stp.date)+")":"")+". ";
       if(past)s+="Hai speso in tutto "+B(sp)+": "+(res>=0?"ti sono rimasti "+B(res)+".":"hai speso "+B(-res)+" più di quanto è entrato.");
-      else s+="Finora hai speso "+B(sp)+" e devono ancora uscire "+B(ar)+" di spese già previste, per un totale di "+B(tot)+". "+(res>=0?"A fine periodo, il "+dF(C.e)+", ti resteranno quindi "+B(res)+".":"Con queste spese vai oltre le entrate di "+B(-res)+".");
+      else s+="Finora hai speso "+B(sp)+" e devono ancora uscire "+B(ar)+" di spese già previste, per un totale di "+B(tot)+". "+(res>=0?"Dunque ad oggi ti restano "+B(res)+".":"Dunque ad oggi sei oltre le entrate di "+B(-res)+".");
       sec("Stipendio e spese","#1F7A4D",s);}
     // 2. voci libere
     let f=null;if(cur){try{f=freeCalc();}catch(e){}}
@@ -5929,7 +5929,7 @@
       if(gN)s+="Tolti bonifico e ricorrenti, su Ing resteranno "+B(lib)+" per le voci libere"+(lim?(lib>=lim?", cioè "+B(lib-lim)+" sopra il budget di "+B(lim)+".":", meno del budget di "+B(lim)+": mancano "+B(lim-lib)+"."):".");
       sec("Prossimo periodo","#E8742C",s);}
     // 7. in sintesi
-    {let s="";if(!past){if(res<0)s="Con le spese già previste vai oltre le entrate di "+B(-res)+": conviene fermare le spese non necessarie fino al "+dF(C.e)+".";else if(res<100)s="Il margine fino al "+dF(C.e)+" è stretto: "+B(res)+". Meglio spendere solo il necessario.";else s="Fino al "+dF(C.e)+" hai un margine di "+B(res)+" dopo tutte le spese previste.";}
+    {let s="";if(!past){if(res<0)s="Con le spese già previste vai oltre le entrate di "+B(-res)+": conviene fermare le spese non necessarie fino al "+dF(C.e)+".";else if(res<100)s="Il margine fino al "+dF(C.e)+" è stretto: "+B(res)+". Meglio spendere solo il necessario.";else s="Ad oggi, dopo tutte le spese previste fino al "+dF(C.e)+", ti restano "+B(res)+".";}
       else s=res>=0?"Periodo chiuso con "+B(res)+" di avanzo.":"Periodo chiuso con "+B(-res)+" di disavanzo.";
       if(f&&f.lim>0){const rit=f.sp/Math.max(1,day)*dim;if(rit>f.lim*1.05)s+=" Le voci libere corrono: al ritmo di oggi superi il budget di "+B(rit-f.lim)+".";else s+=" Le voci libere sono sotto controllo.";}
       sec("In sintesi","#14130F",s);}
