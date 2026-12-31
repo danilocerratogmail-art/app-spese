@@ -544,6 +544,46 @@
   .pl-amt{font-weight:600;font-size:13.5px;white-space:nowrap;}
   .alert-card{border:1px solid #E7C56B;background:#FBF3DD;border-radius:18px;margin-top:12px;padding:18px 20px;box-shadow:var(--shadow);}
   .alert-title{font-size:14px;font-weight:700;color:#8A6D1E;line-height:1.45;}
+  /* (v270) schede Periodo e Andamento */
+  #pdNums{order:20}#pdConti{order:21}#plannedCard{order:22!important}#pdCmp{order:23}#limitsCard{order:24!important}
+  #anSoldi{order:40}#anPer{order:41}#anNext{order:42}#dailyLineCard{order:43!important}#catTrendCard{order:44!important}
+  #dailyCmpCard,#plannedTotalCard,#spentSoFarCard,#monthSpendCard,#monthSummaryCard,#compareCard,#compareYearCard,#eomCard,.grid2.t-and,#yearCard,#trendCard,#chartCard{display:none!important}
+  .sum-card.v2{border-radius:22px;padding:20px}
+  .v2k{font-size:11.5px;letter-spacing:.13em;font-weight:800;text-transform:uppercase;color:var(--ink-soft);padding-right:40px}
+  .v2h{font-family:'Fraunces',serif;font-size:20px;font-weight:600;margin-top:2px}
+  .v2big{font-family:'Fraunces',serif;font-size:38px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin-top:2px}.v2big.neg{color:var(--red)}.v2big.ok{color:var(--green)}
+  .v2cs{font-size:12.5px;color:var(--ink-soft);font-weight:600;margin-top:4px;line-height:1.4}
+  .v2grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .v2t{border-radius:14px;padding:11px 12px;background:var(--paper)}.v2t span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+  .v2t b{display:block;font-size:21px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .v2t.in{background:#E1EFE6}.v2t.in b{color:#1F7A4D}.v2t.sp{background:#14130F}.v2t.sp span{color:#C9C4B6}.v2t.sp b{color:#fff}.v2t.ar{background:#ECE7DA}
+  .v2t.ok{background:#1F7A4D}.v2t.ok span,.v2t.neg span{color:#ffffffcc}.v2t.ok b,.v2t.neg b{color:#fff}.v2t.neg{background:#C2412D}
+  .v2bar{display:flex;height:14px;border-radius:8px;overflow:hidden;background:#ECE7DA;margin-top:14px}.v2bar i{display:block;height:100%}
+  .v2bar i.h,.v2leg i.h,.v2stk i.h{background-image:repeating-linear-gradient(135deg,#ffffff99 0 3px,transparent 3px 7px)!important}
+  .v2leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12px;font-weight:700;color:var(--ink-soft)}.v2leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .v2gear{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);font-size:15px;cursor:pointer}
+  #pdNums #budgetEditor{margin-top:14px}
+  .v2cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .v2c{border-radius:16px;padding:13px 12px;color:#fff}.v2c.ig{background:linear-gradient(160deg,#F08A3C,#C2551A)}.v2c.rv{background:linear-gradient(160deg,#6A4CF0,#3E27A8)}
+  .v2ch{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}.v2cv{font-size:23px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}.v2c .v2cs{color:#ffffffcc;margin-top:0;font-size:11.5px}
+  .v2r{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;font-weight:600;padding:6px 0;border-top:1px solid #ffffff33;margin-top:6px}.v2r b{font-variant-numeric:tabular-nums;white-space:nowrap}.v2r.fin{font-weight:800;border-top:2px dashed #ffffff66}
+  .v2cmp{margin-top:12px}.v2cmph{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}.v2cmph b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .v2cmpb{height:10px;border-radius:6px;background:#ECE7DA;margin-top:5px;overflow:hidden}.v2cmpb i{display:block;height:100%;border-radius:6px;background:#14130F}
+  .v2cmp.prev .v2cmpb i{background:#8A8475}.v2cmp.prev2 .v2cmpb i{background:#C9C2B2}.v2cmp.ly .v2cmpb i{background:#B5A27A}.v2cmp small{font-size:11.5px;color:var(--ink-faint)}
+  .v2cols13{display:flex;align-items:flex-end;gap:4px;height:170px;margin-top:14px}
+  .v2col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}.v2col b{font-size:10px;font-weight:800;height:14px;white-space:nowrap}
+  .v2stk{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end}.v2stk i{display:block;width:100%}.v2stk i:first-child{border-radius:6px 6px 0 0}
+  .v2col span,.v2pc span{font-size:10px;font-weight:700;color:var(--ink-faint);margin-top:4px}
+  .v2col.fut .v2stk{opacity:.42}.v2col.now span{color:var(--ink);font-weight:800}.v2col.now .v2stk{outline:2px solid #14130F;outline-offset:1px;border-radius:6px}
+  .v2per{position:relative;display:flex;align-items:flex-end;gap:5px;height:180px;margin-top:24px}
+  .v2pc{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+  .v2pc.cur span{color:var(--ink);font-weight:800}.v2pc.over span{color:var(--red)}
+  .v2stip{position:absolute;left:0;right:0;border-top:2px dashed #2F6BFF;z-index:1;pointer-events:none}.v2stip span{position:absolute;right:0;top:-19px;font-size:11px;font-weight:800;color:#2F6BFF;background:var(--paper-2);padding:0 4px}
+  .v2nx{margin-top:10px}.v2nr{display:grid;grid-template-columns:1.1fr 1.1fr auto;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+  .v2nl b{font-size:14px;white-space:nowrap}.v2nl small,.v2nm small,.v2nrv small{display:block;font-size:11px;color:var(--ink-faint);font-weight:600}
+  .v2nm span{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.v2nm .ok{color:var(--green)}.v2nm .neg{color:var(--red)}
+  .v2nrv{text-align:right}.v2nrv b{font-size:14px;color:#4A2FC0;font-variant-numeric:tabular-nums}
+
 .tkc{margin-top:12px}
 .tk-top{background:#14130F;color:#F4F1EA;border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
 .tk-k{font-size:11.5px;letter-spacing:.13em;font-weight:800;text-transform:uppercase;color:#C9C4B6}
@@ -796,6 +836,10 @@
     <div class="hidden" id="plannedList"></div>
   </div>
 
+  <!-- (v270) scheda Periodo rifatta: numeri del periodo, due conti, confronto -->
+  <div class="sum-card v2 tabpanel t-mese" id="pdNums"></div>
+  <div class="sum-card v2 tabpanel t-mese" id="pdConti"></div>
+  <div class="sum-card v2 tabpanel t-mese" id="pdCmp"></div>
   <div class="sum-card hidden tabpanel t-mese" id="monthSpendCard">
     <div class="total-label">Spese del periodo</div>
     <div class="resid-sub" id="msSub" style="margin:2px 0 8px"></div>
@@ -1012,6 +1056,10 @@
     <button class="tool-btn hidden" id="signOutBtn">Esci</button>
     <div id="dbxStatus" style="width:100%;font-size:12.5px;color:var(--muted);margin-top:4px">Dropbox non collegato.</div>
   </div>
+  <!-- (v270) scheda Andamento rifatta -->
+  <div class="sum-card v2 tabpanel t-and" id="anSoldi"></div>
+  <div class="sum-card v2 tabpanel t-and" id="anPer"></div>
+  <div class="sum-card v2 tabpanel t-and" id="anNext"></div>
   <div class="sum-card hidden tabpanel t-and" id="chartCard">
     <button class="fs-btn" data-fs aria-label="Ingrandisci">⤢</button>
     <div class="total-label">Spese totali per periodo</div>
@@ -1049,7 +1097,7 @@
   <div class="sum-card hidden tabpanel t-and" id="catTrendCard">
     <button class="fs-btn" data-fs aria-label="Ingrandisci">⤢</button>
     <div class="total-label">Andamento per categoria</div>
-    <div class="resid-sub" style="margin:2px 0 8px">Ultimi 6 periodi. La freccia confronta questo periodo con la media dei precedenti: ↑ in crescita, ↓ in calo.</div>
+    <div class="resid-sub" style="margin:2px 0 8px">Barre: ultimi 6 periodi. Freccia: ultimi 90 giorni contro i 90 prima.</div>
     <div id="catTrendList"></div>
   </div>
 
@@ -2556,7 +2604,7 @@
     expenses.forEach(e=>{if(isIn(e)||!e.date||e.date>today||e.date<a1||!match(e))return;if(e.date>=b1)B+=e.amount;else A+=e.amount;const k=Math.min(5,Math.floor((parseYMD(e.date)-parseYMD(a1))/864e5/30));ch[k]+=e.amount;});
     if(ch.filter(v=>v>0.5).length<4)return {state:"irr",pct:0};
     let state="flat",pct=0;if(A>0.5){pct=Math.round((B-A)/A*100);if(pct>=8)state="up";else if(pct<=-8)state="down";}else if(B>0.5){state="up";pct=100;}
-    return {state:state,pct:pct};}
+    return {state:state,pct:pct,A,B};}
   function dTrendRank(m){return (m.trend==="irr"||m.state==="irr")?0:(typeof m.pct==="number"?m.pct:0);}
   function dCategoryAverages(){
     const periods=dPeriodList();const idxPos={};periods.forEach((idx,i)=>idxPos[idx]=i);const nP=periods.length;
@@ -3648,6 +3696,72 @@
     const it=o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub};const d=parseYMD(o.date);return `<div class="tk-it"><span class="ic">${c.icon}</span><span class="nm">${esc(c.label)}<small>${d.getDate()} ${MESI3[d.getMonth()]}</small></span><b>${eur.format(o.amount)}</b></div>`;};
     const tick=(X,cl,lab,t)=>`<div class="tk ${cl}"><div class="tk-h">${lab}</div><div class="tk-v">${eur.format(t)}</div><div class="tk-n">${X.length} ${X.length===1?"spesa":"spese"}</div><div class="tk-ln">${X.length?X.map(it).join(""):'<div class="tk-it"><span class="nm">nessuna</span></div>'}</div></div>`;
     return `<div class="tk-top"><div class="tk-k">${kick}</div><div class="tk-tv">${eur.format(tR+tI)}</div><div class="tk-s">${title}</div></div><div class="tk-g">${tick(R,"rv","💳 Le paga Revolut",tR)}${tick(I,"ig","🏦 Le paga Ing",tI)}</div>`;}
+
+  // ===== (v270) Periodo e Andamento rifatti, con Ing e Revolut =====
+  const V2I="#E8742C",V2R="#5B3FD0";
+  function v2Bar(segs,T){T=Math.max(T,1);return '<div class="v2bar">'+segs.map(x=>'<i class="'+(x[2]||"")+'" style="width:'+(Math.max(0,x[0])/T*100).toFixed(2)+'%;background:'+x[1]+'"></i>').join("")+'</div>';}
+  function cycStr(y,m){const b=cycleBoundsYM(y,m);return {s:ymd(b.start),e:ymd(new Date(b.endExcl-86400000)),b};}
+  // entrate di un periodo: registrate (stipendio anticipato compreso) + ricorrenti in entrata ancora da arrivare
+  function cycIncome(y,m){let v=sumCycle(y,m).i;const t=todayStr();
+    [prevCycle(y,m),{y,m}].forEach(c=>recurrences.filter(r=>r.active&&r.type==="in").forEach(r=>occurrencesInMonth(r,c.y,c.m).forEach(o=>{if(o.date<=t||expenses.some(e=>e.recurrenceId===r.id&&e.date===o.date))return;const fc=flowCycleOf({date:o.date,sub:r.sub,type:"in"});if(fc.y===y&&fc.m===m)v+=o.amount;})));return v;}
+  // uscite di un periodo per conto: registrate fino a oggi, poi in arrivo (spese con data futura + ricorrenti)
+  function cycOut(y,m){const t=todayStr(),C=cycStr(y,m),o={sI:0,sR:0,aI:0,aR:0};
+    expenses.forEach(e=>{if(isIn(e)||!e.date||e.date<C.s||e.date>C.e)return;const k=(e.date<=t?"s":"a")+(isRev(e)?"R":"I");o[k]+=e.amount;});
+    plannedItemsFor(y,m).forEach(x=>{if(x.type==="in")return;o[x.rev?"aR":"aI"]+=x.amount;});return o;}
+  function renderV2(){const y=cursor.getFullYear(),m=cursor.getMonth(),cur=isCurrentCycleYM(y,m),C=cycStr(y,m),t=todayStr();
+    // --- il periodo in 4 numeri
+    const inc=cycIncome(y,m),O=cycOut(y,m),sp=O.sI+O.sR,ar=O.aI+O.aR,tot=sp+ar,res=inc-tot,fut=C.s>t;
+    $("pdNums").innerHTML='<div class="v2k">Il periodo · '+cycleLabelShort(y,m)+(cur?' · in corso':fut?' · da venire':' · chiuso')+'</div><div class="v2h">Entrate e uscite</div>'+
+      '<div class="v2grid4"><div class="v2t in"><span>Entrate</span><b>'+eur.format(inc)+'</b></div><div class="v2t sp"><span>Speso</span><b>'+eur.format(sp)+'</b></div><div class="v2t ar"><span>In arrivo</span><b>'+eur.format(ar)+'</b></div><div class="v2t '+(res<0?'neg':'ok')+'"><span>'+(res<0?'Disavanzo':'Avanzo')+'</span><b>'+(res<0?'− ':'+ ')+eur.format(Math.abs(res))+'</b></div></div>'+
+      v2Bar([[O.sI,V2I],[O.sR,V2R],[O.aI,V2I,"h"],[O.aR,V2R,"h"],[Math.max(0,res),"#2FB673"]],Math.max(inc,tot))+
+      '<div class="v2leg"><span><i style="background:'+V2I+'"></i>Ing</span><span><i style="background:'+V2R+'"></i>Revolut</span><span><i class="h" style="background:#8A8475"></i>in arrivo</span><span><i style="background:#2FB673"></i>avanzo</span></div>'+
+      '<button class="v2gear" id="pdEdit" aria-label="Impostazioni del periodo">⚙︎</button>';
+    const ed=$("budgetEditor");if(ed&&ed.parentNode!==$("pdNums"))$("pdNums").appendChild(ed);else if(ed)$("pdNums").appendChild(ed);const pe=$("pdEdit");if(pe)pe.onclick=()=>{const b=$("budgetEdit");if(b)b.click();};
+    // --- due conti
+    const giro=giroDates(ymd(new Date(C.b.start-86400000)),C.e),gA=giro.length*(giroCfg().amount||0);
+    let gI=null,gR=null,fI=null,fR=null;if(cur){try{gI=dGiacToday();}catch(e){}try{gR=dRevToday();}catch(e){}try{const g=giacFinePayload();fI=g?g.fine:null;}catch(e){}try{const r=revPayload();fR=r?r.fine:null;}catch(e){}}
+    const col=(cl,ic,nm,today,s1,a1,fine,gl)=>'<div class="v2c '+cl+'"><div class="v2ch">'+ic+' '+nm+'</div>'+(today!=null?'<div class="v2cv">'+eur.format(today)+'</div><div class="v2cs">oggi</div>':'<div class="v2cv">'+eur.format(s1+a1)+'</div><div class="v2cs">uscite del periodo</div>')+
+      '<div class="v2r"><span>Speso</span><b>'+eur.format(s1)+'</b></div><div class="v2r"><span>Da pagare</span><b>'+eur.format(a1)+'</b></div>'+(gl?'<div class="v2r"><span>'+gl[0]+'</span><b>'+gl[1]+'</b></div>':'')+
+      (fine!=null?'<div class="v2r fin"><span>Al '+parseYMD(C.e).getDate()+' '+MESI3[parseYMD(C.e).getMonth()]+'</span><b>'+eur.format(fine)+'</b></div>':'')+'</div>';
+    $("pdConti").innerHTML='<div class="v2k">Chi paga</div><div class="v2h">Ing e Revolut nel periodo</div><div class="v2cols">'+
+      col("ig","🏦","Ing",gI,O.sI,O.aI,fI,gA?["Bonifico a Revolut","− "+eur.format(gA)]:null)+col("rv","💳","Revolut",gR,O.sR,O.aR,fR,gA?["Dal bonifico","+ "+eur.format(gA)]:null)+'</div>';
+    // --- confronto
+    const k=Math.max(0,Math.min(Math.round((parseYMD(cur?t:C.e)-C.b.start)/864e5),400)),pc=prevCycle(y,m),P=cycStr(pc.y,pc.m),cut=ymd(new Date(P.b.start.getFullYear(),P.b.start.getMonth(),P.b.start.getDate()+k));
+    const outSum=(a,b)=>expenses.reduce((v,e)=>v+(!isIn(e)&&e.date&&e.date>=a&&e.date<=b?e.amount:0),0);
+    const nowV=outSum(C.s,cur?t:C.e),prevSame=outSum(P.s,cut<P.e?cut:P.e),prevAll=outSum(P.s,P.e),ly=cycStr(y-1,m),lyV=outSum(ly.s,ly.e);
+    const ref=cur?prevSame:prevAll,mx=Math.max(nowV,ref,prevAll,lyV,1),d1=ref>0.5?Math.round((nowV-ref)/ref*100):null;
+    const rowC=(lab,v,cls,sub)=>'<div class="v2cmp '+cls+'"><div class="v2cmph"><span>'+lab+'</span><b>'+eur.format(v)+'</b></div><div class="v2cmpb"><i style="width:'+(v/mx*100).toFixed(1)+'%"></i></div>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+    $("pdCmp").innerHTML='<div class="v2k">Confronto</div><div class="v2h">'+(d1==null?'Rispetto al periodo scorso':d1<=-3?'Stai spendendo meno del periodo scorso':d1>=3?'Stai spendendo più del periodo scorso':'Come il periodo scorso')+'</div>'+
+      (d1!=null?'<div class="v2big '+(d1>=3?'neg':d1<=-3?'ok':'')+'">'+(d1>0?'+':'')+d1+'%</div><div class="v2cs">'+(cur?'a parità di giorni (i primi '+(k+1)+')':'a periodo intero')+'</div>':'')+
+      rowC(cur?'Questo periodo, fino a oggi':'Questo periodo',nowV,"now")+rowC(cur?'Periodo scorso, stessi giorni':'Periodo scorso',ref,"prev")+(cur?rowC('Periodo scorso, intero',prevAll,"prev2"):'')+rowC('Stesso periodo, anno scorso',lyV,"ly",lyV<0.5?'nessun dato':'');
+    try{renderSoldi();}catch(e){console.error(e)}try{renderAnPer();}catch(e){console.error(e)}try{renderAnNext();}catch(e){console.error(e)}}
+  function renderSoldi(){const el=$("anSoldi");try{dEnsureGiacHistory();}catch(e){}
+    const t=todayStr(),gI=dGiacToday(),R=revPayload()||{},gR=R.oggi;
+    const pastK=Object.keys(giacHistory||{}).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<t).sort().slice(-6),rf={};(R.foto||[]).forEach(x=>rf[x.d]=x.v);
+    const f=freeCalc(),lim=f?f.lim:0,adj0=f?Math.max(0,f.lim-f.sp):0;
+    const futI=dFutureGiacPoints(6),futR=(R.fini||[]).slice(0,6);
+    const cols=pastK.map(k=>({d:k,i:giacHistory[k],r:rf[k]||0,p:"past"}));cols.push({d:t,i:gI||0,r:gR||0,p:"now"});
+    futI.forEach((x,j)=>cols.push({d:x.d,i:x.v-adj0-lim*j,r:(futR[j]||{}).v||0,p:"fut"}));
+    const mx=Math.max(1,...cols.map(c=>Math.max(0,c.i)+Math.max(0,c.r))),tot=(gI||0)+(gR||0),last=cols[cols.length-1],first=cols[0];
+    const lbl=v=>thou(String(Math.round(v/10)*10));
+    el.innerHTML='<div class="v2k">Soldi nel tempo · ogni 22</div><div class="v2h">Oggi hai, fra Ing e Revolut</div><div class="v2big">'+eur.format(tot)+'</div><div class="v2cs">🏦 Ing '+eur.format(gI||0)+' · 💳 Revolut '+eur.format(gR||0)+'</div>'+
+      '<div class="v2cols13">'+cols.map(c=>{const hi=Math.max(0,c.i)/mx*100,hr=Math.max(0,c.r)/mx*100,d=parseYMD(c.d);return '<div class="v2col '+c.p+'"><b>'+(c.p==="now"||c===last||c===first?lbl(c.i+c.r):'')+'</b><div class="v2stk"><i style="height:'+hr.toFixed(1)+'%;background:'+V2R+'"></i><i style="height:'+hi.toFixed(1)+'%;background:'+V2I+'"></i></div><span>'+(c.p==="now"?'oggi':MESI3[d.getMonth()])+'</span></div>';}).join("")+'</div>'+
+      '<div class="v2leg"><span><i style="background:'+V2I+'"></i>Ing</span><span><i style="background:'+V2R+'"></i>Revolut</span><span><i style="background:#C9C2B2"></i>previsto, se rispetti il budget</span></div>';}
+  function renderAnPer(){const el=$("anPer"),c0=currentCycle(),rows=[];let c={y:c0.y,m:c0.m};for(let i=0;i<12;i++){rows.unshift(c);c=prevCycle(c.y,c.m);}
+    const first=expenses.reduce((a,e)=>e.date&&(!a||e.date<a)?e.date:a,null),R=rows.filter(x=>!first||cycStr(x.y,x.m).e>=first);
+    const st=stipAmt(),D=R.map(x=>({x,o:cycOut(x.y,x.m),cur:x.y===c0.y&&x.m===c0.m})),mx=Math.max(st*1.15,...D.map(d=>d.o.sI+d.o.sR+d.o.aI+d.o.aR)),yS=(1-st/mx)*100;
+    el.innerHTML='<div class="v2k">Periodo per periodo</div><div class="v2h">Spese di ogni periodo, per conto</div>'+
+      '<div class="v2per"><div class="v2stip" style="top:'+yS.toFixed(1)+'%"><span>stipendio '+eu0(st)+'</span></div>'+D.map(d=>{const o=d.o,T=o.sI+o.sR+o.aI+o.aR,h=v=>(v/mx*100).toFixed(1)+'%',b=cycleBoundsYM(d.x.y,d.x.m).start;
+        return '<div class="v2pc'+(d.cur?' cur':'')+(T>st?' over':'')+'"><div class="v2stk"><i class="h" style="height:'+h(o.aR)+';background:'+V2R+'"></i><i class="h" style="height:'+h(o.aI)+';background:'+V2I+'"></i><i style="height:'+h(o.sR)+';background:'+V2R+'"></i><i style="height:'+h(o.sI)+';background:'+V2I+'"></i></div><span>'+MESI3[b.getMonth()]+'</span></div>';}).join("")+'</div>'+
+      '<div class="v2leg"><span><i style="background:'+V2I+'"></i>Ing</span><span><i style="background:'+V2R+'"></i>Revolut</span><span><i class="h" style="background:#8A8475"></i>in arrivo</span></div><div class="v2cs">Il mese è quello in cui inizia il periodo, dal 23. In rosso i periodi oltre lo stipendio.</div>';}
+  function renderAnNext(){const el=$("anNext"),c0=currentCycle(),f=freeCalc(),lim=f?f.lim:0,G=giroCfg()||{};let c=nextCycle(c0.y,c0.m),cum=0;const L=[];
+    for(let i=0;i<12;i++){const C=cycStr(c.y,c.m),inc=cycIncome(c.y,c.m),P=plannedItemsFor(c.y,c.m).filter(x=>x.type!=="in"),rI=P.filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0),
+      g=giroDates(ymd(new Date(C.b.start-86400000)),C.e).length*(G.amount||0),av=inc-g-rI-lim;cum+=av;L.push({c,inc,out:g+rI+lim,av,cum});c=nextCycle(c.y,c.m);}
+    let rv=[];try{rv=(revPayload()||{}).fini||[];}catch(e){}
+    el.innerHTML='<div class="v2k">Prossimi 12 periodi · sul piano</div><div class="v2h">Quanto resta su Ing ogni periodo</div><div class="v2cs">Stipendio − bonifico a Revolut − ricorrenti Ing − budget delle voci libere ('+eu0(lim)+'). Le spese di Revolut le copre il bonifico.</div>'+
+      '<div class="v2nx">'+L.map((x,i)=>{const b=cycleBoundsYM(x.c.y,x.c.m).start,r=rv[i+1];return '<div class="v2nr"><div class="v2nl"><b>'+cycleLabelShort(x.c.y,x.c.m)+'</b><small>entra '+eu0(x.inc)+' · esce '+eu0(x.out)+'</small></div>'+
+        '<div class="v2nm"><span class="'+(x.av<0?'neg':'ok')+'">'+(x.av<0?'− ':'+ ')+eu0(Math.abs(x.av))+'</span><small>da oggi: '+(x.cum<0?'− ':'+ ')+eu0(Math.abs(x.cum))+'</small></div>'+
+        '<div class="v2nrv"><small>💳 al 22</small><b>'+(r?eu0(r.v):'—')+'</b></div></div>';}).join("")+'</div>';}
   function plannedItemsFor(y,m){
     const today=todayStr();const res=[];
     recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,m).forEach(o=>{if(o.date>today)res.push({date:o.date,amount:o.amount,sub:o.sub,type:o.type||"out",note:r.note||"",rev:recRev(r,o.date)});});});
@@ -4011,6 +4125,7 @@
     }catch(e){console.warn("widget",e);}},8000);}
   function render(){
     try{renderFreeHero();}catch(e){}
+    try{renderV2();}catch(e){console.error(e)}
     try{renderPayQueue();}catch(e){}
     widgetPushSoon();
     if(_dashOpen)try{renderDash();}catch(e){}
@@ -4240,7 +4355,7 @@
       const tdTot=tdItems.reduce((s,e)=>s+e.amount,0);
       $("tlDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
       $("tlTotal").textContent=eur.format(tdTot);
-      $("tlList").innerHTML=tdItems.length?tdItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata oggi.</div>`;
+      $("tlList").innerHTML=tdItems.length?tdItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isIn(e)?"":(isRev(e)?" · 💳 Revolut":" · 🏦 Ing")}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata oggi.</div>`;
     }
 
     // spese di ieri (importo + dettaglio)
@@ -4250,7 +4365,7 @@
       const yTot=yItems.reduce((s,e)=>s+e.amount,0);
       $("ydDate").textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long"}).format(yd);
       $("ydTotal").textContent=eur.format(yTot);
-      $("ydList").innerHTML=yItems.length?yItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata ieri.</div>`;
+      $("ydList").innerHTML=yItems.length?yItems.map(e=>{const c=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"};const m=MACRO_MAP[c.macro]||{color:"#999",label:""};return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${c.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(c.label)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isIn(e)?"":(isRev(e)?" · 💳 Revolut":" · 🏦 Ing")}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt">${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;}).join(""):`<div class="resid-sub" style="margin-top:6px">Nessuna spesa registrata ieri.</div>`;
     }
 
     // spesa media giornaliera del mese (inserite + previste) vs media consolidata del mese scorso
@@ -4670,13 +4785,13 @@
         keys.sort((a,b)=>perM[b][wins.length-1]-perM[a][wins.length-1]);
         $("catTrendList").innerHTML=keys.slice(0,8).map(mk=>{
           const arr=perM[mk],m=MACRO_MAP[mk]||{label:mk,icon:"•",color:"#999"};
-          const last=arr[arr.length-1],prevAvg=arr.slice(0,-1).reduce((s,v)=>s+v,0)/Math.max(1,arr.length-1);
-          const up=last>prevAvg+0.5,down=last<prevAvg-0.5;
-          const arrow=up?"↑":(down?"↓":"→"),dcol=up?"var(--red)":(down?"var(--green)":"var(--ink-soft)");
-          const dpct=prevAvg>0?Math.round(Math.abs(last-prevAvg)/prevAvg*100)+"%":"nuovo";
+          const last=arr[arr.length-1],T=d90(e=>(ALL_CATS[e.sub]||{macro:"varie"}).macro===mk);
+          const up=T.state==="up",down=T.state==="down",irr=T.state==="irr";
+          const arrow=irr?"~":up?"↑":(down?"↓":"→"),dcol=up?"var(--red)":(down?"var(--green)":"var(--ink-soft)");
+          const dpct=irr?"irregolare":T.state==="flat"?"stabile":(T.pct>0?"+":"")+T.pct+"%";
           const mx=Math.max(...arr,1);
           const bars=arr.map((v,i)=>`<span class="spk-bar" style="height:${Math.max(4,Math.round(v/mx*100))}%;background:${m.color};opacity:${i===arr.length-1?1:.4}"></span>`).join("");
-          return `<div class="ct-row"><div class="ct-head"><span class="ct-name">${m.icon} ${esc(m.label)}</span><span class="ct-delta" style="color:${dcol}">${arrow} ${dpct}</span></div><div class="spk">${bars}</div><div class="ct-meta">${eur.format(last)} questo periodo${prevAvg>0?` · media precedente ${eur.format(prevAvg)}`:""}</div></div>`;
+          return `<div class="ct-row"><div class="ct-head"><span class="ct-name">${m.icon} ${esc(m.label)}</span><span class="ct-delta" style="color:${dcol}">${arrow} ${dpct}</span></div><div class="spk">${bars}</div><div class="ct-meta">${eur.format(last)} questo periodo${T.A!=null&&!irr?` · ogni 30 giorni da ${eur.format(T.A/3)} a ${eur.format(T.B/3)}`:""}</div></div>`;
         }).join("");
       }
     }
@@ -4792,7 +4907,7 @@
         const inc=items.length?isIn(items[0]):false;const open=expandedTx.has(sk);
         const rows=items.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0).map(e=>{
           const d=parseYMD(e.date);const ein=isIn(e);
-          return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${dayFmt.format(d)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${ein?"in":""}">${ein?"+ ":""}${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;
+          return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${dayFmt.format(d)}</div><div class="meta">${(e.merchant||e.note)?[e.merchant?esc(e.merchant):"",e.note?esc(e.note):""].filter(Boolean).join(" · "):m.label}${isIn(e)?"":(isRev(e)?" · 💳 Revolut":" · 🏦 Ing")}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${ein?"in":""}">${ein?"+ ":""}${eur.format(e.amount)}</div><button class="tx-del" data-del="${e.id}" aria-label="Elimina">✕</button></div>`;
         }).join("");
         return `<div class="tx-group ${open?"open":""}" data-grp="${sk}"><div class="txg-head" data-grptoggle="${sk}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}</div><div class="txg-main"><div class="cat">${esc(s.label)}</div><div class="meta">${items.length} ${items.length===1?"movimento":"movimenti"} · ${m.label}</div></div><div class="tx-amt ${inc?"in":""}">${inc?"+ ":""}${eur.format(tot)}</div><div class="chev">▶</div></div><div class="txg-items">${rows}</div></div>`;
       }).join("");
@@ -5752,7 +5867,7 @@
     if(!matches.length){box.innerHTML=`<div class="resid-sub" style="margin-top:8px">Nessun movimento trovato.</div>`;return;}
     box.innerHTML=`<div class="resid-sub" style="margin:6px 0">${matches.length}${matches.length===60?"+":""} risultati</div>`+matches.map(e=>{
       const s=ALL_CATS[e.sub]||{icon:"•",label:e.sub,macro:"varie"},m=MACRO_MAP[s.macro]||{color:"#999",label:""},d=parseYMD(e.date),inc=isIn(e);
-      return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(s.label)}</div><div class="meta">${dayFmt.format(d)}${e.merchant?" · "+esc(e.merchant):""}${e.note?" · "+esc(e.note):""}${isRev(e)?" · 💳 Revolut":""}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${inc?"in":""}">${inc?"+ ":""}${eur.format(e.amount)}</div></div>`;
+      return `<div class="tx-item" data-id="${e.id}"><div class="tx-ico" style="background:${m.color}22;color:${m.color}">${s.icon}${e.recurrenceId?'<span class="rb">🔁</span>':''}</div><div class="tx-main"><div class="cat">${esc(s.label)}</div><div class="meta">${dayFmt.format(d)}${e.merchant?" · "+esc(e.merchant):""}${e.note?" · "+esc(e.note):""}${isIn(e)?"":(isRev(e)?" · 💳 Revolut":" · 🏦 Ing")}${e.loc?' · <span class="locg" data-loc="'+e.loc.lat+','+e.loc.lng+'">📍 '+(e.loc.label?esc(e.loc.label):"posizione")+(e.loc.time?" · "+e.loc.time:"")+"</span>":""}</div></div><div class="tx-amt ${inc?"in":""}">${inc?"+ ":""}${eur.format(e.amount)}</div></div>`;
     }).join("");
   }
 
