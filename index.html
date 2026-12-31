@@ -3723,7 +3723,7 @@
     const col=(cl,ic,nm,today,s1,a1,fine,gl)=>'<div class="v2c '+cl+'"><div class="v2ch">'+ic+' '+nm+'</div>'+(today!=null?'<div class="v2cv">'+eur.format(today)+'</div><div class="v2cs">oggi</div>':'<div class="v2cv">'+eur.format(s1+a1)+'</div><div class="v2cs">uscite del periodo</div>')+
       '<div class="v2r"><span>Speso</span><b>'+eur.format(s1)+'</b></div><div class="v2r"><span>Da pagare</span><b>'+eur.format(a1)+'</b></div>'+(gl?'<div class="v2r"><span>'+gl[0]+'</span><b>'+gl[1]+'</b></div>':'')+
       (fine!=null?'<div class="v2r fin"><span>Al '+parseYMD(C.e).getDate()+' '+MESI3[parseYMD(C.e).getMonth()]+'</span><b>'+eur.format(fine)+'</b></div>':'')+'</div>';
-    $("pdConti").innerHTML='<div class="v2k">Chi paga</div><div class="v2h">Ing e Revolut nel periodo</div><div class="v2cols">'+
+    $("pdConti").innerHTML='<div class="v2k">Ing e Revolut · nel periodo</div><div class="v2h">Giacenza e dinamica</div><div class="v2cols">'+
       col("ig","🏦","Ing",gI,O.sI,O.aI,fI,gA?["Bonifico a Revolut","− "+eur.format(gA)]:null)+col("rv","💳","Revolut",gR,O.sR,O.aR,fR,gA?["Dal bonifico","+ "+eur.format(gA)]:null)+'</div>';
     // --- confronto
     const k=Math.max(0,Math.min(Math.round((parseYMD(cur?t:C.e)-C.b.start)/864e5),400)),pc=prevCycle(y,m),P=cycStr(pc.y,pc.m),cut=ymd(new Date(P.b.start.getFullYear(),P.b.start.getMonth(),P.b.start.getDate()+k));
