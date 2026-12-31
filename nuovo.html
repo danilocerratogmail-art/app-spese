@@ -509,6 +509,7 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
 .igh-s{font-size:13px;opacity:.92}.igh-s a{color:#fff;font-weight:800;border:1px solid #ffffff80;border-radius:99px;padding:2px 9px;text-decoration:none;margin-left:4px}
 .igh-kpi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.igk{background:#3A12002e;border:1px solid #ffffff35;border-radius:16px;padding:10px}
 .igk b{display:block;font-size:18px;font-weight:800}.igk span{font-size:11.5px;opacity:.92;line-height:1.3;display:block;margin-top:2px}.igk.igup b{color:#E9FFD9}
+.igk.igfin{background:#6E6A66;border-color:#8C8782;color:#fff}.igk.igup{background:#1F7A4D;border-color:#2FA36A;color:#fff}.igk.igup b{color:#fff}.igk.igrev{background:#F2C230;border-color:#FFD95A;color:#2A1F00}.igk.igrev span{opacity:1}
 #igEd input{color:#14130F}
 .igrail{padding:6px 4px}.igr{position:relative;height:84px}.igr-ln{position:absolute;left:0;right:0;top:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,#FF7A2F,#FFB547 70%,#9B82FF)}
 .igr-ev{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.25;color:var(--mute);width:72px}
@@ -1891,9 +1892,9 @@ function igFine(){return giac+igSum(igEvents(tom,CB.e))}
 function drawIgHero(anim){const v=$("#igV");anim?countUp(v,giac):v.textContent=E(giac);
   $("#igVs").innerHTML=fd(TODAY)+' · <a href="#" id="igRe">Modifica</a>';
   const nx=igEvents(tom,dAdd(tday,75)),st=nx.find(x=>x.k==="in"),gi=nx.find(x=>x.k==="giro"),fi=igFine();
-  $("#igKpi").innerHTML='<div class="igk"><b class="n">'+E(fi)+'</b><span>a fine periodo<br>'+fd(CB.last)+'</span></div>'+
+  $("#igKpi").innerHTML='<div class="igk igfin"><b class="n">'+E(fi)+'</b><span>a fine periodo<br>'+fd(CB.last)+'</span></div>'+
     '<div class="igk igup"><b class="n">'+(st?"+"+E(st.a):"—")+'</b><span>'+(st?esc(st.n.toLowerCase()==="stipendio"?"stipendio":st.n)+'<br>'+fd(st.d):'nessuna entrata prevista')+'</span></div>'+
-    '<div class="igk"><b class="n">'+(gi?"−"+E(-gi.a):"—")+'</b><span>'+(gi?'bonifico a Revolut<br>'+fd(gi.d):'bonifico non impostato')+'</span></div>';
+    '<div class="igk igrev"><b class="n">'+(gi?"−"+E(-gi.a):"—")+'</b><span>'+(gi?'bonifico a Revolut<br>'+fd(gi.d):'bonifico non impostato')+'</span></div>';
   const rl=nx.slice(0,6);$("#igRail").innerHTML=rl.length?'<div class="igr-ln"></div>'+rl.map((x,i)=>'<div class="igr-ev '+(x.k==="in"?"in":x.k==="giro"?"rv":"")+'" style="left:'+(rl.length===1?50:6+i*88/(rl.length-1))+'%"><i></i><b class="n">'+(x.a>0?"+":"−")+E(Math.abs(x.a))+'</b><span>'+esc(x.k==="giro"?"A Revolut":x.n)+'<br>'+fd(x.d)+'</span></div>').join(""):'<div class="sub">Nessun movimento Ing nei prossimi 75 giorni.</div>';
   const re=$("#igRe");if(re)re.onclick=e=>{e.preventDefault();$("#igEd").classList.add("on");$("#igIn").value=String(giac).replace(".",",");$("#igIn").focus();$("#igIn").select()}}
 $("#igCanc").onclick=()=>$("#igEd").classList.remove("on");
