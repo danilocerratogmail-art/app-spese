@@ -1499,7 +1499,7 @@ function spModel(){if(!REV||REV.oggi==null||!REV.serie||!REV.cal)return null;RXF
   const Q=vals.length?Math.max(0,Math.floor(((vals[vals.length-1]-A)/vals.length)/5)*5):0;
   return {Q,A,nx,vals,qs,mon,acc,res}}
 function drawRxSpend(){const sec=$("#s-rxspe"),m=spModel();if(!m){sec.style.display="none";return}sec.style.display="";
-  $("#rxSv").textContent=E(m.A);$("#rxSq").textContent=m.Q>0?"≈ +"+E(m.Q)+" a ogni bonifico":"Nessuna quota per ora";
+  $("#rxSv").textContent=E(m.A);{const gr=m.vals.length?Math.max(0,Math.round(m.vals[m.vals.length-1]-m.A)):0;$("#rxSq").textContent=gr>0?"+"+E(gr)+" nei prossimi "+m.vals.length+" bonifici":"Nessuna crescita nei prossimi "+(m.vals.length||12)+" bonifici";}
   const nx=m.nx[0],nd=nx?fd(nx.d)+" "+nx.d.slice(0,4):"";
   const inc=m.vals.length?Math.max(0,m.vals[0]-m.A):0;
   $("#rxSs").textContent="Denaro spendibile che deriva da surplus e che non impatta sulla gestione Revolut";
