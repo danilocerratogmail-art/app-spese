@@ -614,7 +614,7 @@
   </div>
 
   <div class="sum-card hidden tabpanel t-oggi" id="maxDailyCard">
-    <div class="total-label">Per rimanere nel budget di questo periodo puoi spendere…</div>
+    <div class="total-label">Per restare dentro lo stipendio puoi spendere…</div>
     <div class="sum-total" id="maxDailyAmount">€ 0,00</div>
     <div class="resid-sub" id="maxDailySub"></div>
   </div>
@@ -637,7 +637,7 @@
   </div>
 
   <div class="sum-card hidden tabpanel t-oggi" id="dailyBudgetCard">
-    <div class="total-label">Spesa media al giorno, vs budget</div>
+    <div class="total-label">Spesa media al giorno, rispetto allo stipendio</div>
     <div class="stat-row">
       <div class="stat"><div class="stat-l">Periodo corrente</div><div class="stat-v" id="dbCur">€ 0,00</div></div>
       <div class="stat"><div class="stat-l">Dovresti</div><div class="stat-v" id="dbTarget">€ 0,00</div></div>
@@ -821,15 +821,13 @@
 
   <div class="budget-card hidden" id="budgetCard">
     <div class="budget-head">
-      <div class="total-label">Budget del periodo</div>
-      <button class="mini-btn" id="budgetEdit" aria-label="Imposta budget">✎</button>
+      <div class="total-label">Spese del periodo rispetto allo stipendio</div>
+      <button class="mini-btn" id="budgetEdit" aria-label="Impostazioni del periodo">✎</button>
     </div>
     <div id="budgetBody"></div>
     <div id="budgetEditor" class="hidden">
-      <div class="budget-forecast" style="margin-top:6px">Budget di questo periodo (predefinito € 1.500 per ogni periodo).</div>
-      <div class="amount-field" style="margin-top:10px"><span class="cur">€</span><input id="budgetInput" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
-      <button class="btn-primary" id="budgetSave" style="margin-top:10px">Salva per questo periodo</button>
-      <button class="btn-ghost" id="budgetReset" style="margin-top:8px">Riporta al predefinito (€ 1.500)</button>
+      <div class="hidden"><input id="budgetInput" type="text"><button id="budgetSave"></button><button id="budgetReset"></button></div>
+      <div class="budget-forecast" style="margin-top:6px">Il confronto usa lo stipendio delle ricorrenti: per cambiarlo, modifica la ricorrente «Stipendio».</div>
       <div class="budget-forecast" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">Giorno dello stipendio (inizio del periodo)</div>
       <select id="cycleStartSel" style="margin-top:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper-2);color:var(--ink);font-family:inherit;font-size:14px;width:100%"></select>
       <div class="budget-forecast" style="margin-top:6px">Cambia il giorno in cui ricevi lo stipendio: tutti i calcoli useranno il periodo da quel giorno al giorno prima del successivo.</div>
@@ -995,9 +993,8 @@
     <div class="resid-sub" style="margin:2px 0 8px">Ogni barra è un ciclo di stipendio; il mese indicato è quello d'inizio.</div>
     <div class="resid-sub" id="chartDayAvg" style="margin:-2px 0 8px;font-weight:600;color:var(--accent)"></div>
     <div class="chart-legend">
-      <span><i style="background:var(--green)"></i>Entro i limiti</span>
-      <span><i style="background:var(--red)"></i>Sfora budget o stipendio</span>
-      <span><i style="background:#B5811A"></i>Budget</span>
+      <span><i style="background:var(--green)"></i>Dentro lo stipendio</span>
+      <span><i style="background:var(--red)"></i>Oltre lo stipendio</span>
       <span><i style="background:#3C72B8"></i>Stipendio</span>
     </div>
     <div class="chart-scroll" id="barChart"></div>
@@ -2171,10 +2168,10 @@
     {id:"todayCard",label:"Oggi vs ieri",tabKey:"oggi"},
     {id:"todayListCard",label:"Spese di oggi",tabKey:"oggi"},
     {id:"leftSpendCard",label:"Quello che ti resta",tabKey:"oggi"},
-    {id:"dailyBudgetCard",label:"Spesa media/giorno vs budget",tabKey:"oggi"},
+    {id:"dailyBudgetCard",label:"Spesa media/giorno vs stipendio",tabKey:"oggi"},
     {id:"next7Card",label:"Prossimi 7 giorni",tabKey:"oggi"},
-    {id:"maxDailyCard",label:"Per rimanere nel budget",tabKey:"oggi"},
-    {id:"incomeLeftCard",label:"Rispetto alle entrate del periodo",tabKey:"oggi"},
+    {id:"maxDailyCard",label:"Per restare dentro lo stipendio",tabKey:"oggi"},
+    
     {id:"forecastAlert",label:"Avviso prossimo mese",tabKey:"oggi"},
     {id:"quickCard",label:"Aggiunta rapida",tabKey:"oggi"},
     {id:"yesterdayCard",label:"Spese di ieri",tabKey:"ieri"},
@@ -2272,7 +2269,8 @@
   function addMonthsClamped(date,n,anchorDay){const d=new Date(date.getFullYear(),date.getMonth()+n,1);const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(anchorDay,dim));return d;}
   function vociFor(mk){return mk==="entrate"?INCOMES:SUBS.filter(s=>s.macro===mk);}
   function monthKey(y,m){return y+"-"+m;}
-  function budgetFor(y,m){const v=budgetOverrides[monthKey(y,m)];return (typeof v==="number"&&v>0)?v:budgetDefault;}
+  /* (v268) le spese del periodo si confrontano sempre con lo stipendio; il budget è solo quello delle voci */
+  function budgetFor(y,m){return stipAmt();}
 
   // ===== Ciclo stipendio (dal giorno `cycleStart` al giorno prima del successivo) =====
   function cycleOfDate(d){const day=d.getDate();if(day>=cycleStart)return {y:d.getFullYear(),m:d.getMonth()};const p=new Date(d.getFullYear(),d.getMonth()-1,1);return {y:p.getFullYear(),m:p.getMonth()};}
@@ -4037,11 +4035,11 @@
         const maxDaily=available/daysLeft;
         amt.innerHTML=`${eur.format(maxDaily)}<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-soft)"> /giorno</span>`;
         amt.style.color="var(--green)";
-        $("maxDailySub").innerHTML=`Su un budget di ${eur.format(mbM)}: restano <b>${eur.format(available)}</b> per <b>${daysLeft} giorn${daysLeft===1?"o":"i"}</b>. Considera spese effettive ${eur.format(uscite)} + previste ancora in arrivo ${eur.format(still)}.`;
+        $("maxDailySub").innerHTML=`Dello stipendio di ${eur.format(mbM)} restano <b>${eur.format(available)}</b> per <b>${daysLeft} giorn${daysLeft===1?"o":"i"}</b>. Considera spese effettive ${eur.format(uscite)} + previste ancora in arrivo ${eur.format(still)}.`;
       }else{
         amt.innerHTML=`€ 0,00<span style="font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--ink-soft)"> /giorno</span>`;
         amt.style.color="var(--red)";
-        $("maxDailySub").innerHTML=`Hai già impegnato ${eur.format(committed)} (effettive ${eur.format(uscite)} + previste ${eur.format(still)}) a fronte di un budget di ${eur.format(mbM)}: sei oltre di <b style="color:var(--red)">${eur.format(committed-mbM)}</b>. Meglio non aggiungere altre spese in questo periodo.`;
+        $("maxDailySub").innerHTML=`Hai già impegnato ${eur.format(committed)} (effettive ${eur.format(uscite)} + previste ${eur.format(still)}) a fronte di uno stipendio di ${eur.format(mbM)}: sei oltre di <b style="color:var(--red)">${eur.format(committed-mbM)}</b>. Meglio non aggiungere altre spese in questo periodo.`;
       }
     }else mdCard.classList.add("hidden");
 
@@ -4461,8 +4459,8 @@
       const daysLeft=isCurMonth?cycleDaysLeft(cyS,cmS,today):0;
       const tips=[];
       const over=committedS-budgetS;
-      if(over>0.5){const perDay=daysLeft?over/daysLeft:0;tips.push({tone:"warn",ic:"⚠️",st:"Sei oltre il budget",sx:`Le spese previste superano il budget di ${eur.format(over)}.${daysLeft?` Per rientrare, taglia circa ${eur.format(perDay)} al giorno fino al prossimo stipendio.`:""}`});}
-      else if(budgetS>0){tips.push({tone:"good",ic:"✅",st:"Sei dentro il budget",sx:`Ti avanzano ${eur.format(-over)} sul budget del periodo. Valuta di accantonarli invece di spenderli.`});}
+      if(over>0.5){const perDay=daysLeft?over/daysLeft:0;tips.push({tone:"warn",ic:"⚠️",st:"Spendi più dello stipendio",sx:`Le spese previste superano lo stipendio di ${eur.format(over)}.${daysLeft?` Per rientrare, taglia circa ${eur.format(perDay)} al giorno fino al prossimo stipendio.`:""}`});}
+      else if(budgetS>0){tips.push({tone:"good",ic:"✅",st:"Resti dentro lo stipendio",sx:`Ti avanzano ${eur.format(-over)} dello stipendio del periodo. Valuta di accantonarli invece di spenderli.`});}
       if(entrateS>0 && committedS>entrateS+0.5){tips.push({tone:"warn",ic:"📉",st:"Spese oltre le entrate",sx:`Le spese previste (${eur.format(committedS)}) superano le entrate del periodo (${eur.format(entrateS)}) di ${eur.format(committedS-entrateS)}. Rischi di intaccare i risparmi.`});}
       // Esercenti: dove spendi di più
       {
@@ -4536,9 +4534,9 @@
           const proj=totLim+recurTotal;
           if(budgetS>0){
             const avanzo=budgetS-proj,pos=avanzo>=0;
-            $("limProjBox").innerHTML=`<div class="lim-proj"><div class="lim-proj-t">Se arrivi a questi limiti, oltre alle spese ricorrenti (${eur.format(recurTotal)}), arriverai a spendere <b>${eur.format(proj)}</b>,</div><div class="lim-proj-r" style="color:${pos?'var(--green)':'var(--red)'}">${pos?`con un avanzo sul budget del periodo di ${eur.format(avanzo)}`:`con uno sforamento del budget del periodo di ${eur.format(-avanzo)}`}</div></div>`;
+            $("limProjBox").innerHTML=`<div class="lim-proj"><div class="lim-proj-t">Se arrivi a questi limiti, oltre alle spese ricorrenti (${eur.format(recurTotal)}), arriverai a spendere <b>${eur.format(proj)}</b>,</div><div class="lim-proj-r" style="color:${pos?'var(--green)':'var(--red)'}">${pos?`con un avanzo sullo stipendio di ${eur.format(avanzo)}`:`spendendo più dello stipendio di ${eur.format(-avanzo)}`}</div></div>`;
           } else {
-            $("limProjBox").innerHTML=`<div class="lim-proj"><div class="lim-proj-t">Limiti + spese ricorrenti (${eur.format(recurTotal)}): arriveresti a spendere <b>${eur.format(proj)}</b>. Imposta un budget di periodo per vedere l'avanzo.</div></div>`;
+            $("limProjBox").innerHTML=`<div class="lim-proj"><div class="lim-proj-t">Limiti + spese ricorrenti (${eur.format(recurTotal)}): arriveresti a spendere <b>${eur.format(proj)}</b>. Aggiungi lo stipendio fra le ricorrenti per vedere l'avanzo.</div></div>`;
           }
         } else { $("limTotalBox").innerHTML=""; $("limProjBox").innerHTML=""; }
         limKeys.forEach(key=>{const lim=categoryLimits[key],info=limInfo(key),spent=info.spent;if(lim>0){if(spent>lim+0.5)tips.unshift({tone:"warn",ic:"🚨",st:`Limite superato: ${info.label}`,sx:`Hai speso ${eur.format(spent)} su un limite di ${eur.format(lim)}: sforato di ${eur.format(spent-lim)}.`});else if(spent>=lim*0.8)tips.unshift({tone:"warn",ic:"⏳",st:`Vicino al limite: ${info.label}`,sx:`Sei a ${eur.format(spent)} di ${eur.format(lim)}. Restano ${eur.format(lim-spent)} prima del tetto.`});}});
@@ -4572,13 +4570,13 @@
         const barsHTML=cols.map(c=>{
           const h=Math.max(0,c.tot/maxV*100);
           const col=c.over?"var(--red)":"var(--green)";
-          const ttl=`${cycleLabelShort(c.y,c.m)}: ${eur.format(c.tot)} (ricorrenti ${eur.format(c.rec)} + inserite ${eur.format(c.varRec)}) · budget ${eur.format(c.bud)}${c.stip?" · stipendio "+eur.format(c.stip):""}`;
+          const ttl=`${cycleLabelShort(c.y,c.m)}: ${eur.format(c.tot)} (ricorrenti ${eur.format(c.rec)} + inserite ${eur.format(c.varRec)})${c.stip?" · stipendio "+eur.format(c.stip):""}`;
           return `<div class="col" title="${ttl}"><div class="bar" style="height:${h}%;background:${col}"></div></div>`;
         }).join("");
         const labelsHTML=cols.map(c=>`<div class="cl">${cycleColLabel(c.y,c.m)}</div>`).join("");
         const refBud=`<div class="ref" style="bottom:${budRef/maxV*100}%;border-color:#B5811A;color:#8A6D1E"><span>Budget ${eur.format(budRef)}</span></div>`;
         const refStip=stipRef>0?`<div class="ref" style="bottom:${stipRef/maxV*100}%;border-color:#3C72B8;color:#3C72B8"><span>Stipendio ${eur.format(stipRef)}</span></div>`:"";
-        $("barChart").innerHTML=`<div class="chart-plot"><div class="cols">${barsHTML}</div>${refBud}${refStip}</div><div class="cols-labels">${labelsHTML}</div>`;
+        $("barChart").innerHTML=`<div class="chart-plot"><div class="cols">${barsHTML}</div>${refStip}</div><div class="cols-labels">${labelsHTML}</div>`;
       }
     }
 
@@ -4717,9 +4715,9 @@
         const ratio=committed/mb2,pct=Math.min(100,ratio*100);
         const color=ratio<0.8?"var(--green)":ratio<=1?"var(--amber)":"var(--red)";
         const rem=mb2-committed;
-        body=`<div class="budget-line"><div><span class="budget-spent">${eur.format(committed)}</span> <span class="budget-of">di ${eur.format(mb2)}${isOverride?"":" (predefinito)"}</span></div><div class="budget-of">${Math.round(ratio*100)}%</div></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div><div class="budget-rem" style="color:${rem>=0?'var(--green)':'var(--red)'}">${rem>=0?"Rimangono "+eur.format(rem):"Sforato di "+eur.format(-rem)}</div><div class="budget-forecast">Inserite ${eur.format(uscite)} + ricorrenti ${eur.format(recurringPart)}</div>`;
+        body=`<div class="budget-line"><div><span class="budget-spent">${eur.format(committed)}</span> <span class="budget-of">di ${eur.format(mb2)} di stipendio</span></div><div class="budget-of">${Math.round(ratio*100)}%</div></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div><div class="budget-rem" style="color:${rem>=0?'var(--green)':'var(--red)'}">${rem>=0?"Restano "+eur.format(rem)+" dello stipendio":"Oltre lo stipendio di "+eur.format(-rem)}</div><div class="budget-forecast">Inserite ${eur.format(uscite)} + ricorrenti ${eur.format(recurringPart)}</div>`;
       }else{
-        body=`<div class="budget-forecast" style="margin-top:10px">Nessun budget impostato. Tocca ✎ per definirlo.${forecast>0?" Previsione fine periodo ≈ "+eur.format(forecast)+".":""}</div>`;
+        body=`<div class="budget-forecast" style="margin-top:10px">Manca lo stipendio fra le ricorrenti: aggiungilo per vedere il confronto.${forecast>0?" Previsione fine periodo ≈ "+eur.format(forecast)+".":""}</div>`;
       }
       $("budgetBody").innerHTML=body;
     }
@@ -4837,7 +4835,7 @@
   function renderConto(){const w=$("contoWrap");if(!w)return;if(formType==="in"){w.style.display="none";return;}w.style.display="block";
     const st=sel=>sel?`background:#14130F;border-color:#14130F;color:#F4F1EA`:`background:#FFFDF8;color:#14130F;border-color:#D9D3C4`;
     $("fConto").innerHTML=[["ing","🏦 Ing Direct"],["rev","💳 Revolut"]].map(([k,l])=>`<button type="button" class="chip ${formConto===k?'sel':''}" data-conto="${k}" aria-pressed="${formConto===k}" style="${st(formConto===k)}">${l}</button>`).join("");
-    $("contoHint").textContent=formConto==="rev"?"Conta nel budget, ma non abbassa la Giacenza Ing Direct.":"";}
+    $("contoHint").textContent=formConto==="rev"?"Conta nel budget della sua voce, ma non abbassa la Giacenza Ing Direct.":"";}
   function recWithConto(r,c){const o={...r,contoV:1};if(c==="rev"){if(o.conto!=="rev"){o.conto="rev";o.contoDal=todayStr();}}else{delete o.conto;delete o.contoDal;}return o;}
   function expWithConto(e,c){const o={...e};if(c==="rev")o.conto="rev";else delete o.conto;return o;}
 
@@ -5758,13 +5756,13 @@
     const disc=list.filter(e=>!isIn(e)&&["sigarette","pranzi","barbiere","vacanze","resto"].includes((ALL_CATS[e.sub]||{}).macro)).reduce((s,e)=>s+e.amount,0);
     if(mb>0 && uscite>mb){
       const over=uscite-mb;
-      L.push(`Hai superato il budget di ${eur.format(over)}. La parte più comprimibile sono sigarette, pranzi, svago e acquisti vari (${eur.format(disc)}): ridurle di circa ${eur.format(Math.min(over,disc||over))} ti riporterebbe vicino all'obiettivo.`);
+      L.push(`Hai speso ${eur.format(over)} più dello stipendio. La parte più comprimibile sono sigarette, pranzi, svago e acquisti vari (${eur.format(disc)}): ridurle di circa ${eur.format(Math.min(over,disc||over))} ti riporterebbe dentro lo stipendio.`);
       if(voceArr[0])L.push(`Tieni d'occhio soprattutto «${vl(voceArr[0][0])}», la voce su cui è andato di più.`);
     }else if(mb>0){
-      L.push(`Sei rimasto nel budget: ottimo. Hai un margine di ${eur.format(mb-uscite)} da poter accantonare.`);
-      if(proj.uscite>mb)L.push(`Attenzione al periodo prossimo: le sole spese fisse previste (${eur.format(proj.uscite)}) superano il budget, conviene mettere da parte un margine.`);
+      L.push(`Sei rimasto dentro lo stipendio: ottimo. Hai un margine di ${eur.format(mb-uscite)} da poter accantonare.`);
+      if(proj.uscite>mb)L.push(`Attenzione al periodo prossimo: le sole spese fisse previste (${eur.format(proj.uscite)}) superano lo stipendio, conviene mettere da parte un margine.`);
     }else{
-      L.push("Imposta un budget di periodo per ricevere indicazioni più precise su quanto puoi spendere.");
+      L.push("Aggiungi lo stipendio fra le ricorrenti per ricevere indicazioni più precise su quanto puoi spendere.");
       if(disc>0)L.push(`Le spese personali del periodo sono ${eur.format(disc)}: di solito è la categoria più facile su cui intervenire.`);
     }
     if(saldo<0)L.push(`In questo periodo le uscite hanno superato le entrate di ${eur.format(-saldo)}: prova a rientrare nel prossimo limitando le voci non essenziali.`);
