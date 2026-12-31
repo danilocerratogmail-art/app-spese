@@ -1,5 +1,5 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v265. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v268. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,revAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
@@ -15,7 +15,7 @@ function calcolaWidget_(DATA) {
           guard++;const key=ymd(eff);
           if(!r.generatedUntil || key>r.generatedUntil){
             const mk=key.slice(0,7);const exists=expenses.some(e=>e.recurrenceId===r.id && (e.date===key||String(e.date).slice(0,7)===mk));
-            if(!exists){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id,...(recRev(r,key)?{conto:"rev"}:{})});changed=true;}
+            if(!exists&&!recSkip(r,key)){expenses.push({id:r.id+"-"+key,amount:r.amount,sub:r.sub,date:key,note:r.note||"",merchant:r.merchant||"",type:r.type||"out",recurrenceId:r.id,...(recRev(r,key)?{conto:"rev"}:{})});changed=true;}
             newLast=key;
           }
           occ=addMonthsClamped(occ,step,anchorDay);
@@ -138,7 +138,7 @@ function calcolaWidget_(DATA) {
   function occurrencesInMonth(r,y,m){
       const res=[];const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
       const b=cycleBoundsYM(y,m);let occ=new Date(start),guard=0;
-      while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start){const ds=ymd(ef);res.push({date:ds,amount:r.amount,sub:r.sub,type:r.type||"out",rev:recRev(r,ds)});}occ=addMonthsClamped(occ,step,anchorDay);}
+      while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start&&!recSkip(r,ymd(ef))){const ds=ymd(ef);res.push({date:ds,amount:r.amount,sub:r.sub,type:r.type||"out",rev:recRev(r,ds)});}occ=addMonthsClamped(occ,step,anchorDay);}
       return res;
     }
   function dGiacToday(){
@@ -427,6 +427,7 @@ function calcolaWidget_(DATA) {
         const PER={monthly:12,bimonthly:6,quarterly:4,yearly:1,annual:1},by={};
         recurrences.forEach(r=>{if(!r.active||r.type==="in"||r.conto!=="rev"||r.freq==="monthly")return;const o=by[r.sub]||(by[r.sub]={k:r.sub,q:0,pays:[]});o.q+=r.sub==="assic_moto"?r.amount*12/15/12:r.amount*(PER[r.freq]||1)/12;
           for(let k=0;k<=37;k++){const dt=new Date(d0.getFullYear(),d0.getMonth()+k-1,1);occurrencesInMonth(r,dt.getFullYear(),dt.getMonth()).forEach(oc=>{if(oc.rev&&oc.date>=ymd(d0)&&!o.pays.some(p=>p.d===oc.date))o.pays.push({d:oc.date,a:oc.amount});});}});
+        expenses.forEach(e=>{if(e.recLink&&isRev(e)&&e.date>=ymd(d0)){const r=recurrences.find(x=>x.id===e.recLink.r);if(r&&by[r.sub])by[r.sub].pays.push({d:e.date,a:e.amount});}});
         items=Object.values(by);items.forEach(o=>o.pays.sort((a,b)=>a.d<b.d?-1:1));if(!items.some(o=>o.k==="tari"))items.push({k:"tari",q:25,pays:[]});
         items.forEach(o=>{if(o.k==="tari")o.est=1;});jarAlloc(items,Array.from({length:24},(_,mi)=>ymd(new Date(d0.getFullYear(),d0.getMonth()+mi,G.day))),S3,G.day);items.forEach(o=>{o.st=o.st.map(x=>x.bal);});}
       const jr=k=>items.reduce((a,o)=>a+(o.st?o.st[Math.max(0,Math.min(k,o.st.length-1))]||0:0),0);
@@ -494,6 +495,7 @@ function calcolaWidget_(DATA) {
       recurrences.push({id:"r-tari",amount:300,sub:"tari",type:"out",freq:"yearly",startDate:"2028-01-25",note:"TARI rata unica (stima, da correggere con l'avviso)",merchant:"Comune di Massa",active:true,generatedUntil:null,conto:"rev",contoDal:"2028-01-25",contoV:1});
       return true;
     }
+  function recSkip(r,ds){return Array.isArray(r.skip)&&r.skip.includes(ds);}
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; revAnchor = DATA.revAnchor || null; giacHistory = DATA.giacHistory || {};
   processRecurrences();

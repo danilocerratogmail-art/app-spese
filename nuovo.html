@@ -939,8 +939,8 @@ function tx(p,x,y,s,o){const t=mk("text",Object.assign({x,y,"font-size":12,fill:
 const STEP={monthly:1,bimonthly:2,quarterly:3,yearly:12};
 const MAC=Object.fromEntries(MACROS.map(m=>[m.key,m])),CAT=Object.fromEntries([...SUBS,...INCOMES].map(c=>[c.key,c]));
 const PAL={canoni:"#3560C4",utenze:"#D2862A",supermarket:"#2F8F5B",trasporti:"#2B8FA8",servizi:"#7457C8",personali:"#C2508F",ecommerce:"#B8862A",carta_credito:"#5E548E",paghetta_giulia:"#A0466F",varie:"#8C8170"};
-const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null,rev:!!a[9],revTx:a[10]||null}));
-const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0,revFrom:a[9]||""}));
+const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null,rev:!!a[9],revTx:a[10]||null,link:a[11]||""}));
+const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0,revFrom:a[9]||"",skip:a[10]||[]}));
 const isIn=e=>e.type==="in";
 const lab=s=>(CAT[s]||{label:s}).label,ico=s=>(CAT[s]||{icon:"•"}).icon,macOf=s=>(CAT[s]||{macro:"varie"}).macro;
 function cyc(s){const d=pd(s);let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<CS){m--;if(m<0){m=11;y--}}return y*12+m}
@@ -948,7 +948,7 @@ function cb(i){const y=Math.floor(i/12),m=i%12,s=new Date(y,m,CS),e=new Date(y,m
 const tday=pd(TODAY),CUR=cyc(TODAY),CB=cb(CUR);
 const TOT_DAYS=Math.round((CB.e-CB.s)/864e5),DAY=Math.round((tday-CB.s)/864e5)+1,TFRAC=DAY/TOT_DAYS,DLEFT=TOT_DAYS-DAY+1;
 function addM(d,n,day){const y=d.getFullYear(),m=d.getMonth()+n;const L=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(day,L))}
-function occ(r,from,to){const out=[],st=pd(r.start),day=st.getDate(),k=STEP[r.freq]||1;let o=new Date(st),g=0;const ef=x=>r.decDay&&x.getMonth()===11?new Date(x.getFullYear(),11,r.decDay):x;while(ef(o)<to&&g<400){g++;const e=ef(o);if(e>=from)out.push(ymd(e));o=addM(st,k*g,day)}return out}
+function occ(r,from,to){const out=[],st=pd(r.start),day=st.getDate(),k=STEP[r.freq]||1;let o=new Date(st),g=0;const ef=x=>r.decDay&&x.getMonth()===11?new Date(x.getFullYear(),11,r.decDay):x;while(ef(o)<to&&g<400){g++;const e=ef(o);if(e>=from&&!(r.skip&&r.skip.includes(ymd(e))))out.push(ymd(e));o=addM(st,k*g,day)}return out}
 // entrate da ricorrenti (stipendio, tredicesima) non ancora registrate in un intervallo
 function incUp(from,to){let t=0;RC.forEach(r=>{if(!r.active||r.type!=="in")return;occ(r,from,to).forEach(ds=>{if(!regMonth(r,ds))t+=r.amount})});return t}
 const regMonth=(r,ds)=>EX.some(e=>e.rid===r.id&&e.date.slice(0,7)===ds.slice(0,7));
@@ -1382,6 +1382,7 @@ function jarModel(){const G=D.giro;if(!G||!G.amount)return null;const f0=pd(G.fr
   const items=[];const byKey={};
   RC.forEach(r=>{if(!r.active||r.type==="in"||!r.revFrom||r.freq==="monthly")return;const k=r.sub;const per=PERY[r.freq]||1;
     const o=byKey[k]||(byKey[k]={k,n:k==="apple_music"?"iTunes Match":lab(k),ic:ico(k),q:0,pays:[]});o.q+=k==="assic_moto"?r.amount*12/15/12:r.amount*per/12;/* moto: sospesa 3 mesi ogni inverno, un pagamento ogni 15 mesi */occ(r,d0,end).forEach(ds=>{if(ds>=r.revFrom)o.pays.push({d:ds,a:r.amount})})});
+  EX.forEach(x=>{if(!x.link||!x.rev||x.date<ymd(d0))return;const r=RC.find(c=>c.id===x.link);if(r&&byKey[r.sub])byKey[r.sub].pays.push({d:x.date,a:x.amount})});/* (v268) pagamenti fatti con una spesa collegata */
   Object.values(byKey).forEach(o=>{o.pays.sort((a,b)=>a.d<b.d?-1:1);items.push(o)});
   if(!items.some(o=>o.k==="tari"))items.push({k:"tari",n:"TARI (stima)",ic:ico("tari")||"🗑️",q:300/12,pays:[],est:1});
   // simulazione: a ogni mese (giorno del bonifico) entra la quota; le spese escono nella loro data
