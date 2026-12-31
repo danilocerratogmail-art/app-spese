@@ -1496,13 +1496,11 @@ function drawRxSpend(){const sec=$("#s-rxspe"),m=spModel();if(!m){sec.style.disp
   $("#rxSv").textContent=E(m.A);$("#rxSq").textContent=m.Q>0?"≈ +"+E(m.Q)+" a ogni bonifico":"Nessuna quota per ora";
   const nx=m.nx[0],nd=nx?fd(nx.d)+" "+nx.d.slice(0,4):"";
   const inc=m.vals.length?Math.max(0,m.vals[0]-m.A):0;
-  $("#rxSs").innerHTML=(m.A>0?'Il tuo salvadanaio: oggi puoi spendere da Revolut fino a <b>'+E(m.A)+'</b> per quello che vuoi.':'Il salvadanaio oggi è vuoto: Revolut deve ancora costruire il cuscinetto e coprire i pagamenti in arrivo.')+
-    (nx&&inc>0.5?' Con il bonifico del <b>'+nd+'</b> sale di <b>'+E(inc)+'</b>.':'')+
-    '<br>Ogni spesa registrata con «Pagata con Revolut» lo svuota subito di quella cifra. Sotto resta sempre il <b>cuscinetto sicuro di '+E(RXF)+'</b> dopo ogni pagamento previsto.';
+  $("#rxSs").textContent="Denaro spendibile che deriva da surplus e che non impatta sulla gestione Revolut";
   const vals=m.vals,mx=Math.max(...vals,1);
   $("#rxSb").innerHTML=m.nx.map((x,i)=>{const d=pd(x.d);return '<div class="rxs-bar"><b><small>€ </small>'+Math.round(vals[i]).toLocaleString("it-IT")+'</b><i style="height:0" data-h="'+(Math.max(4,vals[i]/mx*120)).toFixed(0)+'"></i><span>'+MM[d.getMonth()]+(d.getMonth()===0?"<br>"+d.getFullYear():"")+'</span></div>'}).join("");
   requestAnimationFrame(()=>requestAnimationFrame(()=>$$("#rxSb i").forEach(el=>el.style.height=el.dataset.h+"px")));
-  $("#rxSf").textContent="Si ricalcola ogni giorno: è il surplus sopra il cuscinetto sicuro, tenendo da parte i pagamenti previsti nei prossimi 12 mesi e quello che i recipienti accumulano per le scadenze successive. Le barre mostrano quanto avresti dopo ogni bonifico se non spendi. Quello che non spendi lo puoi anche riportare su Ing: su Revolut deve restare solo quello che serve alle spese previste e il cuscinetto."}
+  $("#rxSf").textContent="";}
 function drawRx(anim){try{drawRxHero(anim)}catch(e){console.error(e)}try{drawRxRiver()}catch(e){console.error(e)}try{drawRxMargin()}catch(e){console.error(e)}try{drawRxSpend()}catch(e){console.error(e)}try{drawRxJars()}catch(e){console.error(e)}try{drawRxChart()}catch(e){console.error(e)}try{drawRxGiro()}catch(e){console.error(e)}try{drawConti()}catch(e){console.error(e)}}
 function drawRxChart(){const el=$("#rxCh");if(!REV||!REV.serie||REV.oggi==null){el.innerHTML='<p class="sub">Scrivi il saldo Revolut di oggi (in alto, Modifica) per vedere la rotta.</p>';$("#rxChS").textContent="";return}
   const S=REV.serie,W=Math.max(320,el.clientWidth||900),H=230,pl=56,pr=16,pt=14,pb=28,t0=pd(S[0].d).getTime(),t1=pd(S[S.length-1].d).getTime()||t0+1;
