@@ -509,7 +509,8 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
 .igh-s{font-size:13px;opacity:.92}.igh-s a{color:#fff;font-weight:800;border:1px solid #ffffff80;border-radius:99px;padding:2px 9px;text-decoration:none;margin-left:4px}
 .igh-kpi{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.igk{background:#3A12002e;border:1px solid #ffffff35;border-radius:16px;padding:10px}
 .igk b{display:block;font-size:18px;font-weight:800}.igk span{font-size:11.5px;opacity:.92;line-height:1.3;display:block;margin-top:2px}.igk.igup b{color:#E9FFD9}
-.igk.igfin{background:#6E6A66;border-color:#8C8782;color:#fff}.igk.igup{background:#1F7A4D;border-color:#2FA36A;color:#fff}.igk.igup b{color:#fff}.igk.igrev{background:#F2C230;border-color:#FFD95A;color:#2A1F00}.igk.igrev span{opacity:1}
+.igk.igfin{background:#6E6A66;border-color:#8C8782;color:#fff}.igk.igup{background:#1F7A4D;border-color:#2FA36A;color:#fff}.igk.igup b{color:#fff}.gcmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}.gcmp div{background:var(--paper,#F4F1EA);border-radius:14px;padding:11px 12px}.gcmp span{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}.gcmp b{display:block;font-size:20px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}.gcmp small{display:block;font-size:11px;color:var(--mute);font-weight:600;margin-top:2px}.gcmp .neg{background:#C2412D}.gcmp .pos{background:#1F7A4D}.gcmp .neg span,.gcmp .pos span{color:#ffffffcc}.gcmp .neg b,.gcmp .pos b{color:#fff}
+.igk.igrev{background:#F2C230;border-color:#FFD95A;color:#2A1F00}.igk.igrev span{opacity:1}
 #igEd input{color:#14130F}
 .igrail{padding:6px 4px}.igr{position:relative;height:84px}.igr-ln{position:absolute;left:0;right:0;top:22px;height:3px;border-radius:3px;background:linear-gradient(90deg,#FF7A2F,#FFB547 70%,#9B82FF)}
 .igr-ev{position:absolute;top:0;transform:translateX(-50%);text-align:center;font-size:11px;line-height:1.25;color:var(--mute);width:72px}
@@ -655,9 +656,10 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
       <div class="tiles3" id="cTiles"></div>
     </section>
 
-    <section class="card c7 sec rv" id="s-giacenza" data-name="Giacenza Ing Direct"><button class="ex" data-ex>⤢</button>
-      <h2 id="giT"></h2><div class="sub">Foto a fine periodo, il 22 di ogni mese (prima dello stipendio). Tratteggio: solo stipendi e ricorrenti già noti. Passa sui punti per i valori.</div>
+    <section class="card c7 sec rv" id="s-giacenza" data-name="Giacenza complessiva"><button class="ex" data-ex>⤢</button>
+      <h2 id="giT"></h2><div class="sub">Ing + Revolut, foto il 22 di ogni mese. Il bonifico a Revolut è un giroconto e non cambia il totale. In viola la parte su Revolut; tratteggio: previsto se rispetti il budget.</div>
       <svg id="giSvg" viewBox="0 0 640 260" style="width:100%;margin-top:14px;overflow:visible"></svg>
+      <div class="gcmp" id="giCmp"></div>
       <div id="rgW" style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)"><h3 id="rgT" style="font-family:var(--serif,inherit);font-size:20px;font-weight:700"></h3><div class="sub">Saldo Revolut, foto a fine periodo il 22. Tratteggio: bonifico del 25 e pagamenti già noti.</div>
       <svg id="rgSvg" viewBox="0 0 640 230" style="width:100%;margin-top:12px;overflow:visible"></svg></div>
     </section>
@@ -1042,28 +1044,41 @@ function drawRevGiac(){const w=$("#rgW"),s=$("#rgSvg");if(!w)return;if(!REV||REV
   tx(s,X(TODAY),Y(REV.oggi)-16,"oggi "+E(REV.oggi),{"text-anchor":X(TODAY)<L+60?"start":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
   if(fut.length){const lf=fut[fut.length-1];tx(s,X(lf.d),Y(lf.v)-12,E(lf.v),{"text-anchor":"end",fill:css("--mute"),"font-size":12,"font-weight":800})}
   const f0=(REV.foto||[])[0];$("#rgT").innerHTML=f0?'Revolut: '+(REV.oggi>=f0.v?'salito di <span class="g">'+E(REV.oggi-f0.v)+'</span>':'sceso di <em>'+E(f0.v-REV.oggi)+'</em>')+' dal '+fd(f0.d):'Revolut: '+E(REV.oggi)+' oggi'+(fut.length?', '+E(fut[fut.length-1].v)+' previsti al '+fd(fut[fut.length-1].d):'');}
-function drawGiac(){try{drawRevGiac()}catch(e){console.error(e)}const s=$("#giSvg");s.innerHTML="";const W=640,H=260,L=52,R=16,T=26,B=30;
-  const ks=Object.keys(GIAC_HIST).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<TODAY).sort();const pts=ks.map(k=>({d:k,v:GIAC_HIST[k]}));pts.push({d:TODAY,v:giac,today:true});
-  // rotta futura a ogni fine periodo (22): giacenza − uscite in arrivo + entrate da ricorrenti (stipendio, tredicesima)
-  const fut=[];const tm=new Date(pd(TODAY).getTime()+864e5),b0=cb(CUR);const fN=(f,t,inOnly)=>EX.reduce((a,e)=>{if(e.rev||e.date<=TODAY||e.date<f||e.date>t)return a;if(isIn(e))return a+e.amount;return inOnly?a:a-e.amount},0);let v=giac-outIng+incUp(tm,b0.e)+fN(TODAY,a1,true);fut.push({d:ymd(b0.last),v});for(let i=1;i<=5;i++){const b=cb(CUR+i);v+=incUp(b.s,b.e)-upcoming(b.s,b.e).filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0)-giroIn(b.s,b.e).length*(GIRO?GIRO.amount:0)+fN(ymd(b.s),ymd(b.last));fut.push({d:ymd(b.last),v})}
+function drawGiac(){try{drawRevGiac()}catch(e){console.error(e)}const s=$("#giSvg");s.innerHTML="";const W=640,H=260,L=52,R=16,T=26,B0=30;
+  /* (v273) giacenza complessiva = Ing + Revolut. Il bonifico da Ing a Revolut è un giroconto: esce da uno ed entra nell'altro, il totale non cambia.
+     Oggi segue ogni spesa registrata (Ing o Revolut) e ogni riallineamento dei saldi; la rotta toglie anche il budget delle voci libere. */
+  const RF={};((REV&&REV.foto)||[]).forEach(x=>RF[x.d]=x.v);const rOg=REV&&REV.oggi!=null?REV.oggi:0,rFin=(REV&&REV.fini)||[];
+  const ks=Object.keys(GIAC_HIST).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<TODAY).sort();const pts=ks.map(k=>({d:k,i:GIAC_HIST[k],r:RF[k]||0}));pts.push({d:TODAY,i:giac,r:rOg,today:true});pts.forEach(p=>p.v=p.i+p.r);
+  const LIB=BG.filter(g=>!g.fixed&&!g.acc),lim=LIB.reduce((a,g)=>a+B(g),0),isL=x=>{const g=grpOf(x);return !!g&&!g.fixed&&!g.acc};
+  const spL=EX.reduce((a,e)=>!isIn(e)&&isL(e.sub)&&inCyc(e,CUR)?a+e.amount:a,0),adj0=Math.max(0,lim-spL);
+  const fut=[];const tm=new Date(pd(TODAY).getTime()+864e5),b0=cb(CUR);const fN=(f,t,inOnly)=>EX.reduce((a,e)=>{if(e.rev||e.date<=TODAY||e.date<f||e.date>t)return a;if(isIn(e))return a+e.amount;return inOnly?a:a-e.amount},0);
+  let v=giac-outIng+incUp(tm,b0.e)+fN(TODAY,a1,true);const rAt=d=>{const x=rFin.find(q=>q.d===d);return x?x.v:null};
+  {const d=ymd(b0.last),r=rAt(d);fut.push({d,i:v-adj0,r:r==null?rOg:r})}
+  for(let i=1;i<=5;i++){const b=cb(CUR+i);v+=incUp(b.s,b.e)-upcoming(b.s,b.e).filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0)-giroIn(b.s,b.e).length*(GIRO?GIRO.amount:0)+fN(ymd(b.s),ymd(b.last));const d=ymd(b.last),r=rAt(d);fut.push({d,i:v-adj0-lim*i,r:r==null?(fut[fut.length-1].r):r})}
+  fut.forEach(p=>p.v=p.i+p.r);const tot=giac+rOg;
   const all=pts.concat(fut),t0=pd(all[0].d).getTime(),t1=pd(all[all.length-1].d).getTime();
-  const mx=Math.ceil(Math.max(...all.map(p=>p.v))/5000)*5000,mn=Math.min(0,Math.floor(Math.min(...all.map(p=>p.v))/5000)*5000);
-  const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+  const mx=Math.ceil(Math.max(...all.map(p=>p.v))/5000)*5000||5000,mn=Math.min(0,Math.floor(Math.min(...all.map(p=>p.v))/5000)*5000);
+  const X=d=>L+(pd(d).getTime()-t0)/(t1-t0)*(W-L-R),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B0);
   for(let g=mn;g<=mx;g+=5000){mk("line",{x1:L,x2:W-R,y1:Y(g),y2:Y(g),stroke:css("--line"),"stroke-dasharray":g===0?"":"2 4"},s);tx(s,L-8,Y(g)+4,g?(g/1000)+"k":"0",{"text-anchor":"end","font-weight":600})}
   const dP=pts.map((p,i)=>(i?"L":"M")+X(p.d)+" "+Y(p.v)).join(" ");
   const gr=mk("linearGradient",{id:"gg",x1:0,x2:0,y1:0,y2:1},mk("defs",{},s));mk("stop",{offset:0,"stop-color":css("--ok"),"stop-opacity":.28},gr);mk("stop",{offset:1,"stop-color":css("--ok"),"stop-opacity":0},gr);
   mk("path",{d:dP+" L"+X(TODAY)+" "+Y(mn)+" L"+X(pts[0].d)+" "+Y(mn)+" Z",fill:"url(#gg)"},s);
+  // fascia viola: la parte che sta su Revolut (dove c'è)
+  const rv=pts.filter(p=>p.r>0.5);if(rv.length){const seg=all.filter(p=>p.r>0.5);mk("path",{d:seg.map((p,i)=>(i?"L":"M")+X(p.d)+" "+Y(p.v)).join(" ")+seg.slice().reverse().map(p=>" L"+X(p.d)+" "+Y(p.i)).join("")+" Z",fill:"#7C5CFF","fill-opacity":.22},s)}
   const ln=mk("path",{d:dP,fill:"none",stroke:css("--ok"),"stroke-width":3.2,"stroke-linejoin":"round","stroke-linecap":"round"},s);
   const Lg=ln.getTotalLength();ln.style.strokeDasharray=Lg;ln.style.strokeDashoffset=Lg;ln.style.transition="stroke-dashoffset 1.6s cubic-bezier(.3,1,.3,1)";requestAnimationFrame(()=>requestAnimationFrame(()=>ln.style.strokeDashoffset=0));
-  mk("path",{d:"M"+X(TODAY)+" "+Y(giac)+fut.map(p=>" L"+X(p.d)+" "+Y(p.v)).join(""),fill:"none",stroke:css("--mute"),"stroke-width":2,"stroke-dasharray":"5 6"},s);
+  mk("path",{d:"M"+X(TODAY)+" "+Y(tot)+fut.map(p=>" L"+X(p.d)+" "+Y(p.v)).join(""),fill:"none",stroke:css("--mute"),"stroke-width":2,"stroke-dasharray":"5 6"},s);
   const mon={};all.forEach(p=>{const d=pd(p.d);const k=d.getFullYear()+"-"+d.getMonth();if(!mon[k]&&!p.today){mon[k]=1;tx(s,X(p.d),H-8,MM[d.getMonth()]+(d.getMonth()===0?" "+String(d.getFullYear()).slice(2):""),{"text-anchor":"middle","font-weight":600})}});
   const mxP=pts.reduce((a,p)=>p.v>a.v?p:a,pts[0]);
   all.forEach(p=>{const c=mk("circle",{cx:X(p.d),cy:Y(p.v),r:p.today?7:4,fill:p.today?css("--card"):(fut.includes(p)?css("--card"):css("--ok")),stroke:fut.includes(p)?css("--mute"):css("--ok"),"stroke-width":p.today?3.5:2},s);
-    const h=mk("circle",{cx:X(p.d),cy:Y(p.v),r:14,fill:"transparent",style:"cursor:pointer"},s);h.onmousemove=e=>tip(e,(p.today?"Oggi":fut.includes(p)?"Previsto al "+fd(p.d):"Al "+fd(p.d))+" · "+E(p.v));h.onmouseleave=e=>tip(e)});
+    const h=mk("circle",{cx:X(p.d),cy:Y(p.v),r:14,fill:"transparent",style:"cursor:pointer"},s);h.onmousemove=e=>tip(e,(p.today?"Oggi":fut.includes(p)?"Previsto al "+fd(p.d):"Al "+fd(p.d))+" · "+E(p.v)+(p.r>0.5?" (Ing "+E(p.i)+" · Revolut "+E(p.r)+")":""));h.onmouseleave=e=>tip(e)});
   tx(s,X(mxP.d),Y(mxP.v)-14,E(mxP.v),{"text-anchor":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
-  tx(s,X(TODAY),Y(giac)-16,"oggi "+E(giac),{"text-anchor":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
+  tx(s,X(TODAY),Y(tot)-16,"oggi "+E(tot),{"text-anchor":"middle",fill:css("--ink"),"font-size":13,"font-weight":800});
   const lf=fut[fut.length-1];tx(s,X(lf.d),Y(lf.v)-12,E(lf.v),{"text-anchor":"end",fill:css("--mute"),"font-size":12,"font-weight":800});
-  if(!ks.length){$("#giT").textContent="Quanto hai in banca";return}const dl=giac-GIAC_HIST[ks[0]];$("#giT").innerHTML='La giacenza Ing Direct è '+(dl<0?'scesa di <em>'+E(-dl)+'</em>':'salita di <span class="g">'+E(dl)+'</span>')+' da '+MML[pd(ks[0]).getMonth()];}
+  // (v273) ultima foto contro oggi
+  {const lp=pts.length>1?pts[pts.length-2]:null,el=$("#giCmp");if(el){if(!lp){el.innerHTML="";}else{const df=tot-lp.v,pc=lp.v?df/lp.v*100:0,cl=df<0?"neg":"pos",sg=v=>(v<0?"− ":"+ ");
+    el.innerHTML='<div><span>Ultima foto · '+fd(lp.d)+'</span><b>'+E(lp.v)+'</b></div><div><span>Oggi · Ing + Revolut</span><b>'+E(tot)+'</b><small>Ing '+E(giac)+' · Revolut '+E(rOg)+'</small></div><div class="'+cl+'"><span>Differenza</span><b>'+sg(df)+E(Math.abs(df))+'</b></div><div class="'+cl+'"><span>Differenza %</span><b>'+sg(df)+Math.abs(pc).toLocaleString("it-IT",{maximumFractionDigits:1})+'%</b></div>';}}}
+  if(!ks.length){$("#giT").textContent="Giacenza complessiva";return}const p0=pts[0],dl=tot-p0.v;$("#giT").innerHTML='La giacenza complessiva è '+(dl<0?'scesa di <em>'+E(-dl)+'</em>':'salita di <span class="g">'+E(dl)+'</span>')+' da '+MML[pd(ks[0]).getMonth()];}
 function drawPDet(){if(!S.affitto)calcB();const el=$("#pDet");if(!el)return;let h="";
   $$("#pEq [data-tog]").forEach(c=>c.classList.toggle("open",!!OPEN[c.dataset.tog]));
   if(OPEN.pds){const L=BG.filter(g=>S[g.id].spent>0).sort((a,c)=>S[c.id].spent-S[a.id].spent);h+='<div class="frd"><div class="dcap">Già registrato nel periodo, voce per voce</div>'+L.map(g=>{const k="pds:"+g.id;return '<div class="vl'+(OPEN[k]?" open":"")+'" data-tog="'+k+'"><span class="nm"><i style="background:'+g.col+'1c">'+g.icon+'</i>'+esc(g.label)+' <span class="chev">▾</span></span><b class="n">'+E(S[g.id].spent)+'</b><span class="pc">'+S[g.id].list.length+(S[g.id].list.length===1?" spesa":" spese")+'</span></div>'+(OPEN[k]?'<div class="vdet">'+detList(S[g.id].list)+'<p class="dhint">Tocca una spesa per modificarla.</p></div>':'')}).join("")+'</div>'}
