@@ -2146,20 +2146,23 @@ function drawIndex(){const el=$("#ixB");if(!el)return;const X=D.idx;if(!X){el.in
 const LIM_SHORT={sigarette:"Sigarette",alimentari:"Alimentari",carburante:"Carburante",pranzi:"Pranzi",giulia:"Giulia",casa:"Casa",salute:"Salute",barbiere:"Barbiere",resto:"Altro"};
 const LIM_HUE={alimentari:"#A6F4C5",sigarette:"#FFE27A",carburante:"#9AD1FF",pranzi:"#FFC59A",giulia:"#FFB8D9",casa:"#8EE3E0",salute:"#D7B8FF",barbiere:"#E8D7A8",resto:"#D4F25A"};
 function limCalc(){const s0=ymd(CB.s),N=TOT_DAYS,wd=(tday.getDay()+6)%7,w1=new Date(Math.min(new Date(tday.getFullYear(),tday.getMonth(),tday.getDate()+6-wd).getTime(),CB.last.getTime())),eW=Math.round((w1-CB.s)/864e5)+1;
-  const V=BG.filter(g=>!g.fixed&&!g.acc&&B(g)>0).map(g=>{let sp=0;EX.forEach(e=>{if(!isIn(e)&&e.date>=s0&&e.date<=TODAY&&grpOf(e.sub).id===g.id)sp+=e.amount});
-    const b=B(g),al=b*DAY/N,cap=b*eW/N,ok=g.id==="sigarette"?cap-sp>=5.5-.005:cap-sp>.005;return{id:g.id,name:LIM_SHORT[g.id]||g.label||g.id,s:sp,b,al,cap,week:cap-sp,ok,day:b/N}});
+  const w0=ymd(new Date(Math.max(new Date(tday.getFullYear(),tday.getMonth(),tday.getDate()-wd).getTime(),CB.s.getTime())));
+  const V=BG.filter(g=>!g.fixed&&!g.acc&&B(g)>0).map(g=>{let sp=0,sw=0;EX.forEach(e=>{if(!isIn(e)&&e.date>=s0&&e.date<=TODAY&&grpOf(e.sub).id===g.id){sp+=e.amount;if(e.date>=w0)sw+=e.amount}});
+    const b=B(g),al=b*DAY/N,cap=b*eW/N,ok=g.id==="sigarette"?cap-sp>=5.5-.005:cap-sp>.005,bef=sp-sw;
+    // budget della settimana (decisione di Danilo 31/12) = quote dei giorni della settimana + riporto delle settimane prima (maturato prima di lunedì − speso prima di lunedì)
+    return{id:g.id,name:LIM_SHORT[g.id]||g.label||g.id,s:sp,b,al,cap,week:cap-sp,ok,day:b/N,sw,yw:cap-bef,alw:al-bef}});
   return{V,w1,yes:V.filter(v=>v.ok).length}}
 function drawLimiti(){const box=$("#limBox");if(!box)return;const L=limCalc(),V=L.V;if(!V.length){box.innerHTML="";return}
-  const tot=V.reduce((a,v)=>a+v.week,0),cap=V.reduce((a,v)=>a+v.cap,0),spent=V.reduce((a,v)=>a+v.s,0),alT=V.reduce((a,v)=>a+v.al,0),room=alT-spent;
+  const tot=V.reduce((a,v)=>a+v.week,0),cap=V.reduce((a,v)=>a+v.yw,0),spent=V.reduce((a,v)=>a+v.s,0),alT=V.reduce((a,v)=>a+v.al,0),room=alT-spent,swT=V.reduce((a,v)=>a+v.sw,0),alwT=V.reduce((a,v)=>a+v.alw,0);
   const GG=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],w=L.w1,dl=GG[w.getDay()]+" "+String(w.getDate()).padStart(2,"0")+"/"+String(w.getMonth()+1).padStart(2,"0")+"/"+String(w.getFullYear()).slice(2);
-  const pc=x=>Math.max(0,Math.min(100,x*100)).toFixed(1)+"%",bar=(sp,c,al,ov)=>'<div class="lb"><i class="tr"></i><i class="fl'+(ov?" ov":"")+'" style="width:'+pc(c>0?sp/c:0)+'"></i><i class="mk" style="left:calc('+pc(c>0?al/c:0)+' - 1px)"></i></div>';
-  const chip=v=>'<div class="lc'+(v.ok?"":" ov")+'" style="background:'+(LIM_HUE[v.id]||"#D7B8FF")+'"><div class="t"><span>'+esc(v.name)+'</span><span>'+(v.ok?"Sì":"No")+'</span></div><div class="r">'+bar(v.s,v.cap,v.al)+'<span class="v">'+E(v.week)+' di '+grp(Math.round(v.cap))+'</span></div></div>';
+  const sh=(x,Y)=>Y>0?x/Y:(x>0?1:0),pc=x=>Math.max(0,Math.min(100,x*100)).toFixed(1)+"%",bar=(sp,c,al,ov)=>'<div class="lb"><i class="tr"></i><i class="fl'+(ov?" ov":"")+'" style="width:'+pc(sh(sp,c))+'"></i><i class="mk" style="left:calc('+pc(sh(al,c))+' - 1px)"></i></div>';
+  const chip=v=>'<div class="lc'+(v.ok?"":" ov")+'" style="background:'+(LIM_HUE[v.id]||"#D7B8FF")+'"><div class="t"><span>'+esc(v.name)+'</span><span>'+(v.ok?"Sì":"No")+'</span></div><div class="r">'+bar(v.sw,v.yw,v.alw)+'<span class="v">'+E(v.week)+' di '+(v.yw<-.5?"−":"")+grp(Math.abs(Math.round(v.yw)))+'</span></div></div>';
   const sc=Math.max(1,7*V.reduce((a,v)=>a+v.day,0)),k=Math.max(-1,Math.min(1,room/sc));
   const liv='<div class="liv" title="Verde: avanzo · giallo: in pari · rosso: oltre"><i class="tk" style="left:calc(50% - 18px)"></i><i class="tk" style="left:calc(50% + 16px)"></i><i class="bu" style="left:calc(50% - '+(k*38).toFixed(1)+'%)"></i></div>';
   box.innerHTML='<div class="lh"><h2>Limiti settimanali</h2></div>'+
-    '<div class="ld"><span>Fino a '+dl+'</span><b class="'+(tot<0?"ov":"")+'">'+E(tot)+' di '+E(cap)+'</b></div>'+bar(spent,cap,alT,tot<0)+
+    '<div class="ld"><span>Fino a '+dl+'</span><b class="'+(tot<0?"ov":"")+'">'+E(tot)+' di '+E(cap)+'</b></div>'+bar(swT,cap,alwT,tot<0)+
     '<div class="lg">'+V.map(chip).join("")+'<div class="lc tot"><div class="t"><span>'+L.yes+' sì su '+V.length+'</span><b class="'+(room<0?"ov":"")+'">'+(room<0?"":"+")+E(room)+'</b></div><div class="r">'+liv+'</div></div></div>'+
-    '<div class="lnote">Cifra e Sì / No: quanto resta fino a '+GG[w.getDay()]+' (maturato meno speso dal 23). Livella: margine di oggi su tutte le voci (verde avanzo, rosso oltre).</div>';}
+    '<div class="lnote">«X di Y»: Y = budget della settimana (quote fino a '+GG[w.getDay()]+' + riporto delle settimane prima), X = quanto ne resta. Sì / No segue X. Livella: margine di oggi su tutte le voci (verde avanzo, rosso oltre).</div>';}
 function redraw(){drawHero();try{drawLimiti()}catch(e){console.error(e)}if(VIEW==="rx")try{drawRx()}catch(e){}if(VIEW==="ig")try{drawIg()}catch(e){}drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();if(VIEW==="bu")renderBudget();if(VIEW==="dd")renderDD()}
 calcAnom();cdChip();drawLead();drawHero(true);drawPeriod();drawCmp();drawGiac();drawDove();drawFlow();drawAnom();drawSubs();drawTrends();drawMedie();drawIndex();calcB();try{drawLimiti()}catch(e){console.error(e)}buildJump();reveal();
 try{if(localStorage.getItem("nx-theme")==="sera"){document.body.classList.add("sera");$("#theme").textContent="☀️";redraw()}}catch(e){}
