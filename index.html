@@ -544,6 +544,26 @@
   .pl-amt{font-weight:600;font-size:13.5px;white-space:nowrap;}
   .alert-card{border:1px solid #E7C56B;background:#FBF3DD;border-radius:18px;margin-top:12px;padding:18px 20px;box-shadow:var(--shadow);}
   .alert-title{font-size:14px;font-weight:700;color:#8A6D1E;line-height:1.45;}
+.tkc{margin-top:12px}
+.tk-top{background:#14130F;color:#F4F1EA;border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
+.tk-k{font-size:11.5px;letter-spacing:.13em;font-weight:800;text-transform:uppercase;color:#C9C4B6}
+.tk-tv{font-family:'Fraunces',serif;font-weight:700;font-size:40px;letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.tk-s{font-size:13px;font-weight:700;color:#C9C4B6}
+.tk-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;align-items:start}
+.tk{border-radius:18px;padding:14px 13px 12px;color:#fff;box-shadow:var(--shadow);
+  -webkit-mask:radial-gradient(circle 8px at 0 92px,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 92px,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 8px at 0 92px,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 8px at 100% 92px,#0000 98%,#000) right/51% 100% no-repeat}
+.tk.rv{background:linear-gradient(160deg,#6A4CF0,#3E27A8)}.tk.ig{background:linear-gradient(160deg,#F08A3C,#C2551A)}
+.tk-h{font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+.tk-v{font-size:23px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tk-n{font-size:11.5px;font-weight:700;opacity:.85;height:18px}
+.tk-ln{border-top:2px dashed #ffffff5c;margin-top:12px;padding-top:6px}
+.tk-it{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;padding:5px 0;font-size:12.5px;font-weight:700}
+.tk-it .ic{font-size:14px}.tk-it .nm{min-width:0;line-height:1.2;overflow-wrap:anywhere}.tk-it .nm small{display:block;font-size:10.5px;font-weight:600;opacity:.75}
+.tk-it b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:12.5px}
+.tk-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;background:#1F7A4D;color:#fff;border-radius:22px;padding:14px 20px;box-shadow:var(--shadow)}
+.tk-ft.neg{background:#C2412D}.tk-ft #faAvailLabel{font-size:13.5px;font-weight:800}.tk-ft #faNote{font-size:12px;font-weight:600;opacity:.85;margin-top:2px}
+.tk-ft #faAvail{font-family:'Fraunces',serif;font-weight:700;font-size:30px;white-space:nowrap}
 #faTitle .fa-k{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#8A6D1E}
 #faTitle .fa-h{display:block;font-size:17px;color:var(--ink);margin-top:2px}
 #faTitle .fa-v{display:block;font-family:'Fraunces',serif;font-size:34px;color:var(--ink);letter-spacing:-.02em;line-height:1.1;margin-top:2px}
@@ -764,19 +784,16 @@
     <div class="db-msg" id="lsMsg"></div>
   </div>
 
-  <div class="alert-card hidden tabpanel t-oggi" id="forecastAlert">
-    <div class="alert-title" id="faTitle"></div>
-    <div class="planned-list" id="faList"></div>
-    <div class="alert-note" id="faAvailLabel"></div>
-    <div class="alert-avail" id="faAvail">€ 0,00</div>
-    <div class="alert-note" id="faNote"></div>
+  <div class="tkc hidden tabpanel t-oggi" id="forecastAlert">
+    <div id="faTitle"></div>
+    <div class="hidden" id="faList"></div>
+    <div class="tk-ft"><div><div id="faAvailLabel"></div><div id="faNote"></div></div><div id="faAvail">€ 0,00</div></div>
   </div>
 
-  <div class="resid-card hidden tabpanel t-mese" id="plannedCard">
-    <div class="total-label">Spese già previste</div>
-    <div class="resid-amount" id="plannedTotal">€ 0,00</div>
-    <div class="resid-sub" id="plannedSub"></div>
-    <div class="planned-list" id="plannedList"></div>
+  <div class="tkc hidden tabpanel t-mese" id="plannedCard">
+    <div class="hidden" id="plannedTotal"></div>
+    <div id="plannedSub"></div>
+    <div class="hidden" id="plannedList"></div>
   </div>
 
   <div class="sum-card hidden tabpanel t-mese" id="monthSpendCard">
@@ -3627,10 +3644,10 @@
     return res;
   }
   // (v269) riquadri «Le paga Revolut / Le paga Ing» ed elenco diviso per conto
-  function contoSplitHTML(L){const R=L.filter(o=>o.rev),I=L.filter(o=>!o.rev),sm=X=>X.reduce((a,o)=>a+o.amount,0),tR=sm(R),tI=sm(I);
-    const row=o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub,macro:"varie"};const mm=MACRO_MAP[c.macro]||{color:"#999",label:""};const d=parseYMD(o.date);return `<div class="planned-row"><span class="pl-ico" style="background:${mm.color}22;color:${mm.color}">${c.icon}</span><span class="pl-main"><b>${esc(c.label)}</b><small>${dayFmt.format(d)}${o.note?" · "+esc(o.note):""}</small></span><span class="pl-amt">${eur.format(o.amount)}</span></div>`;};
-    return {split:`<div class="fa-split"><div class="fa-p rv"><span>💳 Le paga Revolut</span><b>${eur.format(tR)}</b><small>${R.length} ${R.length===1?"spesa":"spese"}</small></div><div class="fa-p ig"><span>🏦 Le paga Ing</span><b>${eur.format(tI)}</b><small>${I.length} ${I.length===1?"spesa":"spese"}</small></div></div>`,
-      list:(R.length?`<div class="fa-gh rv"><span>💳 Revolut</span><b>${eur.format(tR)}</b></div>`+R.map(row).join(""):"")+(I.length?`<div class="fa-gh ig"><span>🏦 Ing</span><b>${eur.format(tI)}</b></div>`+I.map(row).join(""):"")};}
+  function contoSplitHTML(L,kick,title){const R=L.filter(o=>o.rev),I=L.filter(o=>!o.rev),sm=X=>X.reduce((a,o)=>a+o.amount,0),tR=sm(R),tI=sm(I);
+    const it=o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub};const d=parseYMD(o.date);return `<div class="tk-it"><span class="ic">${c.icon}</span><span class="nm">${esc(c.label)}<small>${d.getDate()} ${MESI3[d.getMonth()]}</small></span><b>${eur.format(o.amount)}</b></div>`;};
+    const tick=(X,cl,lab,t)=>`<div class="tk ${cl}"><div class="tk-h">${lab}</div><div class="tk-v">${eur.format(t)}</div><div class="tk-n">${X.length} ${X.length===1?"spesa":"spese"}</div><div class="tk-ln">${X.length?X.map(it).join(""):'<div class="tk-it"><span class="nm">nessuna</span></div>'}</div></div>`;
+    return `<div class="tk-top"><div class="tk-k">${kick}</div><div class="tk-tv">${eur.format(tR+tI)}</div><div class="tk-s">${title}</div></div><div class="tk-g">${tick(R,"rv","💳 Le paga Revolut",tR)}${tick(I,"ig","🏦 Le paga Ing",tI)}</div>`;}
   function plannedItemsFor(y,m){
     const today=todayStr();const res=[];
     recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,m).forEach(o=>{if(o.date>today)res.push({date:o.date,amount:o.amount,sub:o.sub,type:o.type||"out",note:r.note||"",rev:recRev(r,o.date)});});});
@@ -4300,7 +4317,7 @@
         $("plannedTotal").textContent=eur.format(ptot);
         const cc3=currentCycle();
         const fut=cursor.getFullYear()>cc3.y||(cursor.getFullYear()===cc3.y&&cursor.getMonth()>cc3.m);
-        {const H=contoSplitHTML(pout);$("plannedSub").innerHTML=(fut?`Nel periodo ${cycleLabelShort(cursor.getFullYear(),cursor.getMonth())} sono già in programma queste spese ricorrenti:`:"Più avanti in questo periodo sono già in programma:")+H.split;$("plannedList").innerHTML=H.list;}
+        $("plannedSub").innerHTML=contoSplitHTML(pout,fut?`Periodo · ${cycleLabelShort(cursor.getFullYear(),cursor.getMonth())}`:"Da qui a fine periodo",fut?"spese ricorrenti già in programma":"spese ricorrenti ancora da pagare");$("plannedList").innerHTML="";
       }else plannedCard.classList.add("hidden");
     }
 
@@ -4314,7 +4331,7 @@
       if(faPNext.length){
         faCard.classList.remove("hidden");
         const faTot=faPNext.reduce((s,o)=>s+o.amount,0);
-        {const H=contoSplitHTML(faPNext);$("faTitle").innerHTML=`<span class="fa-k">Prossimo periodo · ${cycleLabelShort(fc.y,fc.m)}</span><span class="fa-h">Spese ricorrenti già previste</span><span class="fa-v">${eur.format(faTot)}</span>`+H.split;$("faList").innerHTML=H.list;}
+        $("faTitle").innerHTML=contoSplitHTML(faPNext,`Prossimo periodo · ${cycleLabelShort(fc.y,fc.m)}`,"spese ricorrenti già previste");$("faList").innerHTML="";
         let faAdv=0;expenses.forEach(e=>{if(isIn(e)&&e.date&&!inCycleYM(e,fc.y,fc.m)){const c=flowCycleOf(e);if(c.y===fc.y&&c.m===fc.m)faAdv+=e.amount;}});const faProjIn=projectedMonth(fc.y,fc.m).entrate+faAdv;   // + stipendio già arrivato in anticipo
         const faMset={};let faTin=0;expenses.forEach(e=>{if(isIn(e)){const cc=cycleOfDate(parseYMD(e.date));faMset[cc.y+"-"+cc.m]=1;faTin+=e.amount;}});
         const faNmonths=Object.keys(faMset).length||1;let faAvgIn=faTin/faNmonths;try{const _ic=(dSimulate()||{}).incM||0;if(_ic)faAvgIn=_ic-t13InInc()+t13Monthly();}catch(e){}
@@ -4322,9 +4339,9 @@
         const faAv=$("faAvail");
         if(faIncomeRef>0){
           const avail=faIncomeRef-faTot;
-          $("faAvailLabel").textContent=faProjIn>0?`Dello stipendio (${eur.format(faIncomeRef)}), tolte tutte le ricorrenti, ti restano:`:`Di stipendio e tredicesima di un mese (${eur.format(faIncomeRef)}), tolte tutte le ricorrenti, ti restano circa:`;
-          faAv.textContent=(avail>=0?"":"− ")+eur.format(Math.abs(avail));faAv.style.color=avail>=0?"var(--green)":"var(--red)";
-          $("faNote").textContent=avail>=0?"È quanto resta per tutte le altre spese del periodo.":"Le sole spese ricorrenti superano lo stipendio: occhio.";
+          $("faAvailLabel").textContent=faProjIn>0?`Dello stipendio di ${eu0(faIncomeRef)} ti restano`:`Di stipendio e tredicesima (${eur.format(faIncomeRef)}) ti restano circa`;
+          faAv.textContent=(avail>=0?"":"− ")+eur.format(Math.abs(avail));faAv.style.color="";faAv.parentNode.classList.toggle("neg",avail<0);
+          $("faNote").textContent=avail>=0?"per tutte le altre spese":"le ricorrenti superano lo stipendio";
         }else{
           $("faAvailLabel").textContent="";faAv.textContent="";faAv.style.color="";
           $("faNote").textContent="Aggiungi la tua entrata ricorrente (es. stipendio) per sapere quanto ti resterà a disposizione.";
