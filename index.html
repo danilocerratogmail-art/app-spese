@@ -544,6 +544,14 @@
   .pl-amt{font-weight:600;font-size:13.5px;white-space:nowrap;}
   .alert-card{border:1px solid #E7C56B;background:#FBF3DD;border-radius:18px;margin-top:12px;padding:18px 20px;box-shadow:var(--shadow);}
   .alert-title{font-size:14px;font-weight:700;color:#8A6D1E;line-height:1.45;}
+#faTitle .fa-k{display:block;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#8A6D1E}
+#faTitle .fa-h{display:block;font-size:17px;color:var(--ink);margin-top:2px}
+#faTitle .fa-v{display:block;font-family:'Fraunces',serif;font-size:34px;color:var(--ink);letter-spacing:-.02em;line-height:1.1;margin-top:2px}
+.fa-split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+.fa-p{border-radius:14px;padding:11px 12px;color:#fff}.fa-p.rv{background:#5B3FD0}.fa-p.ig{background:#E8742C}
+.fa-p span{display:block;font-size:12.5px;font-weight:800}.fa-p b{display:block;font-size:22px;font-weight:800;margin-top:3px;font-variant-numeric:tabular-nums}.fa-p small{display:block;font-size:11.5px;font-weight:600;opacity:.9;margin-top:2px}
+.fa-gh{display:flex;justify-content:space-between;align-items:center;margin:14px 0 4px;padding:6px 10px;border-radius:9px;font-size:13px;font-weight:800}
+.fa-gh.rv{background:#5B3FD01a;color:#4A2FC0}.fa-gh.ig{background:#E8742C1f;color:#B4520F}
   .alert-avail{font-family:'Fraunces',serif;font-size:32px;font-weight:700;letter-spacing:-.02em;line-height:1;margin-top:4px;}
   .alert-note{font-size:12.5px;color:var(--ink-soft);margin-top:8px;line-height:1.4;}
   .sum-card{position:relative;background:var(--paper-2);border:1px solid var(--line);border-radius:20px;margin-top:14px;padding:20px 22px;box-shadow:var(--shadow);}
@@ -3620,7 +3628,7 @@
   }
   function plannedItemsFor(y,m){
     const today=todayStr();const res=[];
-    recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,m).forEach(o=>{if(o.date>today)res.push({date:o.date,amount:o.amount,sub:o.sub,type:o.type||"out",note:r.note||""});});});
+    recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,m).forEach(o=>{if(o.date>today)res.push({date:o.date,amount:o.amount,sub:o.sub,type:o.type||"out",note:r.note||"",rev:recRev(r,o.date)});});});
     res.sort((a,b)=>a.date<b.date?-1:1);
     return res;
   }
@@ -4302,8 +4310,12 @@
       if(faPNext.length){
         faCard.classList.remove("hidden");
         const faTot=faPNext.reduce((s,o)=>s+o.amount,0);
-        $("faTitle").textContent=`⚠️ Attenzione: nel periodo ${cycleLabelShort(fc.y,fc.m)} sono già previste queste spese ricorrenti (${eur.format(faTot)} in tutto):`;
-        $("faList").innerHTML=faPNext.map(o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub,macro:"varie"};const mm=MACRO_MAP[c.macro]||{color:"#999",label:""};const d=parseYMD(o.date);return `<div class="planned-row"><span class="pl-ico" style="background:${mm.color}22;color:${mm.color}">${c.icon}</span><span class="pl-main"><b>${esc(c.label)}</b><small>${mm.label} · ${dayFmt.format(d)}${o.note?" · "+esc(o.note):""}</small></span><span class="pl-amt">${eur.format(o.amount)}</span></div>`;}).join("");
+        // (v269) chi le paga: Revolut (dal bonifico) o Ing (dallo stipendio)
+        const faR=faPNext.filter(o=>o.rev),faI=faPNext.filter(o=>!o.rev),faSum=L=>L.reduce((a,o)=>a+o.amount,0),faTR=faSum(faR),faTI=faSum(faI);
+        $("faTitle").innerHTML=`<span class="fa-k">Prossimo periodo · ${cycleLabelShort(fc.y,fc.m)}</span><span class="fa-h">Spese ricorrenti già previste</span><span class="fa-v">${eur.format(faTot)}</span>`+
+          `<div class="fa-split"><div class="fa-p rv"><span>💳 Le paga Revolut</span><b>${eur.format(faTR)}</b><small>${faR.length} ${faR.length===1?"spesa":"spese"} · dal bonifico</small></div><div class="fa-p ig"><span>🏦 Le paga Ing</span><b>${eur.format(faTI)}</b><small>${faI.length} ${faI.length===1?"spesa":"spese"} · dallo stipendio</small></div></div>`;
+        const faRow=o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub,macro:"varie"};const mm=MACRO_MAP[c.macro]||{color:"#999",label:""};const d=parseYMD(o.date);return `<div class="planned-row"><span class="pl-ico" style="background:${mm.color}22;color:${mm.color}">${c.icon}</span><span class="pl-main"><b>${esc(c.label)}</b><small>${dayFmt.format(d)}${o.note?" · "+esc(o.note):""}</small></span><span class="pl-amt">${eur.format(o.amount)}</span></div>`;};
+        $("faList").innerHTML=(faR.length?`<div class="fa-gh rv"><span>💳 Revolut</span><b>${eur.format(faTR)}</b></div>`+faR.map(faRow).join(""):"")+(faI.length?`<div class="fa-gh ig"><span>🏦 Ing</span><b>${eur.format(faTI)}</b></div>`+faI.map(faRow).join(""):"");
         let faAdv=0;expenses.forEach(e=>{if(isIn(e)&&e.date&&!inCycleYM(e,fc.y,fc.m)){const c=flowCycleOf(e);if(c.y===fc.y&&c.m===fc.m)faAdv+=e.amount;}});const faProjIn=projectedMonth(fc.y,fc.m).entrate+faAdv;   // + stipendio già arrivato in anticipo
         const faMset={};let faTin=0;expenses.forEach(e=>{if(isIn(e)){const cc=cycleOfDate(parseYMD(e.date));faMset[cc.y+"-"+cc.m]=1;faTin+=e.amount;}});
         const faNmonths=Object.keys(faMset).length||1;let faAvgIn=faTin/faNmonths;try{const _ic=(dSimulate()||{}).incM||0;if(_ic)faAvgIn=_ic-t13InInc()+t13Monthly();}catch(e){}
@@ -4311,9 +4323,9 @@
         const faAv=$("faAvail");
         if(faIncomeRef>0){
           const avail=faIncomeRef-faTot;
-          $("faAvailLabel").textContent=faProjIn>0?`Rispetto alle entrate previste (${eur.format(faIncomeRef)}), avrai a disposizione un totale di:`:`Rispetto a stipendio e tredicesima di un mese (${eur.format(faIncomeRef)}), avrai a disposizione circa:`;
+          $("faAvailLabel").textContent=faProjIn>0?`Dello stipendio (${eur.format(faIncomeRef)}), tolte tutte le ricorrenti, ti restano:`:`Di stipendio e tredicesima di un mese (${eur.format(faIncomeRef)}), tolte tutte le ricorrenti, ti restano circa:`;
           faAv.textContent=(avail>=0?"":"− ")+eur.format(Math.abs(avail));faAv.style.color=avail>=0?"var(--green)":"var(--red)";
-          $("faNote").textContent=avail>=0?"È quanto ti resterebbe per tutte le altre spese del periodo.":"Le sole spese ricorrenti superano le entrate previste: occhio.";
+          $("faNote").textContent=avail>=0?"È quanto resta per tutte le altre spese del periodo.":"Le sole spese ricorrenti superano lo stipendio: occhio.";
         }else{
           $("faAvailLabel").textContent="";faAv.textContent="";faAv.style.color="";
           $("faNote").textContent="Aggiungi la tua entrata ricorrente (es. stipendio) per sapere quanto ti resterà a disposizione.";
