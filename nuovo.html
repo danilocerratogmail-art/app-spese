@@ -523,7 +523,8 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
 .igcc .date{position:absolute;right:18px;bottom:18px;text-align:center;background:#FF7A2F;border-radius:12px;padding:5px 10px;font-weight:800;line-height:1.05}.igcc .date small{display:block;font-size:10px;opacity:.9}
 .igrw{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.igrw:first-child{border-top:0}
 .igrw[data-e]{cursor:pointer}.igrw .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#ffffff10;font-size:16px}
-.igrw .nm{font-weight:700;min-width:0}.igrw .nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}.igrw .am{font-weight:800;white-space:nowrap}.igrw.tot{border-top:2px solid var(--line)}.igrw.tot .nm{color:var(--mute)}
+.igrw .nm{font-weight:700;min-width:0}.igrw .nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}.igrw .am{font-weight:800;white-space:nowrap}.igrw.tot{border-top:2px solid var(--line)}
+.igult .igrw{padding:14px 0;gap:14px}.igult .igrw .ic{width:46px;height:46px;border-radius:14px;font-size:22px}.igult .igrw .nm{font-size:18px}.igult .igrw .nm small{font-size:14px;margin-top:2px}.igult .igrw .am{font-size:19px}.igult .igmore{margin-top:12px;width:100%}.igrw.tot .nm{color:var(--mute)}
 .igtot{font-family:'Fraunces',serif;font-weight:700;font-size:44px;line-height:1;margin:8px 0 14px;background:linear-gradient(90deg,#FFE2C4,#FF9A4D);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ighb{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;margin:10px 0}.ighb span{font-weight:600}.ighb .bar{grid-column:1/3;height:10px;border-radius:9px;background:#ffffff10;overflow:hidden}.ighb .bar i{display:block;height:100%;border-radius:9px}
 .ighb.lib i{background:linear-gradient(90deg,#1E9C66,#3DDC97);box-shadow:0 0 12px #3ddc9766}.ighb.fix i{background:linear-gradient(90deg,#6E6258,#A79482)}
@@ -889,7 +890,11 @@ body.dkrx .card,body.dkig .card{background:linear-gradient(180deg,var(--card2),v
     </section>
     <section class="card c12 sec rv" id="s-igspe" data-name="Speso da Ing">
       <div class="igkick" id="igSpK"></div><h2>Speso da Ing</h2>
-      <div class="igtot n" id="igSpV">—</div><div id="igSpB"></div><div class="sub" style="margin-top:6px">Verde = voci libere · grigio = spese fisse e accantonamenti. Tocca una spesa per modificarla.</div><div id="igSpU"></div>
+      <div class="igtot n" id="igSpV">—</div><div id="igSpB"></div><div class="sub" style="margin-top:6px">Verde = voci libere · grigio = spese fisse e accantonamenti.</div>
+    </section>
+    <section class="card c12 sec rv" id="s-igult" data-name="Ultime spese">
+      <div class="igkick" id="igUlK"></div><h2>Ultime spese</h2><div class="sub">Tocca una spesa per modificarla.</div>
+      <div id="igSpU" class="igult"></div>
     </section>
     <section class="card c12 sec rv" id="s-iggi" data-name="Giacenza nel tempo">
       <div class="igkick">OGNI 22</div><h2>Giacenza Ing nel tempo</h2><div class="sub">le foto di fine periodo e la rotta dei prossimi (come nel Cruscotto)</div>
@@ -1931,7 +1936,12 @@ function drawIgSpent(){const s0=ymd(CB.s),L=EX.filter(e=>!e.rev&&!isIn(e)&&e.dat
   if(!L.length){$("#igSpB").innerHTML='<div class="sub">Nessuna spesa da Ing in questo periodo.</div>';$("#igSpU").innerHTML="";return}
   const V={};L.forEach(e=>{const g=grpOf(e.sub),o=V[g.id]||(V[g.id]={g,a:0,c:0});o.a+=e.amount;o.c++});const A=Object.values(V).sort((a,b)=>b.a-a.a),mx=A[0].a;
   $("#igSpB").innerHTML=A.map(o=>{const fx=o.g.fixed||o.g.acc;return '<div class="ighb '+(fx?"fix":"lib")+'"><span>'+o.g.icon+' '+esc(o.g.label)+'</span><b class="n">'+E2(o.a)+'</b><div class="bar"><i style="width:'+Math.max(3,o.a/mx*100).toFixed(1)+'%"></i></div></div>'}).join("");
-  $("#igSpU").innerHTML='<div class="igsh">Ultime spese</div>'+L.slice(0,8).map(e=>'<div class="igrw" data-e="'+e.id+'"><span class="ic">'+ico(e.sub)+'</span><span class="nm">'+esc(e.merchant||lab(e.sub))+'<small>'+fd(e.date)+' · '+esc(lab(e.sub))+'</small></span><span class="am n">'+E2(e.amount)+'</span></div>').join("")}
+  igUlt(L)}
+/* (v268) card a sé «Ultime spese» di Ing, righe più grandi, 12 alla volta */
+let IGUN=12;function igUlt(L){$("#igUlK").textContent="PAGATE DA ING · DAL "+fd(CB.s).toUpperCase()+" A OGGI";
+  $("#igSpU").innerHTML=L.slice(0,IGUN).map(e=>'<div class="igrw" data-e="'+e.id+'"><span class="ic">'+ico(e.sub)+'</span><span class="nm">'+esc(e.merchant||lab(e.sub))+'<small>'+fd(e.date)+' · '+esc(lab(e.sub))+'</small></span><span class="am n">'+E2(e.amount)+'</span></div>').join("")+
+   (L.length>IGUN?'<button class="btn igmore" id="igUlM">Mostra altre '+Math.min(12,L.length-IGUN)+'</button>':'');
+  const b=$("#igUlM");if(b)b.onclick=()=>{IGUN+=12;igUlt(L)}}
 function drawIgPays(){const G=igGroups(),R=[];if(GIRO&&GIRO.amount>0)R.push(['💳',"Bonifico a Revolut","il "+GIRO.day+" di ogni mese",GIRO.amount]);
   G.fx.forEach(o=>R.push([o.g.icon,o.g.label,(o.g.acc?"da accantonare":"spesa fissa")+" · budget",o.v]));
   if(G.libT>0)R.push(['🛍️',"Voci libere",G.lib.length+" voci · budget del periodo",G.libT]);
