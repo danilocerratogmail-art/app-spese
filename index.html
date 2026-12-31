@@ -303,6 +303,12 @@
   .rc-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
   .rc-actions{display:flex;gap:8px;flex:none;}
   .report-inline{white-space:pre-wrap;font-size:13.5px;line-height:1.55;color:var(--ink);word-break:break-word;}
+  #reportInline{white-space:normal}
+  .rp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-family:'Fraunces',serif;font-size:21px;font-weight:600;margin:2px 0 10px}.rp-h b{font-family:'Hanken Grotesk',sans-serif;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+  .rp-s{position:relative;padding:4px 0 4px 16px;margin:14px 0}.rp-s:before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:4px;border-radius:3px;background:var(--rc,#1F7A4D)}
+  .rp-t{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--rc,var(--ink-soft));margin-bottom:4px}
+  .rp-s p{font-family:'Fraunces',Georgia,serif;font-size:16.5px;line-height:1.55;color:var(--ink)}.rp-s p b{font-family:'Hanken Grotesk',sans-serif;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rp-s.sum{background:#14130F;border-radius:16px;padding:14px 16px;margin-top:16px}.rp-s.sum:before{display:none}.rp-s.sum .rp-t{color:#C9C4B6}.rp-s.sum p{color:#F4F1EA}.rp-s.sum p b{color:#8FE3B5}
   html,body{max-width:100%;overflow-x:hidden;}
   .brand{flex-wrap:wrap;}
   .tx-main{min-width:0;}
@@ -4920,7 +4926,7 @@
       rcard.classList.remove("hidden");
       const rep=buildReport(cursor.getFullYear(),cursor.getMonth());
       currentReportText=rep.text;currentReportTitle=rep.title;
-      $("reportInline").textContent=rep.text;
+      $("reportInline").innerHTML=rep.html||esc(rep.text);
     }
 
     const allTotal=expenses.filter(e=>!isIn(e)).reduce((s,e)=>s+e.amount,0);
@@ -5872,63 +5878,66 @@
   }
 
   function buildReport(y,m){
-    const monthName=cycleLabel(y,m);
-    const list=expenses.filter(e=>inCycleYM(e,y,m));
-    const uscite=list.filter(e=>!isIn(e)).reduce((s,e)=>s+e.amount,0);
-    const entrate=sumCycle(y,m).i;   // (v161) stipendio anticipato nel periodo che paga, come Cruscotto e home
-    const saldo=entrate-uscite;
-    const mb=budgetFor(y,m);
-    const mt={},vt={};
-    list.filter(e=>!isIn(e)).forEach(e=>{const s=ALL_CATS[e.sub];const mk=s?s.macro:"varie";mt[mk]=(mt[mk]||0)+e.amount;vt[e.sub]=(vt[e.sub]||0)+e.amount;});
-    const macroArr=Object.entries(mt).sort((a,b)=>b[1]-a[1]);
-    const voceArr=Object.entries(vt).sort((a,b)=>b[1]-a[1]);
-    const nc=nextCycle(y,m);const proj=projectedMonth(nc.y,nc.m);
-    const ml=k=>(MACRO_MAP[k]||{label:k}).label, vl=k=>(ALL_CATS[k]||{label:k}).label, pct=v=>uscite?Math.round(v/uscite*100):0;
-    const L=[];
-    L.push(`📊 REPORT SPESE — ${monthName.toUpperCase()}`);L.push("");
-    L.push(`Spese effettuate: ${eur.format(uscite)}`);
-    L.push(`Entrate: ${eur.format(entrate)}`);
-    L.push(saldo>=0?`Avanzo del periodo: ${eur.format(saldo)}`:`Disavanzo del periodo: ${eur.format(-saldo)}`);
-    if(mb>0){const rem=mb-uscite;L.push(rem>=0?`Budget: ${eur.format(uscite)} / ${eur.format(mb)} — rientrato, margine ${eur.format(rem)}`:`Budget: ${eur.format(uscite)} / ${eur.format(mb)} — superato di ${eur.format(-rem)}`);}
-    {
-      const _now=new Date();const _isCur=isCurrentCycleYM(y,m);
-      const _dim=cycleDim(y,m);const _days=_isCur?cycleDayPos(y,m,_now):_dim;
-      const _avg=uscite/(_days||1);
-      const _pc=prevCycle(y,m);
-      const _pl=expenses.filter(e=>inCycleYM(e,_pc.y,_pc.m)&&!isIn(e));
-      const _pout=_pl.reduce((s,e)=>s+e.amount,0);
-      const _pdim=cycleDim(_pc.y,_pc.m);
-      const _pavg=_pl.length?_pout/_pdim:0;
-      L.push(`Spesa giornaliera media: ${eur.format(_avg)}/giorno (su ${_days} giorn${_days===1?"o":"i"})`);
-      if(_pl.length){const _d=_avg-_pavg;const _pct=_pavg?Math.round(_d/_pavg*100):0;L.push(`Periodo precedente: ${eur.format(_pavg)}/giorno · scostamento ${_d>=0?"+ ":"− "}${eur.format(Math.abs(_d))}/giorno${_pavg?` (${_d>=0?"+":"−"}${Math.abs(_pct)}%)`:""}`);}
-      else{L.push("Periodo precedente: nessun dato per il confronto della media giornaliera.");}
-    }
-    L.push("");
-    if(macroArr.length){
-      L.push("— Dove hai speso di più —");
-      macroArr.slice(0,3).forEach(([k,v],i)=>L.push(`${i+1}. ${ml(k)}: ${eur.format(v)} (${pct(v)}%)`));
-      if(voceArr.length)L.push(`Voce singola maggiore: ${vl(voceArr[0][0])} (${eur.format(voceArr[0][1])})`);
-      L.push("");L.push("— Dove hai speso di meno —");
-      const least=macroArr[macroArr.length-1];L.push(`${ml(least[0])}: ${eur.format(least[1])}`);L.push("");
-    }
-    L.push(`— In scadenza nel periodo ${cycleLabelShort(nc.y,nc.m)} —`);
-    if(proj.uscite>0){L.push(`Uscite previste: ${eur.format(proj.uscite)}`);proj.items.filter(i=>i.type!=="in").sort((a,b)=>b.amount-a.amount).slice(0,6).forEach(o=>L.push(`• ${vl(o.sub)}: ${eur.format(o.amount)} (${dayFmt.format(parseYMD(o.date))})`));}
-    else{L.push("Nessuna spesa ricorrente prevista.");}
-    L.push("");L.push("— Analisi e suggerimenti —");
-    const disc=list.filter(e=>!isIn(e)&&["sigarette","pranzi","barbiere","vacanze","resto"].includes((ALL_CATS[e.sub]||{}).macro)).reduce((s,e)=>s+e.amount,0);
-    if(mb>0 && uscite>mb){
-      const over=uscite-mb;
-      L.push(`Hai speso ${eur.format(over)} più dello stipendio. La parte più comprimibile sono sigarette, pranzi, svago e acquisti vari (${eur.format(disc)}): ridurle di circa ${eur.format(Math.min(over,disc||over))} ti riporterebbe dentro lo stipendio.`);
-      if(voceArr[0])L.push(`Tieni d'occhio soprattutto «${vl(voceArr[0][0])}», la voce su cui è andato di più.`);
-    }else if(mb>0){
-      L.push(`Sei rimasto dentro lo stipendio: ottimo. Hai un margine di ${eur.format(mb-uscite)} da poter accantonare.`);
-      if(proj.uscite>mb)L.push(`Attenzione al periodo prossimo: le sole spese fisse previste (${eur.format(proj.uscite)}) superano lo stipendio, conviene mettere da parte un margine.`);
-    }else{
-      L.push("Aggiungi lo stipendio fra le ricorrenti per ricevere indicazioni più precise su quanto puoi spendere.");
-      if(disc>0)L.push(`Le spese personali del periodo sono ${eur.format(disc)}: di solito è la categoria più facile su cui intervenire.`);
-    }
-    if(saldo<0)L.push(`In questo periodo le uscite hanno superato le entrate di ${eur.format(-saldo)}: prova a rientrare nel prossimo limitando le voci non essenziali.`);
-    return {title:`Report spese — ${monthName}`,text:L.join("\n")};
+    // (v271) analisi del periodo come testo: paragrafi realistici con stipendio, spese fatte e in arrivo, voci libere, Ing e Revolut, prossimo periodo
+    const monthName=cycleLabel(y,m),C=cycStr(y,m),t=todayStr(),cur=isCurrentCycleYM(y,m),past=C.e<t,dim=cycleDim(y,m),day=cur?cycleDayPos(y,m,new Date()):dim;
+    const B=v=>"**"+eu0(v)+"**",dF=ds=>{const d=parseYMD(ds);return d.getDate()+" "+MESI3[d.getMonth()];};
+    const S=[];const sec=(ti,col,txt)=>{if(txt&&txt.trim())S.push({ti,col,txt:txt.trim()});};
+    const inc=cycIncome(y,m),O=cycOut(y,m),sp=O.sI+O.sR,ar=O.aI+O.aR,tot=sp+ar,res=inc-tot;
+    const stp=expenses.filter(e=>isIn(e)&&e.sub==="stipendio"&&(()=>{const c=flowCycleOf(e);return c.y===y&&c.m===m;})()).sort((a,b)=>a.date<b.date?-1:1)[0];
+    const lab=k=>(ALL_CATS[k]||{label:k}).label,ml=k=>(MACRO_MAP[k]||{label:k}).label;
+    // 1. stipendio e spese
+    {let s=(past?"Nel periodo sono entrati ":"In questo periodo entrano ")+B(inc)+(stp&&inc>0?" (lo stipendio è arrivato il "+dF(stp.date)+")":"")+". ";
+      if(past)s+="Hai speso in tutto "+B(sp)+": "+(res>=0?"ti sono rimasti "+B(res)+".":"hai speso "+B(-res)+" più di quanto è entrato.");
+      else s+="Finora hai speso "+B(sp)+" e devono ancora uscire "+B(ar)+" di spese già previste, per un totale di "+B(tot)+". "+(res>=0?"A fine periodo, il "+dF(C.e)+", ti resteranno quindi "+B(res)+".":"Con queste spese vai oltre le entrate di "+B(-res)+".");
+      sec("Stipendio e spese","#1F7A4D",s);}
+    // 2. voci libere
+    let f=null;if(cur){try{f=freeCalc();}catch(e){}}
+    if(f&&f.lim>0){const left=f.lim-f.sp,rit=f.sp/Math.max(1,day)*dim;
+      let s="Per le voci libere (spesa, carburante, pranzi, sigarette e il resto) avevi "+B(f.lim)+": ne hai spesi "+B(f.sp)+(left>=0?" e ne restano "+B(left)+". ":", cioè "+B(-left)+" oltre il budget. ");
+      s+="Al ritmo di questi "+day+" giorni arriveresti a "+B(rit)+" a fine periodo, "+(rit>f.lim*1.05?"sopra il budget.":rit<f.lim*0.95?"sotto il budget.":"giusto al budget.")+" ";
+      if(left>0&&res<left)s+="Attenzione però: il limite vero oggi è lo stipendio, quindi puoi spendere ancora "+B(Math.max(0,res))+", non "+B(left)+".";
+      sec("Voci libere","#2F6BFF",s);}
+    // 3. Ing e Revolut
+    if(cur){let gI=null,fI=null,R=null,W=null;try{gI=dGiacToday();}catch(e){}try{const g=giacFinePayload();fI=g?g.fine:null;}catch(e){}try{R=revPayload();W=revWidget(R);}catch(e){}
+      const giro=giroDates(ymd(new Date(C.b.start-86400000)),C.e),gA=giro.length*((giroCfg()||{}).amount||0);
+      const rv=plannedItemsFor(y,m).filter(x=>x.type!=="in"&&x.rev).sort((a,b)=>b.amount-a.amount).slice(0,3).map(x=>lab(x.sub));
+      let s="";if(gI!=null)s+="Su Ing oggi hai "+B(gI)+(fI!=null?" e al "+dF(C.e)+" ne avrai "+B(fI):"")+"; in questo periodo Ing paga "+B(O.sI+O.aI)+" di spese. ";
+      if(R&&R.oggi!=null)s+="Su Revolut hai "+B(R.oggi)+" e arriverai al "+dF(C.e)+" con "+B(R.fine)+": Revolut paga "+B(O.sR+O.aR)+(rv.length?" ("+rv.join(", ")+"…)":"")+". ";
+      if(gA)s+="Il "+giro.map(dF).join(", ")+" Ing manda "+B(gA)+" a Revolut: è un giroconto, non una spesa. ";
+      if(R&&R.min)s+="Nei prossimi mesi Revolut non scende mai sotto "+B(R.min.v)+" (il "+dF(R.min.d)+")"+(R.min.v<0?", quindi andrebbe in rosso: va sistemato.":", quindi tutte le scadenze sono coperte.")+" ";
+      if(W&&W.inc!=null)s+=W.inc>0.5?"Nel salvadanaio Revolut hai "+B(W.inc)+" da spendere senza toccare le scadenze.":"Il salvadanaio Revolut per ora è vuoto: i soldi su Revolut servono alle scadenze.";
+      sec("Ing e Revolut","#5B3FD0",s);}
+    // 4. dove sono andati i soldi
+    {const mt={};expenses.forEach(e=>{if(isIn(e)||!e.date||e.date<C.s||e.date>C.e||e.date>t)return;const mk=(ALL_CATS[e.sub]||{macro:"varie"}).macro;mt[mk]=(mt[mk]||0)+e.amount;});
+      const mA=Object.entries(mt).sort((a,b)=>b[1]-a[1]);
+      if(mA.length){const big=expenses.filter(e=>!isIn(e)&&e.date&&e.date>=C.s&&e.date<=C.e&&e.date<=t).sort((a,b)=>b.amount-a.amount)[0];
+        let s="La voce più pesante "+(past?"":"finora ")+"è "+ml(mA[0][0])+" con "+B(mA[0][1])+", il "+Math.round(mA[0][1]/Math.max(sp,1)*100)+"% di quello che hai speso";
+        if(mA.length>1)s+="; seguono "+mA.slice(1,3).map(([k,v])=>ml(k)+" ("+B(v)+")").join(" e ");
+        s+=". "+(big?"La spesa singola più alta è "+(big.merchant||lab(big.sub))+", "+B(big.amount)+" il "+dF(big.date)+".":"");
+        sec(past?"Dove sono andati i soldi":"Dove sono andati finora","#A86F0E",s);}}
+    // 5. confronto a parità di giorni
+    {const pc=prevCycle(y,m),P=cycStr(pc.y,pc.m),cut=ymd(new Date(P.b.start.getFullYear(),P.b.start.getMonth(),P.b.start.getDate()+day-1));
+      const os=(a,b)=>expenses.reduce((v,e)=>v+(!isIn(e)&&e.date&&e.date>=a&&e.date<=b?e.amount:0),0),nowV=os(C.s,cur?t:C.e),pv=os(P.s,cur?(cut<P.e?cut:P.e):P.e);
+      if(pv>0.5){const d=Math.round((nowV-pv)/pv*100);
+        sec("Confronto","#57534A",(cur?"Nei primi "+day+" giorni hai speso "+B(nowV)+", contro "+B(pv)+" negli stessi giorni del periodo scorso":"Hai speso "+B(nowV)+", contro "+B(pv)+" del periodo scorso")+": "+(d<=-3?"il "+Math.abs(d)+"% in meno.":d>=3?"il "+d+"% in più.":"più o meno lo stesso."));}}
+    // 6. prossimo periodo
+    {const nc=nextCycle(y,m),N=cycStr(nc.y,nc.m),P=plannedItemsFor(nc.y,nc.m).filter(x=>x.type!=="in"),tR=P.filter(x=>x.rev).reduce((a,x)=>a+x.amount,0),tI=P.filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0);
+      const incN=cycIncome(nc.y,nc.m),gN=giroDates(ymd(new Date(N.b.start-86400000)),N.e).length*((giroCfg()||{}).amount||0),lib=incN-gN-tI;let lim=0;try{lim=(freeCalc()||{}).lim||0;}catch(e){}
+      const big=P.slice().sort((a,b)=>b.amount-a.amount).slice(0,3).map(x=>lab(x.sub)+" "+B(x.amount)+" il "+dF(x.date));
+      let s="Nel periodo "+cycleLabelShort(nc.y,nc.m)+" entrano "+B(incN)+". Revolut pagherà "+B(tR)+" di ricorrenti"+(gN?", coperte dal bonifico di "+B(gN):"")+"; Ing ne pagherà "+B(tI)+". ";
+      if(big.length)s+="Le più grosse: "+big.join(", ")+". ";
+      if(gN)s+="Tolti bonifico e ricorrenti, su Ing resteranno "+B(lib)+" per le voci libere"+(lim?(lib>=lim?", cioè "+B(lib-lim)+" sopra il budget di "+B(lim)+".":", meno del budget di "+B(lim)+": mancano "+B(lim-lib)+"."):".");
+      sec("Prossimo periodo","#E8742C",s);}
+    // 7. in sintesi
+    {let s="";if(!past){if(res<0)s="Con le spese già previste vai oltre le entrate di "+B(-res)+": conviene fermare le spese non necessarie fino al "+dF(C.e)+".";else if(res<100)s="Il margine fino al "+dF(C.e)+" è stretto: "+B(res)+". Meglio spendere solo il necessario.";else s="Fino al "+dF(C.e)+" hai un margine di "+B(res)+" dopo tutte le spese previste.";}
+      else s=res>=0?"Periodo chiuso con "+B(res)+" di avanzo.":"Periodo chiuso con "+B(-res)+" di disavanzo.";
+      if(f&&f.lim>0){const rit=f.sp/Math.max(1,day)*dim;if(rit>f.lim*1.05)s+=" Le voci libere corrono: al ritmo di oggi superi il budget di "+B(rit-f.lim)+".";else s+=" Le voci libere sono sotto controllo.";}
+      sec("In sintesi","#14130F",s);}
+    const plain=x=>x.replace(/\*\*/g,""),html=x=>esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
+    const L=["ANALISI DEL PERIODO · "+monthName.toUpperCase()+(cur?" · giorno "+day+" di "+dim:""),""];
+    S.forEach(x=>{L.push(x.ti.toUpperCase());L.push(plain(x.txt));L.push("");});
+    const H='<div class="rp-h"><span>'+esc(monthName)+'</span><b>'+(cur?'giorno '+day+' di '+dim:past?'chiuso':'da venire')+'</b></div>'+S.map(x=>'<div class="rp-s'+(x.ti==="In sintesi"?' sum':'')+'" style="--rc:'+x.col+'"><div class="rp-t">'+esc(x.ti)+'</div><p>'+html(x.txt)+'</p></div>').join("");
+    return {title:`Analisi del periodo — ${monthName}`,text:L.join("\n").trim(),html:H};
   }
 
   function reportDue(){
