@@ -3626,6 +3626,11 @@
     while(guard<6000){const ef=recEff(r,occ);if(ef>=b.endExcl)break;guard++;if(ef>=b.start&&!recSkip(r,ymd(ef))){const ds=ymd(ef);res.push({date:ds,amount:r.amount,sub:r.sub,type:r.type||"out",rev:recRev(r,ds)});}occ=addMonthsClamped(occ,step,anchorDay);}
     return res;
   }
+  // (v269) riquadri «Le paga Revolut / Le paga Ing» ed elenco diviso per conto
+  function contoSplitHTML(L){const R=L.filter(o=>o.rev),I=L.filter(o=>!o.rev),sm=X=>X.reduce((a,o)=>a+o.amount,0),tR=sm(R),tI=sm(I);
+    const row=o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub,macro:"varie"};const mm=MACRO_MAP[c.macro]||{color:"#999",label:""};const d=parseYMD(o.date);return `<div class="planned-row"><span class="pl-ico" style="background:${mm.color}22;color:${mm.color}">${c.icon}</span><span class="pl-main"><b>${esc(c.label)}</b><small>${dayFmt.format(d)}${o.note?" · "+esc(o.note):""}</small></span><span class="pl-amt">${eur.format(o.amount)}</span></div>`;};
+    return {split:`<div class="fa-split"><div class="fa-p rv"><span>💳 Le paga Revolut</span><b>${eur.format(tR)}</b><small>${R.length} ${R.length===1?"spesa":"spese"}</small></div><div class="fa-p ig"><span>🏦 Le paga Ing</span><b>${eur.format(tI)}</b><small>${I.length} ${I.length===1?"spesa":"spese"}</small></div></div>`,
+      list:(R.length?`<div class="fa-gh rv"><span>💳 Revolut</span><b>${eur.format(tR)}</b></div>`+R.map(row).join(""):"")+(I.length?`<div class="fa-gh ig"><span>🏦 Ing</span><b>${eur.format(tI)}</b></div>`+I.map(row).join(""):"")};}
   function plannedItemsFor(y,m){
     const today=todayStr();const res=[];
     recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,m).forEach(o=>{if(o.date>today)res.push({date:o.date,amount:o.amount,sub:o.sub,type:o.type||"out",note:r.note||"",rev:recRev(r,o.date)});});});
@@ -4295,8 +4300,7 @@
         $("plannedTotal").textContent=eur.format(ptot);
         const cc3=currentCycle();
         const fut=cursor.getFullYear()>cc3.y||(cursor.getFullYear()===cc3.y&&cursor.getMonth()>cc3.m);
-        $("plannedSub").textContent=fut?`Nel periodo ${cycleLabelShort(cursor.getFullYear(),cursor.getMonth())} sono già in programma queste spese ricorrenti:`:"Più avanti in questo periodo sono già in programma:";
-        $("plannedList").innerHTML=pout.map(o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub,macro:"varie"};const mm=MACRO_MAP[c.macro]||{color:"#999",label:""};const d=parseYMD(o.date);return `<div class="planned-row"><span class="pl-ico" style="background:${mm.color}22;color:${mm.color}">${c.icon}</span><span class="pl-main"><b>${esc(c.label)}</b><small>${mm.label} · ${dayFmt.format(d)}${o.note?" · "+esc(o.note):""}</small></span><span class="pl-amt">${eur.format(o.amount)}</span></div>`;}).join("");
+        {const H=contoSplitHTML(pout);$("plannedSub").innerHTML=(fut?`Nel periodo ${cycleLabelShort(cursor.getFullYear(),cursor.getMonth())} sono già in programma queste spese ricorrenti:`:"Più avanti in questo periodo sono già in programma:")+H.split;$("plannedList").innerHTML=H.list;}
       }else plannedCard.classList.add("hidden");
     }
 
@@ -4310,12 +4314,7 @@
       if(faPNext.length){
         faCard.classList.remove("hidden");
         const faTot=faPNext.reduce((s,o)=>s+o.amount,0);
-        // (v269) chi le paga: Revolut (dal bonifico) o Ing (dallo stipendio)
-        const faR=faPNext.filter(o=>o.rev),faI=faPNext.filter(o=>!o.rev),faSum=L=>L.reduce((a,o)=>a+o.amount,0),faTR=faSum(faR),faTI=faSum(faI);
-        $("faTitle").innerHTML=`<span class="fa-k">Prossimo periodo · ${cycleLabelShort(fc.y,fc.m)}</span><span class="fa-h">Spese ricorrenti già previste</span><span class="fa-v">${eur.format(faTot)}</span>`+
-          `<div class="fa-split"><div class="fa-p rv"><span>💳 Le paga Revolut</span><b>${eur.format(faTR)}</b><small>${faR.length} ${faR.length===1?"spesa":"spese"} · dal bonifico</small></div><div class="fa-p ig"><span>🏦 Le paga Ing</span><b>${eur.format(faTI)}</b><small>${faI.length} ${faI.length===1?"spesa":"spese"} · dallo stipendio</small></div></div>`;
-        const faRow=o=>{const c=ALL_CATS[o.sub]||{icon:"•",label:o.sub,macro:"varie"};const mm=MACRO_MAP[c.macro]||{color:"#999",label:""};const d=parseYMD(o.date);return `<div class="planned-row"><span class="pl-ico" style="background:${mm.color}22;color:${mm.color}">${c.icon}</span><span class="pl-main"><b>${esc(c.label)}</b><small>${dayFmt.format(d)}${o.note?" · "+esc(o.note):""}</small></span><span class="pl-amt">${eur.format(o.amount)}</span></div>`;};
-        $("faList").innerHTML=(faR.length?`<div class="fa-gh rv"><span>💳 Revolut</span><b>${eur.format(faTR)}</b></div>`+faR.map(faRow).join(""):"")+(faI.length?`<div class="fa-gh ig"><span>🏦 Ing</span><b>${eur.format(faTI)}</b></div>`+faI.map(faRow).join(""):"");
+        {const H=contoSplitHTML(faPNext);$("faTitle").innerHTML=`<span class="fa-k">Prossimo periodo · ${cycleLabelShort(fc.y,fc.m)}</span><span class="fa-h">Spese ricorrenti già previste</span><span class="fa-v">${eur.format(faTot)}</span>`+H.split;$("faList").innerHTML=H.list;}
         let faAdv=0;expenses.forEach(e=>{if(isIn(e)&&e.date&&!inCycleYM(e,fc.y,fc.m)){const c=flowCycleOf(e);if(c.y===fc.y&&c.m===fc.m)faAdv+=e.amount;}});const faProjIn=projectedMonth(fc.y,fc.m).entrate+faAdv;   // + stipendio già arrivato in anticipo
         const faMset={};let faTin=0;expenses.forEach(e=>{if(isIn(e)){const cc=cycleOfDate(parseYMD(e.date));faMset[cc.y+"-"+cc.m]=1;faTin+=e.amount;}});
         const faNmonths=Object.keys(faMset).length||1;let faAvgIn=faTin/faNmonths;try{const _ic=(dSimulate()||{}).incM||0;if(_ic)faAvgIn=_ic-t13InInc()+t13Monthly();}catch(e){}
