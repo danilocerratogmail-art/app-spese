@@ -946,7 +946,7 @@ const STEP={monthly:1,bimonthly:2,quarterly:3,yearly:12};
 const MAC=Object.fromEntries(MACROS.map(m=>[m.key,m])),CAT=Object.fromEntries([...SUBS,...INCOMES].map(c=>[c.key,c]));
 const PAL={canoni:"#3560C4",utenze:"#D2862A",supermarket:"#2F8F5B",trasporti:"#2B8FA8",servizi:"#7457C8",personali:"#C2508F",ecommerce:"#B8862A",carta_credito:"#5E548E",paghetta_giulia:"#A0466F",varie:"#8C8170"};
 const EX=RAW_EX.map(a=>({id:a[0],date:a[1],sub:a[2],amount:a[3],type:a[4],merchant:a[5],note:a[6],rid:a[7],loc:Array.isArray(a[8])?{lat:a[8][0],lng:a[8][1],label:a[8][2]}:null,rev:!!a[9],revTx:a[10]||null,link:a[11]||""}));
-const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0,revFrom:a[9]||"",skip:a[10]||[]}));
+const RC=RAW_RC.map(a=>({id:a[0],sub:a[1],amount:a[2],freq:a[3],start:a[4],active:a[5],type:a[6],note:a[7],decDay:a[8]||0,revFrom:a[9]||"",skip:a[10]||[],merchant:a[11]||""}));
 const isIn=e=>e.type==="in";
 const lab=s=>(CAT[s]||{label:s}).label,ico=s=>(CAT[s]||{icon:"•"}).icon,macOf=s=>(CAT[s]||{macro:"varie"}).macro;
 function cyc(s){const d=pd(s);let y=d.getFullYear(),m=d.getMonth();if(d.getDate()<CS){m--;if(m<0){m=11;y--}}return y*12+m}
@@ -1847,38 +1847,54 @@ function rxParse(text){const R0=csvRows(text.replace(/^\uFEFF/,""));if(R0.length
   return R0.slice(1).map(r=>{const st=nrm(r[iSt]||"completato"),start=(r[iS]||"").trim();return {tipo:(r[iT]||"").trim(),start,date:start.slice(0,10),desc:(r[iD]||"").trim(),amt:num(r[iA]),fee:num(r[iC]),cur:(r[iV]||"EUR").trim(),st,bal:(r[iB]||"").trim()===""?null:num(r[iB])}})
    .filter(x=>/^\d{4}-\d{2}-\d{2}/.test(x.date)&&!/rifiutat|annullat|revert|declin|fallit/.test(x.st)&&(!x.cur||x.cur==="EUR"))}
 function rxMatch(rows){const used=new Set(),RV=EX.filter(e=>e.rev);const have=new Set(EX.map(e=>e.revTx).filter(Boolean));
-  const dd=(a,b)=>Math.abs((pd(a)-pd(b))/864e5);
+  /* (v273) controllo di solidità: importo plausibile per le correzioni, movimenti in sospeso che cambiano importo, pagamenti anticipati di una ricorrente */
+  const dd=(a,b)=>Math.abs((pd(a)-pd(b))/864e5),ok=(a,b)=>b>0&&a>=b*0.4&&a<=b*2.5;
   const sim=(desc,e)=>{const d=nrm(desc),w=[nrm(e.merchant),nrm(e.note),nrm(lab(e.sub))].filter(Boolean);return w.some(x=>x&&(d.includes(x)||x.includes(d)||x.split(" ").some(t=>t.length>=4&&d.includes(t))))};
+  const kd=k=>{const p=String(k).split("|");return {start:p[0]||"",amt:parseFloat(p[1]),desc:p.slice(2).join("|")}};
   return rows.map(r=>{const net=r.amt-r.fee,key=r.start+"|"+net.toFixed(2)+"|"+nrm(r.desc);const o={...r,net,key,pend:/sospes|pending/.test(r.st)};
     if(have.has(key)){o.k="dup";return o}
+    // stesso movimento già importato quando era in sospeso, con un importo un po' diverso: si corregge, non si aggiunge di nuovo
+    const pv=EX.find(e=>e.revTx&&!/^ing\|/.test(e.revTx)&&!used.has(e.id)&&(()=>{const q=kd(e.revTx);return q.start===r.start&&q.desc===nrm(r.desc)&&Math.abs(q.amt-net)>0.005&&Math.sign(q.amt)===Math.sign(net)})());
+    if(pv){used.add(pv.id);if(o.pend||Math.abs(Math.abs(net)-pv.amount)<0.005){o.k="dup";return o}o.k="fix";o.e=pv;o.on=true;o.was=true;return o}
     if(net>0){o.k=/ricarica|top/i.test(r.tipo)||/pagamento da danilo cerrato/i.test(r.desc)?"giro":"in";o.on=o.k==="in";o.sub="entrate_extra";o.name=r.desc;return o}
     const out=-net,cand=RV.filter(e=>!isIn(e)&&!used.has(e.id)&&!e.revTx&&dd(e.date,r.date)<=4);
-    let m=cand.find(e=>Math.abs(e.amount-out)<0.01&&dd(e.date,r.date)<=4);
+    let m=cand.find(e=>Math.abs(e.amount-out)<0.01);
     if(m){used.add(m.id);o.k="ok";o.e=m;return o}
-    m=cand.filter(e=>e.rid&&sim(r.desc,e)).sort((a,b)=>dd(a.date,r.date)-dd(b.date,r.date))[0];
+    m=cand.filter(e=>e.rid&&sim(r.desc,e)&&ok(out,e.amount)).sort((a,b)=>dd(a.date,r.date)-dd(b.date,r.date))[0];
     if(m){used.add(m.id);o.k="fix";o.e=m;o.on=true;return o}
-    o.k="new";o.on=true;o.name=r.desc.replace(/^pagamento (con carta )?(a|presso) /i,"");o.sub=(()=>{try{return P.__nxGuessSub(o.name)}catch(e){return null}})()||"varie";return o})}
+    o.k="new";o.on=true;o.name=r.desc.replace(/^pagamento (con carta )?(a|presso) /i,"");
+    // pagamento fatto prima della data prevista di una ricorrente Revolut: prende la sua sottovoce, così l'app lo collega e non lo conta due volte
+    const T=pd(r.date),hi=new Date(T.getFullYear(),T.getMonth(),T.getDate()+45);
+    const pl=RC.filter(c=>c.active&&c.type!=="in"&&c.revFrom&&out>=c.amount*0.7&&out<=c.amount*1.5&&sim(r.desc,{merchant:c.merchant,note:c.note,sub:c.sub})).map(c=>{const H2=c.freq==="monthly"?new Date(T.getFullYear(),T.getMonth(),T.getDate()+5):hi,d=occ(c,pd(ymd(new Date(T.getFullYear(),T.getMonth(),T.getDate()-4))),H2).find(x=>x>=c.revFrom&&!EX.some(e=>e.rid===c.id&&e.date===x));return d?{c,d}:null}).filter(Boolean).sort((a,b)=>a.d<b.d?-1:1)[0];
+    if(pl){o.sub=pl.c.sub;o.name=pl.c.merchant||o.name;o.plan=pl;return o}
+    o.sub=(()=>{try{return P.__nxGuessSub(o.name)}catch(e){return null}})()||"varie";return o})}
 function rxImpDraw(){const el=$("#rxImpOut");if(!RXI){el.innerHTML="";return}const L=RXI.rows,cnt=k=>L.filter(x=>x.k===k).length;
   const opts=sel=>SUBS.filter(c=>c.macro!=="entrate").slice().sort((a,b)=>a.label.localeCompare(b.label)).map(c=>'<option value="'+c.key+'"'+(c.key===sel?" selected":"")+'>'+c.icon+' '+esc(c.label)+'</option>').join("");
   const T={ok:["t-ok","✓ Già in app"],fix:["t-fix","Importo diverso"],new:["t-new","Da aggiungere"],giro:["t-giro","Giroconto, non è una spesa"],in:["t-new","Entrata"],dup:["t-dup","Già importato"]};
-  el.innerHTML='<div class="rxi-sum"><div><b class="n">'+E2(RXI.saldo)+'</b><span>saldo dall\'estratto'+(RXI.pend?' (con '+E2(-RXI.pend)+' in sospeso)':'')+'</span></div><div><b>'+cnt("ok")+'</b><span>già in app</span></div><div><b>'+cnt("fix")+'</b><span>importi da correggere</span></div><div><b>'+(cnt("new")+cnt("in"))+'</b><span>da aggiungere</span></div><div><b>'+cnt("giro")+'</b><span>giroconti</span></div></div>'+
+  el.innerHTML='<div class="rxi-sum"><div><b class="n">'+(RXI.old?'—':E2(RXI.saldo))+'</b><span>'+(RXI.old?(RXI.rows.every(x=>x.k==="dup"||x.k==="giro")?'tutti i movimenti sono già importati: il saldo non cambia':'file più vecchio dell\'ultimo importato (movimenti fino al '+fd(RXI.maxImp)+'): il saldo non cambia'):'saldo dall\'estratto')+(RXI.pend?' (con '+E2(-RXI.pend)+' in sospeso)':'')+(RXI.after?' · '+E2(RXI.after)+' di spese segnate in app dopo il '+fd(RXI.lastD):'')+'</span></div><div><b>'+cnt("ok")+'</b><span>già in app</span></div><div><b>'+cnt("fix")+'</b><span>importi da correggere</span></div><div><b>'+(cnt("new")+cnt("in"))+'</b><span>da aggiungere</span></div><div><b>'+cnt("giro")+'</b><span>giroconti</span></div></div>'+
    L.map((x,i)=>{const [c,t]=T[x.k];const tick=(x.k==="fix"||x.k==="new"||x.k==="in")?'<input type="checkbox" data-on="'+i+'"'+(x.on?" checked":"")+'>':'<span></span>';
      let extra="";if(x.k==="ok")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' · '+fd(x.e.date)+'</div>';
-     if(x.k==="fix")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' del '+fd(x.e.date)+': in app '+E2(x.e.amount)+' → reale <b>'+E2(-x.net)+'</b> (solo questo addebito)</div>';
+     if(x.k==="fix")extra='<div class="d">'+esc(x.e.merchant||lab(x.e.sub))+' del '+fd(x.e.date)+': in app '+E2(x.e.amount)+' → reale <b>'+E2(Math.abs(x.net))+'</b> '+(x.was?'(era in sospeso)':'(solo questo addebito)')+'</div>';
+     if(x.k==="new"&&x.plan)extra+='<div class="d">Pagamento di «'+esc(x.plan.c.merchant||lab(x.plan.c.sub))+'» previsto il '+fd(x.plan.d)+': lo collego, non conta due volte</div>';
      if(x.k==="new"||x.k==="in")extra='<div class="rxi-ed"><input type="text" data-nm="'+i+'" value="'+esc(x.name)+'"><select data-sb="'+i+'">'+(x.k==="in"?INCOMES.map(c=>'<option value="'+c.key+'"'+(c.key===x.sub?" selected":"")+'>'+c.icon+' '+esc(c.label)+'</option>').join(""):opts(x.sub))+'</select></div>';
      return '<div class="rxi-row">'+tick+'<div class="d">'+fd(x.date)+' '+x.date.slice(0,4)+(x.pend?' · in sospeso':'')+'</div><div>'+esc(x.desc)+'<br><span class="t '+c+'">'+t+'</span>'+extra+'</div><div class="a n" style="color:'+(x.net>0?"var(--ok)":"inherit")+'">'+(x.net>0?"+":"")+E2(x.net)+'</div></div>'}).join("")+
-   '<div class="rxi-go"><button class="y" id="rxImpGo">Applica e riallinea il saldo a '+E2(RXI.saldo)+'</button><button class="n" id="rxImpNo">Annulla</button></div>';
+   '<div class="rxi-go"><button class="y" id="rxImpGo">'+(RXI.old?'Applica senza toccare il saldo':'Applica e riallinea il saldo a '+E2(RXI.saldo))+'</button><button class="n" id="rxImpNo">Annulla</button></div>';
   $$("#rxImpOut [data-on]").forEach(b=>b.onchange=()=>{L[+b.dataset.on].on=b.checked});
   $$("#rxImpOut [data-nm]").forEach(b=>b.oninput=()=>{L[+b.dataset.nm].name=b.value});
   $$("#rxImpOut [data-sb]").forEach(b=>b.onchange=()=>{L[+b.dataset.sb].sub=b.value});
   $("#rxImpNo").onclick=()=>{RXI=null;rxImpDraw()};
-  $("#rxImpGo").onclick=()=>{const op={add:[],fix:[],conf:[],saldo:RXI.saldo};
-    L.forEach(x=>{if(x.k==="ok")op.conf.push({id:x.e.id,revTx:x.key});else if(x.k==="fix"&&x.on)op.fix.push({id:x.e.id,amount:-x.net,revTx:x.key});
+  $("#rxImpGo").onclick=()=>{const op={add:[],fix:[],conf:[],saldo:RXI.old?undefined:RXI.saldo};
+    L.forEach(x=>{if(x.k==="ok")op.conf.push({id:x.e.id,revTx:x.key});else if(x.k==="fix"&&x.on)op.fix.push({id:x.e.id,amount:Math.abs(x.net),revTx:x.key});
       else if((x.k==="new"||x.k==="in")&&x.on)op.add.push({date:x.date,amount:Math.abs(x.net),sub:x.sub,merchant:x.name,note:"",type:x.k==="in"?"in":"out",revTx:x.key})});
-    try{const r=P.__nxRevImport(op);toast("Estratto applicato: "+r.a+" aggiunte, "+r.f+" corrette, saldo "+E2(RXI.saldo));setTimeout(()=>{location.hash="#rx";location.reload()},900)}catch(e){console.error(e);toast("Non riuscito")}}}
+    try{const r=P.__nxRevImport(op);toast("Estratto applicato: "+r.a+" aggiunte, "+r.f+" corrette"+(RXI.old?"":", saldo "+E2(RXI.saldo)));setTimeout(()=>{location.hash="#rx";location.reload()},900)}catch(e){console.error(e);toast("Non riuscito")}}}
 $("#rxImpF").onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const rows=rxParse(String(rd.result));if(!rows.length)throw new Error("Nessun movimento in euro");
     const done=rows.filter(x=>!/sospes|pending/.test(x.st)&&x.bal!=null),last=done.length?done.slice().sort((a,b)=>a.start<b.start?-1:1).pop().bal:(REV&&REV.oggi)||0,pend=rows.filter(x=>/sospes|pending/.test(x.st)).reduce((a,x)=>a+(x.amt-x.fee),0);
-    RXI={rows:rxMatch(rows).sort((a,b)=>a.start<b.start?1:-1),saldo:Math.round((last+pend)*100)/100,pend:Math.round(pend*100)/100};rxImpDraw();$("#rxImpOut").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){toast(e.message||"File non letto")}ev.target.value=""};rd.readAsText(f)};
+    const RR=rxMatch(rows),lastD=rows.reduce((a,x)=>x.date>a?x.date:a,""),inF=new Set(RR.filter(x=>x.e).map(x=>x.e.id));
+    /* (v273) spese Revolut registrate in app dopo l'ultimo movimento del file (non ancora nell'estratto): il saldo del file non le contiene ancora */
+    const after=EX.filter(e=>e.rev&&!e.revTx&&!inF.has(e.id)&&e.date>lastD&&e.date<=TODAY).reduce((a,e)=>a+(isIn(e)?e.amount:-e.amount),0);
+    // un file più vecchio dell'ultimo già importato non deve riportare indietro il saldo
+    const maxImp=EX.reduce((a,e)=>e.revTx&&!/^ing\|/.test(e.revTx)&&e.revTx.slice(0,10)>a?e.revTx.slice(0,10):a,""),old=!!maxImp&&(lastD<maxImp||(lastD<=maxImp&&RR.every(x=>x.k==="dup"||x.k==="giro")));
+    RXI={rows:RR.sort((a,b)=>a.start<b.start?1:-1),saldo:old?null:Math.round((last+pend+after)*100)/100,pend:Math.round(pend*100)/100,after:Math.round(after*100)/100,lastD,old,maxImp};rxImpDraw();$("#rxImpOut").scrollIntoView({behavior:"smooth",block:"start"})}catch(e){toast(e.message||"File non letto")}ev.target.value=""};rd.readAsText(f)};
 
 /* (v263) ====== Ing dynamics: tutto quello che riguarda solo il conto Ing Direct ====== */
 const IGC={ing:"#FF7A2F",amb:"#FFB547",rev:"#9B82FF",tel:"#5AA9FF",tp:"#E6C84F",lib:"#3DDC97",fix:"#A79482",bad:"#FF6B5A",man:"#C7A27A"};
