@@ -1921,7 +1921,7 @@ function drawIgRiver(){const b=cb(CUR+1),gi=GIRO?giroIn(b.s,b.e).length*GIRO.amo
   $("#igRv").innerHTML=riverSvg(inc,"Stipendio",IGC.ing,items,"i");
   const sum=items.reduce((a,o)=>a+o.v,0),d=inc-sum,t13=D.t13||0;
   $("#igRvV").innerHTML=d<-.5?'<div class="igp bad"><b class="n">−'+E(-d)+'</b> al mese oltre lo stipendio · '+(t13>=-d?'li copre la tredicesima ('+E(t13)+' al mese)':'escono dalla giacenza Ing')+'</div>':'<div class="igp ok"><b class="n">+'+E(d)+'</b> al mese restano su Ing</div>';
-  $("#igRvN").textContent="Stipendio previsto "+E(inc)+". Bonifico, "+G.fx.map(o=>o.g.label.toLowerCase()).join(", ")+(G.fx.length?" e ":"")+"voci libere con i budget del piano: è quanto serve, non quanto hai già speso."}
+  $("#igRvN").textContent=""}
 function drawIgCard(){const sec=$("#s-igcc"),L=upcoming(tom,dAdd(tday,45)).filter(x=>!x.rev&&pd(x.date).getDate()===10);
   if(!L.length){sec.style.display="none";return}sec.style.display="";const d0=L[0].date,M=L.filter(x=>x.date===d0),t=M.reduce((a,x)=>a+x.amount,0),wd=["dom","lun","mar","mer","gio","ven","sab"][pd(d0).getDay()];
   $("#igCcV").textContent=E2(t);$("#igCcD").innerHTML='<small>'+wd.toUpperCase()+'</small>'+fd(d0);
