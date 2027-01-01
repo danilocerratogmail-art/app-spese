@@ -4530,7 +4530,7 @@ html,body{transition:background .45s ease}
         const faAv=$("faAvail");
         if(faIncomeRef>0){
           const avail=faIncomeRef-faTot;
-          $("faAvailLabel").textContent=faProjIn>0?`Dello stipendio di ${eu0(faIncomeRef)} ti resterebbero`:`Di stipendio e tredicesima (${eur.format(faIncomeRef)}) ti resterebbero circa`;
+          const faSM=new Date(cycleBoundsYM(fc.y,fc.m).endExcl-86400000).toLocaleDateString("it-IT",{month:"long",year:"numeric"});$("faAvailLabel").textContent=faProjIn>0?`Dello stipendio di ${faSM} (${eu0(faIncomeRef)}) ti resterebbero`:`Di stipendio e tredicesima di ${faSM} (${eur.format(faIncomeRef)}) ti resterebbero circa`;
           faAv.textContent=(avail>=0?"":"− ")+eur.format(Math.abs(avail));faAv.style.color="";faAv.parentNode.classList.toggle("neg",avail<0);
           $("faNote").textContent=avail>=0?"per tutte le altre spese":"le ricorrenti superano lo stipendio";
         }else{
