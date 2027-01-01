@@ -3788,7 +3788,7 @@ html,body{transition:background .45s ease}
     // --- il periodo in 4 numeri
     const inc=cycIncome(y,m),O=cycOut(y,m),sp=O.sI+O.sR,ar=O.aI+O.aR,tot=sp+ar,res=inc-tot,fut=C.s>t;
     $("pdNums").innerHTML='<div class="v2k">Il periodo · '+cycleLabelShort(y,m)+(cur?' · in corso':fut?' · da venire':' · chiuso')+'</div><div class="v2h">Entrate e uscite</div>'+
-      '<div class="v2grid4"><div class="v2t in"><span>Entrate</span><b>'+eur.format(inc)+'</b></div><div class="v2t sp"><span>Speso</span><b>'+eur.format(sp)+'</b></div><div class="v2t ar"><span>In arrivo</span><b>'+eur.format(ar)+'</b></div><div class="v2t '+(res<0?'neg':'ok')+'"><span>'+(res<0?'Disavanzo':'Avanzo')+'</span><b>'+(res<0?'− ':'+ ')+eur.format(Math.abs(res))+'</b></div></div>'+
+      '<div class="v2grid4"><div class="v2t in"><span>Entrate</span><b>'+eur.format(inc)+'</b></div><div class="v2t sp"><span>Speso</span><b>'+eur.format(sp)+'</b></div><div class="v2t ar"><span>Spese in arrivo</span><b>'+eur.format(ar)+'</b></div><div class="v2t '+(res<0?'neg':'ok')+'"><span>'+(res<0?'Disavanzo':'Avanzo')+'</span><b>'+(res<0?'− ':'+ ')+eur.format(Math.abs(res))+'</b></div></div>'+
       v2Bar([[O.sI,V2I],[O.sR,V2R],[O.aI,V2I,"h"],[O.aR,V2R,"h"],[Math.max(0,res),"#2FB673"]],Math.max(inc,tot))+
       '<div class="v2leg"><span><i style="background:'+V2I+'"></i>Ing</span><span><i style="background:'+V2R+'"></i>Revolut</span><span><i class="h" style="background:#8A8475"></i>in arrivo</span><span><i style="background:#2FB673"></i>avanzo</span></div>'+
       '<button class="v2gear" id="pdEdit" aria-label="Impostazioni del periodo">⚙︎</button>';
