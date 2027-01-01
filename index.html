@@ -724,6 +724,7 @@ html,body{transition:background .45s ease}
 #app>header{order:0}#tabBar{order:1;margin-bottom:4px}
 #tabBar{top:0!important;z-index:30!important;transition:padding .2s}#tabBar::before{content:"";position:absolute;top:0;bottom:0;left:-50vw;right:-50vw;background:inherit;z-index:-1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#tabBar.stuck{padding-top:calc(10px + env(safe-area-inset-top))!important;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 #customizeCard{display:none!important}
+#anSoldi .v2col.now .v2stk{outline:none!important}#anSoldi .v2col.now .v2stk i{box-shadow:0 0 0 2px #F2F4F8}#anSoldi .v2col.fut .v2stk{opacity:1!important}#anSoldi .v2col.fut .v2stk i{opacity:.42}#anSoldi .v2stk b{display:block;text-align:center;margin-bottom:3px;font-size:10.5px;color:#F2F4F8}#anSoldi .v2col:first-child .v2stk b{text-align:left}#anSoldi .v2col:last-child .v2stk b{text-align:right;margin-left:-40px}
 #macroChips .mgrp{display:block;font-size:13px!important;letter-spacing:.1em!important;color:#0B0E14!important;background:var(--gc);padding:7px 12px;border-radius:10px;margin:14px 0 2px!important}#macroChips .mgrp:first-child{margin-top:2px!important}
 #leftSpendCard{display:none!important}
 #anNext .nx2hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
@@ -3843,7 +3844,7 @@ html,body{transition:background .45s ease}
     const mx=Math.max(1,...cols.map(c=>Math.max(0,c.i)+Math.max(0,c.r))),tot=(gI||0)+(gR||0),last=cols[cols.length-1],first=cols[0];
     const lbl=v=>"€ "+thou(String(Math.round(v)));
     el.innerHTML='<div class="v2k">Soldi nel tempo · ogni 22</div><div class="v2h">Oggi hai, fra Ing e Revolut</div><div class="v2big">'+eur.format(tot)+'</div><div class="v2cs">🏦 Ing '+eur.format(gI||0)+' · 💳 Revolut '+eur.format(gR||0)+'</div>'+
-      '<div class="v2cols13">'+cols.map(c=>{const hi=Math.max(0,c.i)/mx*100,hr=Math.max(0,c.r)/mx*100,d=parseYMD(c.d);return '<div class="v2col '+c.p+'"><b>'+(c.p==="now"||c===last||c===first?lbl(c.i+c.r):'')+'</b><div class="v2stk"><i style="height:'+hr.toFixed(1)+'%;background:'+V2R+'"></i><i style="height:'+hi.toFixed(1)+'%;background:'+V2I+'"></i></div><span>'+(c.p==="now"?'oggi':MESI3[d.getMonth()])+'</span></div>';}).join("")+'</div>'+
+      '<div class="v2cols13">'+cols.map(c=>{const hi=Math.max(0,c.i)/mx*100,hr=Math.max(0,c.r)/mx*100,d=parseYMD(c.d);return '<div class="v2col '+c.p+'"><div class="v2stk"><b>'+(c.p==="now"||c===last||c===first?lbl(c.i+c.r):'')+'</b><i style="height:'+hr.toFixed(1)+'%;background:'+V2R+'"></i><i style="height:'+hi.toFixed(1)+'%;background:'+V2I+'"></i></div><span>'+(c.p==="now"?'oggi':MESI3[d.getMonth()])+'</span></div>';}).join("")+'</div>'+
       '<div class="v2leg"><span><i style="background:'+V2I+'"></i>Ing</span><span><i style="background:'+V2R+'"></i>Revolut</span><span><i style="background:#C9C2B2"></i>previsto, se rispetti il budget</span></div>';}
   function renderAnPer(){const el=$("anPer"),c0=currentCycle(),rows=[];let c={y:c0.y,m:c0.m};for(let i=0;i<12;i++){rows.unshift(c);c=prevCycle(c.y,c.m);}
     const first=expenses.reduce((a,e)=>e.date&&(!a||e.date<a)?e.date:a,null),R=rows.filter(x=>!first||cycStr(x.y,x.m).e>=first);
