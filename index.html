@@ -724,6 +724,7 @@ html,body{transition:background .45s ease}
 #app>header{order:0}#tabBar{order:1;margin-bottom:4px}
 #tabBar{top:0!important;z-index:30!important;transition:padding .2s}#tabBar::before{content:"";position:absolute;top:0;bottom:0;left:-50vw;right:-50vw;background:inherit;z-index:-1;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}#tabBar.stuck{padding-top:calc(10px + env(safe-area-inset-top))!important;box-shadow:0 10px 24px rgba(0,0,0,.35)}
 #customizeCard{display:none!important}
+#macroChips .mgrp{display:block;font-size:13px!important;letter-spacing:.1em!important;color:#0B0E14!important;background:var(--gc);padding:7px 12px;border-radius:10px;margin:14px 0 2px!important}#macroChips .mgrp:first-child{margin-top:2px!important}
 #leftSpendCard{display:none!important}
 #anNext .nx2hero{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 18px}
 #anNext .nx2hero>div{background:color-mix(in srgb,#ffffff 6%,var(--bg));border:1px solid color-mix(in srgb,var(--sc) 30%,var(--bg));border-radius:16px;padding:12px 14px}
@@ -5081,7 +5082,7 @@ html,body{transition:background .45s ease}
     if(isInc){mc.style.display="none";}
     else{
       mc.style.display="flex";
-      mc.innerHTML=MACRO_GRPS.map(([gk,gl])=>`<span class="mgrp">${gl}</span>`+MACROS.filter(m=>m.grp===gk).map(m=>{const sel=m.key===selMacro;const st=sel?`background:#7CF2B0;border-color:#7CF2B0;color:#0B0E14`:`background:#1C2333;color:#F2F4F8;border-color:#D9D3C4`;return `<button type="button" class="chip ${sel?'sel':''}" data-m="${m.key}" style="${st}">${m.icon} ${m.label}</button>`;}).join("")).join("");
+      const MGC={fisse:"#FF8AB3",acc:"#7CC8FF",libere:"#7CF2B0"},MGI={fisse:"📌",acc:"🏦",libere:"🛒"};mc.innerHTML=MACRO_GRPS.map(([gk,gl])=>`<span class="mgrp" style="--gc:${MGC[gk]}">${MGI[gk]} ${gl}</span>`+MACROS.filter(m=>m.grp===gk).map(m=>{const sel=m.key===selMacro,gc=MGC[gk];const st=sel?`background:${gc};border-color:${gc};color:#0B0E14`:`background:color-mix(in srgb,${gc} 10%,#1C2333);color:#F2F4F8;border-color:color-mix(in srgb,${gc} 55%,#1C2333)`;return `<button type="button" class="chip ${sel?'sel':''}" data-m="${m.key}" style="${st}">${m.icon} ${m.label}</button>`;}).join("")).join("");
     }
     const voci=isInc?INCOMES:vociFor(selMacro);
     const col=(MACRO_MAP[isInc?'entrate':selMacro]||{}).color||"var(--ink)";
