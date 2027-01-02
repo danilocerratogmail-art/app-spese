@@ -4406,8 +4406,8 @@ html,body{transition:background .45s ease}
       cycles.push(nextCycle(cur.y,cur.m));
       cSel.innerHTML=cycles.map(c=>`<option value="${c.y}-${c.m}">${cycleLabel(c.y,c.m)}</option>`).join("");
       cSel.value=`${cur.y}-${cur.m}`;
-      cSel.addEventListener("change",lkUpdate);
-      lkInit=true;
+      if(!cSel.dataset.on){cSel.addEventListener("change",lkUpdate);cSel.dataset.on="1";}
+      lkInit=expenses.length>0;
     }
     lkUpdate();
 
@@ -4416,15 +4416,14 @@ html,body{transition:background .45s ease}
     if(!cmInit){
       const mSel=$("cmMonth"), ySel=$("cmYear");
       mSel.innerHTML=MONTHS_IT.map((nm,i)=>`<option value="${i}">${nm}</option>`).join("");
-      let minY=new Date().getFullYear();
-      expenses.forEach(e=>{const yy=parseYMD(e.date).getFullYear();if(yy<minY)minY=yy;});
-      const maxY=new Date().getFullYear()+1;
-      let yopts="";for(let yy=minY;yy<=maxY;yy++)yopts+=`<option value="${yy}">${yy}</option>`;
-      ySel.innerHTML=yopts;
-      const now=new Date();mSel.value=String(now.getMonth());ySel.value=String(now.getFullYear());
+      const now=new Date();mSel.value=String(now.getMonth());ySel.dataset.want=String(now.getFullYear());
       mSel.addEventListener("change",cmUpdate);ySel.addEventListener("change",cmUpdate);
       cmInit=true;
     }
+    {const ySel=$("cmYear");let minY=new Date().getFullYear();
+      expenses.forEach(e=>{const yy=parseYMD(e.date).getFullYear();if(yy<minY)minY=yy;});
+      const maxY=new Date().getFullYear()+1,key=minY+"-"+maxY;
+      if(ySel.dataset.k!==key){const keep=ySel.dataset.want||ySel.value;let yopts="";for(let yy=minY;yy<=maxY;yy++)yopts+=`<option value="${yy}">${yy}</option>`;ySel.innerHTML=yopts;ySel.value=keep;if(!ySel.value)ySel.value=String(new Date().getFullYear());ySel.dataset.k=key;delete ySel.dataset.want;}}
     cmUpdate();
 
     // se continui così, spesa proiettata a fine mese (effettive + ricorrenti previste + media giornaliera × giorni rimanenti)
