@@ -3549,6 +3549,12 @@ html,body{transition:background .45s ease}
     return true;
   }
   // (v265) TARI come pagamento previsto da Revolut (ipotesi di Danilo 30/12/2026: rata unica il 25 gennaio, dal 2028, € 300 stimati, da correggere con l'avviso).
+  function recMigrateBollo27(){
+    // (v284) esenzione bollo auto nel 2027 (Danilo, 02/01/2027): si salta solo l'addebito di agosto 2027; dal 2028 torna, salvo novità
+    if(todayStr()>="2027-12-31")return false;let ch=false;
+    recurrences.forEach(r=>{if(r.sub==="bollo_auto"&&r.active!==false&&!r.b27&&r.startDate){const d="2027-"+r.startDate.slice(5);r.skip=Array.isArray(r.skip)?r.skip:[];if(!r.skip.includes(d))r.skip.push(d);r.b27=1;ch=true;}});
+    return ch;
+  }
   function recMigrateTari(){
     if(todayStr()>="2028-01-25")return false;
     if(recurrences.some(r=>r.id==="r-tari"||r.sub==="tari"))return false;
@@ -3632,7 +3638,7 @@ html,body{transition:background .45s ease}
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateBollo27())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
