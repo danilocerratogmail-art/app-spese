@@ -498,9 +498,9 @@ function calcolaWidget_(DATA) {
     }
   function recSkip(r,ds){return Array.isArray(r.skip)&&r.skip.includes(ds);}
   function recMigrateBollo27(){
-      // (v284) esenzione bollo auto nel 2027 (Danilo, 02/01/2027): si salta solo l'addebito di agosto 2027; dal 2028 torna, salvo novità
+      // (v284) esenzione bollo auto nel 2027 (Danilo, 02/01/2027): la ricorrente riparte dal 2028 (19/08/2028); gli addebiti passati restano
       if(todayStr()>="2027-12-31")return false;let ch=false;
-      recurrences.forEach(r=>{if(r.sub==="bollo_auto"&&r.active!==false&&!r.b27&&r.startDate){const d="2027-"+r.startDate.slice(5);r.skip=Array.isArray(r.skip)?r.skip:[];if(!r.skip.includes(d))r.skip.push(d);r.b27=1;ch=true;}});
+      recurrences.forEach(r=>{if(r.sub==="bollo_auto"&&r.active!==false&&!r.b27&&r.startDate&&r.startDate<"2028-01-01"){r.startDate="2028-"+r.startDate.slice(5);r.b27=1;ch=true;}});
       return ch;
     }
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
