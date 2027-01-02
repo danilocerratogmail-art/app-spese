@@ -5362,7 +5362,7 @@ html,body{transition:background .45s ease}
     let batch=writeBatch(db),ops=0,part=[];
     // (v263) se un invio fallisce, quei movimenti tornano «da inviare» e si riprova al prossimo salvataggio (prima restavano segnati come inviati)
     const undo=L=>{L.forEach(([id,old])=>{if(old===undefined)syncedMap.delete(id);else syncedMap.set(id,old);});setSync("err","Errore sync");clearTimeout(_flushRetry);_flushRetry=setTimeout(flushExpenses,8000);};
-    const send=()=>{const L=part;part=[];batch.commit().catch(e=>{console.error(e);undo(L);});batch=writeBatch(db);ops=0;};
+    const send=()=>{const L=part;part=[];try{batch.set(doc(db,"spese",user.uid),{movTs:Date.now()},{merge:true});}catch(e){}batch.commit().catch(e=>{console.error(e);undo(L);});batch=writeBatch(db);ops=0;};
     ups.forEach(([id,e,js])=>{part.push([id,syncedMap.get(id)]);batch.set(doc(col,id),e);syncedMap.set(id,js);ops++;if(ops>=400)send();});
     dels.forEach(id=>{part.push([id,syncedMap.get(id)]);batch.delete(doc(col,id));syncedMap.delete(id);ops++;if(ops>=400)send();});
     if(ops>0)send();

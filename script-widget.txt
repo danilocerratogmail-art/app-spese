@@ -1,8 +1,8 @@
 /**
- * App Spese — widget sempre aggiornati  (script v163)
+ * App Spese — widget sempre aggiornati  (script v283)
  * a cura del prof. Danilo Cerrato
  *
- * Ogni 15 minuti legge i tuoi dati da Firestore, ricalcola widget.json
+ * Ogni 30 minuti legge i tuoi dati da Firestore, ricalcola widget.json
  * con le stesse regole dell'app e lo sovrascrive su Dropbox: i widget
  * dell'iPhone restano aggiornati anche se non apri l'app.
  *
@@ -18,7 +18,8 @@
  */
 const CONFIG = {/*CONFIG*/};
 
-const OGNI_MINUTI = 15;
+const OGNI_MINUTI = 30;
+const CACHE_MOV_ORE = 6; // (v283) i movimenti si rileggono tutti solo se sono cambiati, o comunque ogni 6 ore
 
 function installa() {
   disinstalla();
@@ -147,13 +148,21 @@ function leggiDati_() {
   const tok = tokenFirebase_();
   const base = 'https://firestore.googleapis.com/v1/projects/' + CONFIG.projectId + '/databases/(default)/documents/spese/' + CONFIG.uid;
   const s = fsMap_(fsGet_(base, tok).fields);
-  const spese = [];
-  let page = '', guard = 0;
-  do {
-    const j = fsGet_(base + '/movimenti?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), tok);
-    (j.documents || []).forEach(function (d) { spese.push(fsMap_(d.fields)); });
-    page = j.nextPageToken || '';
-  } while (page && ++guard < 200);
+  // (v283) l'app scrive «movTs» nelle impostazioni ogni volta che i movimenti cambiano:
+  // se non è cambiato, si usa la copia tenuta in cache (1 lettura invece di ~800)
+  const segno = s.movTs ? String(s.movTs) : '';
+  let spese = segno ? movCacheGet_(segno) : null;
+  if (!spese) {
+    spese = [];
+    let page = '', guard = 0;
+    do {
+      const j = fsGet_(base + '/movimenti?pageSize=300' + (page ? '&pageToken=' + encodeURIComponent(page) : ''), tok);
+      (j.documents || []).forEach(function (d) { spese.push(fsMap_(d.fields)); });
+      page = j.nextPageToken || '';
+    } while (page && ++guard < 200);
+    movCachePut_(segno || ('t' + Date.now()), spese, segno ? CACHE_MOV_ORE * 3600 : 3600);
+    console.log('Movimenti letti da Firestore: ' + spese.length);
+  }
   return {
     expenses: spese.filter(function (e) { return e && typeof e.amount === 'number'; }),
     recurrences: Array.isArray(s.recurrences) ? s.recurrences : [],
@@ -163,6 +172,32 @@ function leggiDati_() {
     revAnchor: (s.revAnchor && typeof s.revAnchor.amount === 'number' && s.revAnchor.date) ? s.revAnchor : null,
     giacHistory: (s.giacHistory && typeof s.giacHistory === 'object') ? s.giacHistory : {}
   };
+}
+
+// ---------- Cache dei movimenti (v283) ----------
+function movCacheGet_(segno) {
+  try {
+    const c = CacheService.getScriptCache(), m = c.get('mov_meta');
+    if (!m) return null;
+    const meta = JSON.parse(m);
+    if (meta.segno !== segno || !meta.n) return null;
+    const keys = []; for (let i = 0; i < meta.n; i++) keys.push('mov_' + i);
+    const parts = c.getAll(keys);
+    let txt = '';
+    for (let i = 0; i < meta.n; i++) { if (parts['mov_' + i] == null) return null; txt += parts['mov_' + i]; }
+    return JSON.parse(txt);
+  } catch (e) { return null; }
+}
+function movCachePut_(segno, spese, secondi) {
+  try {
+    const c = CacheService.getScriptCache(), txt = JSON.stringify(spese), size = 30000, put = {};
+    let n = 0;
+    for (let i = 0; i < txt.length; i += size) put['mov_' + (n++)] = txt.slice(i, i + size);
+    if (n > 60) return;
+    const t = Math.min(21600, secondi);
+    c.putAll(put, t);
+    c.put('mov_meta', JSON.stringify({ segno: segno, n: n }), t);
+  } catch (e) { console.warn('Cache movimenti non salvata: ' + (e && e.message || e)); }
 }
 
 // ---------- Dropbox ----------
