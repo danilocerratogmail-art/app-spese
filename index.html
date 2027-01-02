@@ -1197,7 +1197,7 @@ html,body{transition:background .45s ease}
   <div class="sum-card hidden tabpanel t-and" id="catTrendCard">
     <button class="fs-btn" data-fs aria-label="Ingrandisci">⤢</button>
     <div class="total-label">Andamento per categoria</div>
-    <div class="resid-sub" style="margin:2px 0 8px">Barre: ultimi 6 periodi. Freccia: ultimi 90 giorni contro i 90 prima.</div>
+    <div class="resid-sub" style="margin:2px 0 8px">Tendenza: media degli ultimi tre mesi contro i tre mesi precedenti. Barre: ultimi 6 periodi.</div>
     <div id="catTrendList"></div>
   </div>
 
@@ -4944,7 +4944,7 @@ html,body{transition:background .45s ease}
           const dpct=irr?"irregolare":T.state==="flat"?"stabile":(T.pct>0?"+":"")+T.pct+"%";
           const mx=Math.max(...arr,1);
           const bars=arr.map((v,i)=>`<span class="spk-bar" style="height:${Math.max(4,Math.round(v/mx*100))}%;background:${m.color};opacity:${i===arr.length-1?1:.4}"></span>`).join("");
-          return `<div class="ct-row"><div class="ct-head"><span class="ct-name">${m.icon} ${esc(m.label)}</span><span class="ct-delta" style="color:${dcol}">${arrow} ${dpct}</span></div><div class="spk">${bars}</div><div class="ct-meta">${eur.format(last)} questo periodo${T.A!=null&&!irr?` · ogni 30 giorni da ${eur.format(T.A/3)} a ${eur.format(T.B/3)}`:""}</div></div>`;
+          return `<div class="ct-row"><div class="ct-head"><span class="ct-name">${m.icon} ${esc(m.label)}</span><span class="ct-delta" style="color:${dcol}">${arrow} ${dpct}</span></div><div class="spk">${bars}</div><div class="ct-meta">Questo periodo ${eur.format(last)}${T.A!=null&&!irr?`<br>Media al mese: ultimi tre mesi ${eur.format(T.B/3)}, tre mesi precedenti ${eur.format(T.A/3)}`:""}</div></div>`;
         }).join("");
       }
     }
