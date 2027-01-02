@@ -732,7 +732,7 @@ html,body{transition:background .45s ease}
 #anNext .nx2hero>div{background:color-mix(in srgb,#ffffff 6%,var(--bg));border:1px solid color-mix(in srgb,var(--sc) 30%,var(--bg));border-radius:16px;padding:12px 14px}
 #anNext .nx2hero small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9CFDB}
 #anNext .nx2hero b{display:block;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;margin-top:2px}
-#anNext .ok{color:#7CF2B0}#anNext .nx2blk{margin-top:16px;border-radius:16px;padding:14px 14px 12px;border:1px solid}#anNext .nx2blk.ing{background:color-mix(in srgb,#E8742C 10%,var(--bg));border-color:color-mix(in srgb,#E8742C 45%,var(--bg))}#anNext .nx2blk.rev{background:color-mix(in srgb,#8E7BFF 12%,var(--bg));border-color:color-mix(in srgb,#8E7BFF 50%,var(--bg))}#anNext .nx2bh{font-size:13px;color:#C9CFDB;margin-bottom:10px}#anNext .nx2bh span{display:inline-block;font-weight:800;color:#0B0E14;padding:3px 10px;border-radius:999px;margin-right:8px;font-size:13px}#anNext .nx2blk.ing .nx2bh span{background:#F59A5C}#anNext .nx2blk.rev .nx2bh span{background:#B3A8FF}#anNext .nx2blk .nx2hero{margin-top:4px}#anNext .nx2blk .nx2hero b{font-size:26px;white-space:nowrap}#anNext .nx2blk .nx2hero>div{padding:10px 12px}#anNext .nx2x{display:block;font-style:normal;font-size:12px;color:#C9CFDB;margin-top:4px;line-height:1.35}#anNext .neg{color:#FF8A7A}
+#anNext .ok{color:#7CF2B0}#anNext .nx2tank{width:100%;height:auto;display:block;margin:4px 0 6px}#anNext .tk2{font:700 13px Inter,sans-serif;fill:#F2F4F8}#anNext .tk3{font:800 14px Inter,sans-serif}#anNext .tk4{font:500 11px Inter,sans-serif;fill:#A9B1C2}#anNext .tk5{font:500 11.5px Inter,sans-serif;fill:#D9DDE6}#anNext .tk5b{font:700 11.5px Inter,sans-serif;fill:#F2F4F8}#anNext .tk6{font:700 12px Inter,sans-serif;fill:#F59A5C}#anNext .nx2blk{margin-top:16px;border-radius:16px;padding:14px 14px 12px;border:1px solid}#anNext .nx2blk.ing{background:color-mix(in srgb,#E8742C 10%,var(--bg));border-color:color-mix(in srgb,#E8742C 45%,var(--bg))}#anNext .nx2blk.rev{background:color-mix(in srgb,#8E7BFF 12%,var(--bg));border-color:color-mix(in srgb,#8E7BFF 50%,var(--bg))}#anNext .nx2bh{font-size:13px;color:#C9CFDB;margin-bottom:10px}#anNext .nx2bh span{display:inline-block;font-weight:800;color:#0B0E14;padding:3px 10px;border-radius:999px;margin-right:8px;font-size:13px}#anNext .nx2blk.ing .nx2bh span{background:#F59A5C}#anNext .nx2blk.rev .nx2bh span{background:#B3A8FF}#anNext .nx2blk .nx2hero{margin-top:4px}#anNext .nx2blk .nx2hero b{font-size:26px;white-space:nowrap}#anNext .nx2blk .nx2hero>div{padding:10px 12px}#anNext .nx2x{display:block;font-style:normal;font-size:12px;color:#C9CFDB;margin-top:4px;line-height:1.35}#anNext .neg{color:#FF8A7A}
 #anNext .nx2sub{font-size:13px;font-weight:700;color:#F2F4F8;margin-bottom:8px}
 #anNext .nx2bar{display:flex;gap:3px;height:22px;border-radius:11px;overflow:hidden}
 #anNext .nx2bar i{display:block;min-width:4px}
@@ -3866,10 +3866,29 @@ html,body{transition:background .45s ease}
       '<div class="v2leg"><span><i style="background:'+V2I+'"></i>Ing</span><span><i style="background:'+V2R+'"></i>Revolut</span><span><i class="h" style="background:#8A8475"></i>in arrivo</span></div><div class="v2cs">Il mese è quello in cui inizia il periodo, dal 23. In rosso i periodi oltre lo stipendio.</div>';}
   function renderAnNext(){const el=$("anNext"),c0=currentCycle(),f=freeCalc(),lim=f?f.lim:0,G=giroCfg()||{};let c=nextCycle(c0.y,c0.m),cum=0;const L=[];
     for(let i=0;i<12;i++){const C=cycStr(c.y,c.m),inc=cycIncome(c.y,c.m),P=plannedItemsFor(c.y,c.m).filter(x=>x.type!=="in"),rI=P.filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0),
-      g=giroDates(ymd(new Date(C.b.start-86400000)),C.e).length*(G.amount||0),av=inc-g-rI-lim;cum+=av;L.push({c,inc,g,rI,lim,out:g+rI+lim,av,cum});c=nextCycle(c.y,c.m);}
+      g=giroDates(ymd(new Date(C.b.start-86400000)),C.e).length*(G.amount||0),av=inc-g-rI-lim;cum+=av;const ril={};P.filter(x=>!x.rev).forEach(x=>{const k=x.sub||x.note;const c2=ALL_CATS[x.sub];(ril[k]||(ril[k]={n:(c2&&c2.label)||x.note||x.sub,ic:(c2&&c2.icon)||'',a:0})).a+=x.amount;});L.push({c,inc,g,rI,lim,out:g+rI+lim,av,cum,ril:Object.values(ril).sort((p,q)=>q.a-p.a)});c=nextCycle(c.y,c.m);}
     let rv=[],rcal=[];try{const _rp=revPayload()||{};rv=_rp.fini||[];rcal=_rp.cal||[];}catch(e){}
     const mN=x=>new Date(cycleBoundsYM(x.c.y,x.c.m).endExcl-86400000).toLocaleDateString("it-IT",{month:"short"}).replace(".",""),sg=v=>(v<0?"− ":"+ ")+eu0(Math.abs(v));
     const F=L[0],T=Math.max(F.inc,F.out)||1,seg=[["Bonifico a Revolut",F.g,"#9B8CFF"],["Ricorrenti Ing",F.rI,"#F59A5C"],["Voci libere",F.lim,"#5FE3E0"],[F.av>=0?"Avanzo":"Manca",Math.abs(F.av),F.av>=0?"#7CF2B0":"#FF8A7A"]];
+    const tank=(()=>{const W=340,rows=[],pad=8;const RI=F.ril||[];
+      const outs=[{n:"Verso Revolut",sub:"bonifico del 25",a:F.g,c:"#9B8CFF"},{n:"Voci libere",sub:"budget del mese",a:F.lim,c:"#5FE3E0"},{n:"Ricorrenti Ing",sub:"",a:F.rI,c:"#F59A5C",kids:RI},{n:F.av>=0?"Resta su Ing":"Manca su Ing",sub:"",a:Math.abs(F.av),c:F.av>=0?"#7CF2B0":"#FF8A7A"}].filter(o=>o.a>0.5);
+      const tot=outs.reduce((x,o)=>x+o.a,0)||1,TX=6,TW=58,TY=10,TH=250,lx=TW+TX+52;let y=TY,ly=TY,svg='';
+      /* serbatoio */
+      svg+='<rect x="'+TX+'" y="'+TY+'" width="'+TW+'" height="'+TH+'" rx="16" fill="#1B2232" stroke="#F59A5C" stroke-width="2"/>';
+      let fy=TY+4;outs.forEach(o=>{const h=(TH-8)*o.a/tot;svg+='<rect x="'+(TX+4)+'" y="'+fy.toFixed(1)+'" width="'+(TW-8)+'" height="'+Math.max(1,h-1).toFixed(1)+'" rx="6" fill="'+o.c+'" opacity=".85"/>';o.y0=fy;o.h=h;fy+=h;});
+      svg+='<text x="'+(TX+TW/2)+'" y="'+(TY-0)+'" dy="-2" text-anchor="middle" class="tk1"> </text>';
+      /* etichette a destra con tubi */
+      const rowsH=[];outs.forEach(o=>{const kidsH=o.kids&&o.kids.length?o.kids.length*20+4:0;rowsH.push(36+kidsH);});
+      const totH=rowsH.reduce((a,b)=>a+b,0),gap=Math.max(6,(TH-totH)/Math.max(1,outs.length-1));
+      outs.forEach((o,i)=>{const cy=ly+14,mid=o.y0+o.h/2,th=Math.max(3,Math.min(o.h-2,26));
+        svg+='<path d="M'+(TX+TW)+' '+mid.toFixed(1)+' C'+(TX+TW+26)+' '+mid.toFixed(1)+' '+(lx-26)+' '+cy+' '+(lx-6)+' '+cy+'" stroke="'+o.c+'" stroke-width="'+th.toFixed(1)+'" fill="none" stroke-linecap="round" opacity=".7"/>';
+        svg+='<text x="'+lx+'" y="'+(cy-1)+'" class="tk2">'+esc(o.n)+'</text><text x="'+W+'" y="'+(cy-1)+'" text-anchor="end" class="tk3" fill="'+o.c+'">'+(i===outs.length-1&&F.av>=0?'+ ':'− ')+eu0(o.a)+'</text>';
+        if(o.sub)svg+='<text x="'+lx+'" y="'+(cy+15)+'" class="tk4">'+esc(o.sub)+'</text>';
+        let ky=cy+(o.sub?18:8);if(o.kids&&o.kids.length){o.kids.forEach(k=>{ky+=20;svg+='<path d="M'+(lx+4)+' '+(cy+6)+' V'+(ky-4)+' H'+(lx+14)+'" stroke="'+o.c+'" stroke-width="1.5" fill="none" opacity=".6"/><text x="'+(lx+18)+'" y="'+ky+'" class="tk5">'+esc((k.ic?k.ic+' ':'')+k.n)+'</text><text x="'+W+'" y="'+ky+'" text-anchor="end" class="tk5b">'+eu2(k.a)+'</text>';});}
+        ly+=rowsH[i]+gap;});
+      const H=Math.max(TY+TH+34,ly);
+      svg+='<text x="'+TX+'" y="'+(TY+TH+22)+'" class="tk6">Stipendio '+eu0(F.inc)+'</text>';
+      return '<svg viewBox="0 0 '+(W+4)+' '+H+'" class="nx2tank">'+svg+'</svg>';})();
     const bar='<div class="nx2bar">'+seg.map(x=>x[1]>0.5?'<i style="flex:'+x[1].toFixed(2)+';background:'+x[2]+'"></i>':'').join("")+'</div>';
     const leg='<div class="nx2leg">'+seg.map((x,k)=>'<div><span style="background:'+x[2]+'"></span><em>'+x[0]+'</em><b>'+(k<3?'− ':(F.av<0?'− ':'+ '))+eu0(x[1])+'</b></div>').join("")+'</div>';
     const R=L.map((x,i)=>rv[i+1]?rv[i+1].v:null),rr=R.filter(v=>v!=null),mx=Math.max(1,...rr),mn=Math.min(...rr),W=320,H=120,pad=14;
@@ -3886,7 +3905,7 @@ html,body{transition:background .45s ease}
     el.innerHTML='<div class="v2k">Prossimi 12 mesi · sul piano</div><div class="v2h">Il piano di ogni mese</div>'+
       '<section class="nx2blk ing"><div class="nx2bh"><span>🏦 Ing</span>dove va lo stipendio e quanto resta</div>'+
       '<div class="nx2hero"><div><small>Ogni mese</small><b class="'+(typ<0?'neg':'ok')+'">'+sg(typ)+'</b></div><div><small>In 12 mesi</small><b class="'+(cum<0?'neg':'ok')+'">'+sg(cum)+'</b>'+(Math.abs(cum-typ*12)>=1?'<em class="nx2x">'+sg(typ*12)+' dai mesi normali, '+sg(cum-typ*12)+(odd.some(x=>x.inc-F.inc>=1)?' dalla tredicesima':' dai mesi diversi')+'</em>':'')+'</div></div>'+
-      '<div class="nx2sub">Dove va lo stipendio di '+eu0(F.inc)+'</div>'+bar+leg+oddH+'</section>'+
+      '<div class="nx2sub">Dove va lo stipendio di '+eu0(F.inc)+'</div>'+tank+oddH+'</section>'+
       (svg?'<section class="nx2blk rev"><div class="nx2bh"><span>💳 Revolut</span>saldo previsto il 22 di ogni mese</div>'+svg+'<div class="nx2cap"><span style="color:#FFD66B">●</span> il punto più basso · <span style="color:#7CF2B0">●</span> il più alto</div><div class="nx2note">Lo alimenta il bonifico da Ing. Sale man mano che le buste degli accantonamenti si riempiono, scende quando si paga una scadenza.'+dropTxt+'</div></section>':'');}
   function plannedItemsFor(y,m){
     const today=todayStr();const res=[];
