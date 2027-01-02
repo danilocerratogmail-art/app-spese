@@ -1,11 +1,11 @@
 /*SPESE-CALCOLO-WIDGET*/
-// App Spese — regole di calcolo dei widget, versione v284. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
+// App Spese — regole di calcolo dei widget, versione v286. Le usa lo script Google «Widget Spese». Generato dall'app: non modificare a mano.
 function calcolaWidget_(DATA) {
   var expenses,recurrences,budgetPlan,cycleStart,giacAnchor,revAnchor,giacHistory,_anchorStampPersisted=true;
   function widgetPayload(){const f=freeCalc();return {v:1,ts:Date.now(),giorno:todayStr(),oggi:Math.round(f.spT*100)/100,budgetOggi:Math.round(f.bOggi*100)/100,resto:Math.round((f.lim-f.sp)*100)/100,disponibile:Math.round(f.lim),fine:f.e0,ini:(()=>{try{const c=currentCycle();return ymd(cycleBoundsYM(c.y,c.m).start)}catch(e){return null}})(),stip:f.stip||null,...sigPayload(f),sett:weekPayload(f),libere:liberePayload(f),gf:giacFinePayload(),avvisi:avvisiPayload(f),ap:apPayload(),idx:indexPayload(),rv:(()=>{try{const r=revPayload(),g=dGiacToday();if(!r||r.oggi==null)return null;const t=todayStr(),gn=giroDates(ymd(new Date(parseYMD(t).getTime()-86400000)),ymd(new Date(parseYMD(t).getFullYear()+1,0,31)))[0]||null;return {oggi:r.oggi,ing:g==null?null:Math.round(g*100)/100,dal:r.dal,fine:r.fine,data:r.data,giro:gn?{d:gn,a:giroCfg().amount}:null,w:revWidget(r)};}catch(e){return null;}})()};}
   function processRecurrences(){
       if(!recurrences.length)return false;
-      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateBollo27())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+      let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateBollo27())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixLuce0102())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
       recurrences.forEach(r=>{
         if(!r.active)return;
         const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -22,7 +22,7 @@ function calcolaWidget_(DATA) {
         }
         if(newLast && newLast!==r.generatedUntil){r.generatedUntil=newLast;changed=true;}
       });
-      return changed;
+      if(fixLuce0102())changed=true;return changed;
     }
   function dEnsureGiacHistory(){
       if(!dGiacAnchor())return false;
@@ -503,6 +503,7 @@ function calcolaWidget_(DATA) {
       recurrences.forEach(r=>{if(r.sub==="bollo_auto"&&r.active!==false&&!r.b27&&r.startDate&&r.startDate<"2028-01-01"){r.startDate="2028-"+r.startDate.slice(5);r.b27=1;ch=true;}});
       return ch;
     }
+  function fixLuce0102(){let ch=false;expenses.forEach(e=>{if(e&&e.date==="2027-01-02"&&e.sub==="luce"&&e.recurrenceId&&Math.abs(e.amount-52)<0.005){e.amount=52.13;ch=true;}});return ch;}
   expenses = DATA.expenses; recurrences = DATA.recurrences; budgetPlan = DATA.budgetPlan || {};
   cycleStart = DATA.cycleStart || 23; giacAnchor = DATA.giacAnchor; revAnchor = DATA.revAnchor || null; giacHistory = DATA.giacHistory || {};
   processRecurrences();

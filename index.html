@@ -3618,6 +3618,8 @@ html,body{transition:background .45s ease}
   function fixVarie(){let ch=false;expenses.forEach((e,i)=>{if(!e)return;const id=String(e.id);
     if(e.sub==="varie"&&VARIE_MAP[id]){expenses[i]={...e,sub:VARIE_MAP[id]};ch=true;}
     if(["1795023946120-fu91d"].includes(id)&&e.note==="Ombtello"){expenses[i]={...expenses[i],note:"Ombrello"};ch=true;}});return ch;}
+  // (v286) bolletta Fastweb del 2/1/2027: importo vero € 52,13 (Danilo), solo questo addebito
+  function fixLuce0102(){let ch=false;expenses.forEach(e=>{if(e&&e.date==="2027-01-02"&&e.sub==="luce"&&e.recurrenceId&&Math.abs(e.amount-52)<0.005){e.amount=52.13;ch=true;}});return ch;}
   function fixMojibake(){let ch=false;const fx=o=>{["merchant","note"].forEach(k=>{if(o&&typeof o[k]==="string"){const v=fixTxt(o[k]);if(v!==o[k]){o[k]=v;ch=true;}}});};
     expenses.forEach(e=>{fx(e);if(e&&e.loc&&typeof e.loc.label==="string"){const v=fixTxt(e.loc.label);if(v!==e.loc.label){e.loc={...e.loc,label:v};ch=true;}}});recurrences.forEach(fx);return ch;}
   // v236: acqua Gaia regolare (decisione di Danilo 28/12/2026): bolletta trimestrale stimata € 120, prima il 25/03/2027 (v237) (quella di gennaio € 115 pagata subito a mano)
@@ -3638,7 +3640,7 @@ html,body{transition:background .45s ease}
       r.startDate="2028-03-31";r.next2028=1;ch=true;}});return ch;}
   function processRecurrences(){
     if(!recurrences.length)return false;
-    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateBollo27())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
+    let changed=recMigrateDec();if(recMigrateMoto())changed=true;if(recMigrateDropbox())changed=true;if(recMigrateAcqua())changed=true;if(recMigrateGas())changed=true;if(recMigrateBollo27())changed=true;if(recMigrateTari())changed=true;if(recMigrateConto())changed=true;if(recMigrateAffRev())changed=true;if(recMigrateDays())changed=true;if(recMigrateGiro())changed=true;if(fixMojibake())changed=true;if(fixLuce0102())changed=true;if(fixVarie())changed=true;if(fixMerchRules())changed=true;if(fixAffittoLoc())changed=true;const today=parseYMD(todayStr());
     recurrences.forEach(r=>{
       if(!r.active)return;
       const start=parseYMD(r.startDate);const anchorDay=start.getDate();const step=STEP[r.freq]||1;
@@ -3655,7 +3657,7 @@ html,body{transition:background .45s ease}
       }
       if(newLast && newLast!==r.generatedUntil){r.generatedUntil=newLast;changed=true;}
     });
-    return changed;
+    if(fixLuce0102())changed=true;return changed;
   }
   // Trova addebiti doppi della stessa ricorrente nello stesso mese (nati quando si cambia il giorno di una ricorrente)
   function findRecurrenceDuplicates(){
