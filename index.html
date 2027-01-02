@@ -4679,20 +4679,22 @@ html,body{transition:background .45s ease}
     // Spese fisse annuali (dalle ricorrenti nelle categorie indicate)
     const fyCard=$("fixedYearCard");
     const FIXED_ANNUAL=["affitto","garage","gas","luce","acqua","tari","tel_giulia","tel_cisterna","tel_danilo","tel_massa5g","ztl","assic_auto","assic_moto","bollo_auto","bollo_moto","netflix","dropbox","ms_office","icloud","apple_music","google","amazon_prime","claude"];
-    const fyRows=recurrences.filter(r=>r.active&&r.type!=="in"&&FIXED_ANNUAL.includes(r.sub)).map(r=>({sub:r.sub,annual:r.amount*12/(STEP[r.freq]||1),amount:r.amount,freq:r.freq})).sort((a,b)=>b.annual-a.annual);
+    const _y1=(()=>{const d=new Date();d.setFullYear(d.getFullYear()+1);return ymd(d);})(),recIn12=r=>!r.startDate||r.startDate<=_y1,recLater=recurrences.filter(r=>r.active&&r.type!=="in"&&!recIn12(r));
+    const fyRows=recurrences.filter(r=>r.active&&r.type!=="in"&&recIn12(r)&&FIXED_ANNUAL.includes(r.sub)).map(r=>({sub:r.sub,annual:r.amount*12/(STEP[r.freq]||1),amount:r.amount,freq:r.freq})).sort((a,b)=>b.annual-a.annual);
     if(showAllTime||!fyRows.length){fyCard.classList.add("hidden");}
     else{
       fyCard.classList.remove("hidden");
       const tot=fyRows.reduce((s,r)=>s+r.annual,0);
       $("fyTotal").textContent=eur.format(tot)+" /anno";
-      $("fySub").textContent=`${fyRows.length} ${fyRows.length===1?"spesa fissa":"spese fisse"} · in media ${eur.format(tot/12)}/mese`;
+      const _lt=recLater.filter(r=>FIXED_ANNUAL.includes(r.sub)).map(r=>{const c=ALL_CATS[r.sub]||{label:r.sub};return c.label+" (dal "+parseYMD(r.startDate).toLocaleDateString("it-IT",{day:"numeric",month:"short",year:"numeric"})+")";});
+      $("fySub").textContent=`${fyRows.length} ${fyRows.length===1?"spesa fissa":"spese fisse"} · in media ${eur.format(tot/12)}/mese`+(_lt.length?` · non contano perché ripartono tra più di un anno: ${_lt.join(", ")}`:"");
       $("fyList").innerHTML=fyRows.map(r=>{const c=ALL_CATS[r.sub]||{icon:"•",label:r.sub};return `<div class="quota-row"><span class="ql">${c.icon} ${esc(c.label)}</span><span class="qr"><b>${eur.format(r.annual)}/anno</b><small>${eur.format(r.amount)} · ${FREQ_LABEL[r.freq]||r.freq}</small></span></div>`;}).join("");
     }
 
     // fabbisogno giornaliero medio annuo per spese ricorrenti (tutte le ricorrenti attive, su base annua)
     const dnCard=$("dailyNeedCard");
     let annualRec=0;
-    recurrences.filter(r=>r.active&&r.type!=="in").forEach(r=>{annualRec+=r.amount*12/(STEP[r.freq]||1);});
+    recurrences.filter(r=>r.active&&r.type!=="in"&&recIn12(r)).forEach(r=>{annualRec+=r.amount*12/(STEP[r.freq]||1);});
     if(annualRec<=0){dnCard.classList.add("hidden");}
     else{
       dnCard.classList.remove("hidden");
