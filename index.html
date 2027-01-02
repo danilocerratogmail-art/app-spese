@@ -732,7 +732,7 @@ html,body{transition:background .45s ease}
 #anNext .nx2hero>div{background:color-mix(in srgb,#ffffff 6%,var(--bg));border:1px solid color-mix(in srgb,var(--sc) 30%,var(--bg));border-radius:16px;padding:12px 14px}
 #anNext .nx2hero small{display:block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9CFDB}
 #anNext .nx2hero b{display:block;font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;margin-top:2px}
-#anNext .ok{color:#7CF2B0}#anNext .neg{color:#FF8A7A}
+#anNext .ok{color:#7CF2B0}#anNext .nx2x{display:block;font-style:normal;font-size:12px;color:#C9CFDB;margin-top:4px;line-height:1.35}#anNext .neg{color:#FF8A7A}
 #anNext .nx2sub{font-size:13px;font-weight:700;color:#F2F4F8;margin-bottom:8px}
 #anNext .nx2bar{display:flex;gap:3px;height:22px;border-radius:11px;overflow:hidden}
 #anNext .nx2bar i{display:block;min-width:4px}
@@ -3867,7 +3867,7 @@ html,body{transition:background .45s ease}
   function renderAnNext(){const el=$("anNext"),c0=currentCycle(),f=freeCalc(),lim=f?f.lim:0,G=giroCfg()||{};let c=nextCycle(c0.y,c0.m),cum=0;const L=[];
     for(let i=0;i<12;i++){const C=cycStr(c.y,c.m),inc=cycIncome(c.y,c.m),P=plannedItemsFor(c.y,c.m).filter(x=>x.type!=="in"),rI=P.filter(x=>!x.rev).reduce((a,x)=>a+x.amount,0),
       g=giroDates(ymd(new Date(C.b.start-86400000)),C.e).length*(G.amount||0),av=inc-g-rI-lim;cum+=av;L.push({c,inc,g,rI,lim,out:g+rI+lim,av,cum});c=nextCycle(c.y,c.m);}
-    let rv=[];try{rv=(revPayload()||{}).fini||[];}catch(e){}
+    let rv=[],rcal=[];try{const _rp=revPayload()||{};rv=_rp.fini||[];rcal=_rp.cal||[];}catch(e){}
     const mN=x=>new Date(cycleBoundsYM(x.c.y,x.c.m).endExcl-86400000).toLocaleDateString("it-IT",{month:"short"}).replace(".",""),sg=v=>(v<0?"− ":"+ ")+eu0(Math.abs(v));
     const F=L[0],T=Math.max(F.inc,F.out)||1,seg=[["Bonifico a Revolut",F.g,"#9B8CFF"],["Ricorrenti Ing",F.rI,"#F59A5C"],["Voci libere",F.lim,"#5FE3E0"],[F.av>=0?"Avanzo":"Manca",Math.abs(F.av),F.av>=0?"#7CF2B0":"#FF8A7A"]];
     const bar='<div class="nx2bar">'+seg.map(x=>x[1]>0.5?'<i style="flex:'+x[1].toFixed(2)+';background:'+x[2]+'"></i>':'').join("")+'</div>';
@@ -3880,13 +3880,13 @@ html,body{transition:background .45s ease}
         '<path d="'+ln+' L'+pts[pts.length-1][0].toFixed(1)+' '+(H-18)+' L'+pts[0][0].toFixed(1)+' '+(H-18)+' Z" fill="url(#nx2g)"/><path d="'+ln+'" fill="none" stroke="#B3A8FF" stroke-width="2.5" stroke-linejoin="round"/>'+
         pts.map((p,i)=>'<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===im||i===iM?4.5:2.5)+'" fill="'+(i===im?"#FFD66B":i===iM?"#7CF2B0":"#B3A8FF")+'"/>').join("")+
         '<text x="'+xp(im)+'" y="'+(yp(mn)-9)+'" text-anchor="middle" class="nx2t" fill="#FFD66B">'+eu0(mn)+'</text><text x="'+xp(iM)+'" y="'+(yp(mx)-9)+'" text-anchor="middle" class="nx2t" fill="#7CF2B0">'+eu0(mx)+'</text>'+
-        L.map((x,i)=>'<text x="'+xp(i)+'" y="'+(H-3)+'" text-anchor="middle" class="nx2m">'+mN(x)+'</text>').join("")+'</svg>';}
-    const typ=F.av,odd=L.filter(x=>Math.abs(x.av-typ)>=1);
+        L.map((x,i)=>R[i]==null?'':'<text x="'+xp(i)+'" y="'+(H-3)+'" text-anchor="middle" class="nx2m">'+mN(x)+'</text>').join("")+'</svg>';}
+    const typ=F.av,odd=L.filter(x=>Math.abs(x.av-typ)>=1);let dropTxt="";try{let bi=-1,bd=0;for(let i=1;i<R.length;i++)if(R[i]!=null&&R[i-1]!=null&&R[i-1]-R[i]>bd){bd=R[i-1]-R[i];bi=i;}if(bi>0&&bd>50){const b=cycleBoundsYM(L[bi].c.y,L[bi].c.m),a0=ymd(new Date(b.start)),a1=ymd(new Date(b.endExcl-86400000));const big=rcal.filter(e=>e.d>=a0&&e.d<=a1&&e.a<0&&e.k!=="giro").sort((p,q)=>p.a-q.a)[0];if(big)dropTxt=" A "+new Date(cycleBoundsYM(L[bi].c.y,L[bi].c.m).endExcl-86400000).toLocaleDateString("it-IT",{month:"long"})+" scende perché si paga "+esc(big.n)+" ("+eu0(-big.a)+").";}}catch(e){}
     const oddH=odd.length?'<div class="nx2odd"><div class="nx2sub">Mesi diversi dal solito</div>'+odd.map(x=>{const why=[];if(x.inc-F.inc>=1)why.push("entrano "+eu0(x.inc-F.inc)+" in più"+(new Date(cycleBoundsYM(x.c.y,x.c.m).endExcl-86400000).getMonth()===11||new Date(cycleBoundsYM(x.c.y,x.c.m).start).getMonth()===11?" (tredicesima)":""));if(x.inc-F.inc<=-1)why.push("entrano "+eu0(F.inc-x.inc)+" in meno");if(x.out-F.out>=1)why.push("escono "+eu0(x.out-F.out)+" in più su Ing");if(x.out-F.out<=-1)why.push("escono "+eu0(F.out-x.out)+" in meno su Ing");return '<div class="nx2row"><div><b>'+cycleLabelShort(x.c.y,x.c.m)+'</b><small>'+why.join(" · ")+'</small></div><span class="'+(x.av<0?'neg':'ok')+'">'+sg(x.av)+'</span></div>';}).join("")+'</div>':'<div class="nx2note">Tutti i 12 mesi sono uguali: nessuna uscita fuori dal solito su Ing.</div>';
     el.innerHTML='<div class="v2k">Prossimi 12 mesi · sul piano</div><div class="v2h">Il piano di ogni mese</div>'+
-      '<div class="nx2hero"><div><small>Ogni mese su Ing</small><b class="'+(typ<0?'neg':'ok')+'">'+sg(typ)+'</b></div><div><small>In 12 mesi</small><b class="'+(cum<0?'neg':'ok')+'">'+sg(cum)+'</b></div></div>'+
+      '<div class="nx2hero"><div><small>Ogni mese su Ing</small><b class="'+(typ<0?'neg':'ok')+'">'+sg(typ)+'</b></div><div><small>In 12 mesi</small><b class="'+(cum<0?'neg':'ok')+'">'+sg(cum)+'</b>'+(Math.abs(cum-typ*12)>=1?'<em class="nx2x">'+sg(typ*12)+' dai mesi normali, '+sg(cum-typ*12)+(odd.some(x=>x.inc-F.inc>=1)?' dalla tredicesima':' dai mesi diversi')+'</em>':'')+'</div></div>'+
       '<div class="nx2sub">Dove va lo stipendio di '+eu0(F.inc)+'</div>'+bar+leg+
-      (svg?'<div class="nx2sub" style="margin-top:18px">Revolut il 22 di ogni mese</div>'+svg+'<div class="nx2cap"><span style="color:#FFD66B">●</span> il punto più basso · <span style="color:#7CF2B0">●</span> il più alto</div>':'')+oddH;}
+      (svg?'<div class="nx2sub" style="margin-top:18px">Revolut il 22 di ogni mese</div>'+svg+'<div class="nx2cap"><span style="color:#FFD66B">●</span> il punto più basso · <span style="color:#7CF2B0">●</span> il più alto</div><div class="nx2note">Saldo di Revolut previsto a fine periodo: sale man mano che le buste degli accantonamenti si riempiono, scende quando si paga una scadenza.'+dropTxt+'</div>':'')+oddH;}
   function plannedItemsFor(y,m){
     const today=todayStr();const res=[];
     recurrences.filter(r=>r.active).forEach(r=>{occurrencesInMonth(r,y,m).forEach(o=>{if(o.date>today)res.push({date:o.date,amount:o.amount,sub:o.sub,type:o.type||"out",note:r.note||"",rev:recRev(r,o.date)});});});
